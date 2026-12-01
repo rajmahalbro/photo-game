@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="theme.css?v=9">
 <link rel="stylesheet" href="deck.css?v=3">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
@@ -88,9 +88,38 @@
     stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s ease-out}
   .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 2s linear}
   .btn.hold.done{background:var(--red);color:#fff!important}
-  .opts.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .pick .opt{display:flex;gap:12px;align-items:center;padding:12px 14px}
-  .pick .opt .em{font-size:26px;line-height:1;flex:none}
+  /* Settings drawer: slides over the dashboard, one section open at a time */
+  .scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);z-index:21;display:flex;flex-direction:column;
+    transform:translateX(102%);transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:-24px 0 60px -20px #000a}
+  .drawer.on{transform:none}
+  .dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+  .dhead h2{margin:0;font:700 20px var(--body);color:var(--ink)}
+  .dhead .btn{width:44px;padding:0}
+  .dprev{padding:8px 20px 12px;display:flex;flex-direction:column;gap:8px}
+  .dprev .badge2{top:auto;bottom:8px}
+  .dprev .btn{align-self:flex-end}
+  .dbody{flex:1;overflow:auto;padding:4px 20px 24px}
+  .sec{border-radius:14px;background:var(--panel2);margin-bottom:8px;overflow:hidden}
+  .sh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;cursor:pointer;font:700 15px var(--body);text-align:left;min-height:52px}
+  .sh .st{flex:none}
+  .sh .sv{flex:1;text-align:right;color:var(--sub);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh .chev{font-size:20px;color:var(--sub);transition:transform .3s}
+  .sec.open .chev{transform:rotate(90deg)}
+  .sb{display:none;padding:0 16px 16px}
+  .sec.open .sb{display:block;animation:secIn .35s ease-out}
+  @keyframes secIn{from{opacity:0;transform:translateY(-6px)}}
+  .sb .thm{gap:12px;margin-bottom:12px}
+  .sb .thumb{width:150px}
+  .sb .lab{margin:16px 0 8px;font-weight:700;font-size:13px}
+  .sb .sw4{margin-top:8px}
+  .sb .sw4 i{width:22px;height:22px}
+  .dnote{margin:12px 2px 0}
+  .opts.pick{grid-template-columns:minmax(0,1fr);gap:6px}
+  .sb .opt{background:var(--panel)}
+  .pick .opt{display:flex;gap:12px;align-items:center;padding:10px 12px}
+  .pick .opt .em{font-size:22px;line-height:1;flex:none;width:30px;text-align:center}
   .pick .opt .nm{padding:0;font:700 15px var(--body)}
   .pick .opt .use{padding:0;font-size:13px;line-height:1.3}
 </style></head>
@@ -109,13 +138,10 @@
     <div class="evbar">
       <button class="btn sm ghost" id="evBtn">📂 Events</button>
       <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
+      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer">⚙️ Settings</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab on" data-tab="Game">🎮 Game</button>
-    <button class="tab" data-tab="Settings">⚙️ Settings</button>
-  </nav>
 
   <div id="tabGame">
   <div class="air" id="air">
@@ -161,47 +187,53 @@
   </section>
   </div>
 
-  <div id="tabSettings" style="display:none">
-    <div class="main">
-      <section class="card ctl">
-        <h3>Screen transition</h3>
-        <div class="opts" id="motionOpts"></div>
-        <h3>Timer style</h3>
-        <div class="opts" id="timerOpts"></div>
-      </section>
-      <section class="card">
-        <h3>Try it</h3>
-        <div class="prev" id="demoPrev"><span class="badge2" style="top:auto;bottom:8px">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
-        <p class="muted" style="margin:12px 0 0">Tap an option to see it here. Your pick is saved on this laptop and used for every event.</p>
-        <button class="btn wide" id="demoAgain">▶ Play again</button>
-      </section>
-    </div>
-    <section class="card">
-      <h3>Theme</h3>
-      <div class="thm">
-        <div class="thumb" id="thThumb"></div>
-        <div>
-          <p style="margin:0 0 6px"><b id="themeName"></b></p>
-          <div class="sw4" id="thDots"></div>
-          <p class="muted" style="margin:8px 0 0">Upload the client's holding screen and the game takes its colours and backdrop. Used on the audience screen and guests' phones.</p>
-        </div>
-      </div>
-      <div class="thbtns">
-        <button class="btn sm primary" id="upBtn">📤 Upload holding screen</button>
-        <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
-      </div>
-      <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
-      <input type="file" id="upFile" accept="image/*" hidden>
-      <div id="feelBox">
-        <h3 style="margin-top:20px">Font feel</h3>
-        <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
-        <p class="muted" style="margin:4px 0 0">A picture can't tell us the exact font, so pick the closest feel.</p>
-      </div>
-      <div id="palOpts" hidden></div><div id="fontOpts" hidden></div>
-    </section>
-  </div>
+
 
 </div>
+
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
+  <div class="dhead">
+    <h2>Settings</h2>
+    <button class="btn sm ghost ic" id="setClose" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="dprev">
+    <div class="prev" id="demoPrev"><span class="badge2">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+    <button class="btn sm ghost" id="demoAgain">▶ Play again</button>
+  </div>
+  <div class="dbody">
+    <section class="sec open" data-sec="look">
+      <button class="sh"><span class="si">🎨</span><span class="st">Look</span><span class="sv" id="svLook"></span><span class="chev">›</span></button>
+      <div class="sb">
+        <div class="thm">
+          <div class="thumb" id="thThumb"></div>
+          <div><b id="themeName"></b><div class="sw4" id="thDots"></div></div>
+        </div>
+        <div class="thbtns">
+          <button class="btn sm primary" id="upBtn">📤 Upload holding screen</button>
+          <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+        </div>
+        <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
+        <input type="file" id="upFile" accept="image/*" hidden>
+        <div id="feelBox">
+          <p class="lab">Font feel <span class="muted">· a picture can't tell us the exact font</span></p>
+          <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+        </div>
+        <div id="palOpts" hidden></div><div id="fontOpts" hidden></div>
+      </div>
+    </section>
+    <section class="sec" data-sec="motion">
+      <button class="sh"><span class="si">🎬</span><span class="st">Screen motion</span><span class="sv" id="svMotion"></span><span class="chev">›</span></button>
+      <div class="sb"><div class="opts" id="motionOpts"></div></div>
+    </section>
+    <section class="sec" data-sec="timer">
+      <button class="sh"><span class="si">⏱️</span><span class="st">Timer style</span><span class="sv" id="svTimer"></span><span class="chev">›</span></button>
+      <div class="sb"><div class="opts" id="timerOpts"></div></div>
+    </section>
+    <p class="muted dnote">Picks are saved on this laptop. Screen motion and timer style apply to every event; the look belongs to this event.</p>
+  </div>
+</aside>
 
 <div class="modal" id="evModal"><div class="box wide">
   <h3>Events</h3>
@@ -228,7 +260,7 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=10"></script>
+<script src="common.js?v=11"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -333,14 +365,21 @@
   };
 
   // Tabs + Settings
-  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () {
-    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-    $('tabGame').style.display = b.dataset.tab === 'Game' ? '' : 'none';
-    $('tabSettings').style.display = b.dataset.tab === 'Settings' ? '' : 'none';
-    if (b.dataset.tab === 'Settings') {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=10&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
-      fitDemo();
-    } }; });
+  // Settings drawer
+  function openSet(on) {
+    $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) {
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=11&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      setTimeout(fitDemo, 60); $('setClose').focus();
+    } else $('setBtn').focus();
+  }
+  $('setBtn').onclick = function () { openSet(true); };
+  $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on') && $('cModal').style.display !== 'flex') openSet(false); });
+  document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
+    var sec = h.parentNode, open = !sec.classList.contains('open');
+    document.querySelectorAll('.sec').forEach(function (x) { x.classList.remove('open'); });
+    if (open) sec.classList.add('open'); }; });
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   PALETTES.forEach(function (p) {
     var b = el('button', 'opt'); b.dataset.pal = p[0];
@@ -378,6 +417,8 @@
   pickList('motionOpts', MOTIONS, 'motion', 'rm-motion', 'motion');
   pickList('timerOpts', TIMERS, 'tstyle', 'rm-timer', 'timer');
   function paintPicks() {
+    $('svMotion').textContent = MOTIONS.filter(function (m) { return m[0] === st.motion; })[0][2];
+    $('svTimer').textContent = TIMERS.filter(function (m) { return m[0] === st.timerStyle; })[0][2];
     document.querySelectorAll('[data-motion]').forEach(function (b) { b.classList.toggle('on', b.dataset.motion === st.motion); });
     document.querySelectorAll('[data-tstyle]').forEach(function (b) { b.classList.toggle('on', b.dataset.tstyle === st.timerStyle); });
   }
@@ -431,6 +472,7 @@
     $('thThumb').style.backgroundImage = custom && st.bgImg ? 'url("' + st.bgImg + '")' : '';
     $('thThumb').style.backgroundColor = sw[0];
     $('feelBox').style.display = custom ? '' : 'none';
+    $('svLook').textContent = custom ? 'Client theme' : findP(st.theme)[1];
     $('upBtn').textContent = custom ? '📤 Upload a different image' : '📤 Upload holding screen';
     document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === st.font); });
     $('themeReset').style.display = st.theme === 'raj' ? 'none' : '';
@@ -441,7 +483,7 @@
   // Screen window
   var screenWin = null;
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=10&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(),
+    screenWin = window.open('screen.html?v=11&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(),
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
@@ -549,7 +591,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=10&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=11&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

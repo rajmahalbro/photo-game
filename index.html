@@ -1,40 +1,59 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Table Photo</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=8">
-<script src="common.js?v=10"></script>
+<link rel="stylesheet" href="theme.css?v=9">
+<script src="common.js?v=11"></script>
 
 <style>
-  .wrap{max-width:440px;margin:0 auto;padding:28px 18px 40px;text-align:center}
-  .event{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:2px;margin:0 0 6px}
-  h1{font-size:34px;margin:0 0 24px;color:var(--accent)}
-  label{display:block;text-align:left;font-weight:600;margin:0 0 8px;color:var(--muted)}
-  input[type=number]{width:100%;font:800 40px var(--body);text-align:center;padding:14px;border-radius:16px;border:2px solid var(--muted);background:var(--card);color:var(--ink);margin-bottom:18px}
-  .pick{position:relative;border:2px dashed var(--muted);border-radius:16px;background:var(--card);min-height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;overflow:hidden;cursor:pointer}
-  .pick img{width:100%;max-height:38vh;object-fit:contain;display:block;background:#000}
-  .pick span{font-size:18px;font-weight:600;padding:20px}
-  #file{display:none}
-  .msg{min-height:24px;margin:14px 0 0;color:var(--muted)}
-  .done{display:none;padding-top:60px}
-  .done .big{font-size:72px}
-  body{min-height:100vh}
-  .idea{display:none;text-align:left;background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin:0 0 18px;animation:pop .35s ease-out}
+  /* Guest page: everything fits one phone screen, no scrolling. The photo box takes whatever space is left. */
+  html,body{height:100%}
+  body{min-height:100%;overflow:hidden}
+  .wrap{max-width:440px;margin:0 auto;text-align:center}
+  #form{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;
+    padding:max(18px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
+  .head{flex:none}
+  .event{color:var(--muted);font:700 11px var(--body);text-transform:uppercase;letter-spacing:2px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:clamp(24px,7.4vw,30px);line-height:1.1;margin:0;color:var(--accent)}
+  .tbl{flex:none;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:6px 6px 6px 16px;border:2px solid transparent;transition:border-color .2s}
+  .tbl:focus-within{border-color:var(--accent)}
+  .tbl label{flex:1;text-align:left;font:700 16px var(--body);color:var(--ink);margin:0}
+  .tbl label small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+  input[type=number]{width:112px;height:54px;font:800 30px var(--body);text-align:center;padding:0;border-radius:12px;border:2px solid color-mix(in srgb,var(--muted) 35%,transparent);
+    background:var(--bg);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]:focus{outline:none}
+  .idea{flex:none;display:none;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;
+    box-shadow:inset 4px 0 0 var(--accent);animation:pop .35s ease-out}
   .idea.on{display:block}
-  .idea small{display:block;font:800 12px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-  .idea p{margin:0 0 10px;font:700 20px/1.3 var(--body);color:var(--ink)}
-  .idea button{background:none;border:0;padding:0;color:var(--accent2);font:800 15px var(--body);cursor:pointer}
-  @keyframes pop{from{transform:scale(.96);opacity:0}}
-  body.p-glitz .idea{border-color:#e2b84a80}
-  body.p-glitz input[type=number],body.p-glitz .pick{border-color:#e2b84a80}
+  .idea .ih{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .idea small{font:800 11px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+  .idea p{margin:0;font:700 17px/1.3 var(--body);color:var(--ink)}
+  .idea button{flex:none;background:none;border:0;padding:6px 0 6px 8px;color:var(--accent2);font:800 13px var(--body);cursor:pointer;min-height:32px}
+  @keyframes pop{from{transform:scale(.97);opacity:0}}
+  .pick{flex:1;min-height:110px;position:relative;border:2px dashed color-mix(in srgb,var(--muted) 70%,transparent);border-radius:16px;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;cursor:pointer}
+  .pick .cam{font-size:40px;line-height:1}
+  .pick span{font-size:16px;font-weight:700;color:var(--ink)}
+  .pick em{font-style:normal;font-size:13px;color:var(--muted)}
+  .pick.has{border-style:solid;border-color:var(--accent);background:#000}
+  .pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  .pick .redo{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font:700 12px var(--body);border-radius:999px;padding:6px 10px}
+  #file{display:none}
+  #send{flex:none;padding:16px;font-size:18px;border-radius:16px}
+  #send:disabled{opacity:.45;cursor:default}
+  .msg{flex:none;min-height:18px;margin:-4px 0 0;color:var(--muted);font-size:14px}
+  .done{display:none;height:100%;height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+  .done .big{font-size:72px}
+  .done p{margin:8px 0 0;color:var(--muted)}
+  body.p-glitz .pick{border-color:#e2b84a80}
 </style></head>
 <body class="p-raj f-unbounded">
 <div class="wrap" id="form">
-  <p class="event"><span class="ev"></span></p>
-  <h1>Table Photo</h1>
-  <label for="table">Your table number</label>
-  <input id="table" type="number" inputmode="numeric" min="1" max="999" placeholder="">
-  <div class="idea" id="idea"><small id="ideaFor"></small><p id="ideaText"></p><button id="ideaNext" type="button">🎲 Give us another idea</button></div>
-  <div class="pick" id="pick"><span>📸 Tap to add your table photo</span></div>
+  <div class="head"><p class="event"><span class="ev"></span></p><h1>Table Photo</h1></div>
+  <div class="tbl"><label for="table">Your table number</label>
+    <input id="table" type="number" inputmode="numeric" min="1" max="999" placeholder=""></div>
+  <div class="idea" id="idea"><div class="ih"><small id="ideaFor"></small><button id="ideaNext" type="button">🎲 Another idea</button></div><p id="ideaText"></p></div>
+  <div class="pick" id="pick"><div class="cam">📸</div><span>Tap to add your table photo</span><em>One photo per table</em></div>
   <input id="file" type="file" accept="image/*">
   <button class="btn" id="send" disabled>Send</button>
   <p class="msg" id="msg"></p>
@@ -88,7 +107,7 @@
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       photo = c.toDataURL('image/jpeg', 0.85);
       URL.revokeObjectURL(url);
-      $('pick').innerHTML = '<img alt="Your photo" src="' + photo + '">';
+      $('pick').innerHTML = '<img alt="Your photo" src="' + photo + '"><span class="redo">Tap to change</span>'; $('pick').classList.add('has');
       $('msg').textContent = '';
       ready();
     };
@@ -101,7 +120,7 @@
     api({}, {action:'submit', event: EVENT, table: table, image: photo})
       .then(function(){
         $('doneTable').textContent = table;
-        $('form').style.display = 'none'; $('done').style.display = 'block';
+        $('form').style.display = 'none'; $('done').style.display = 'flex';
       })
       .catch(function(err){
         $('msg').textContent = (err && err.message) || 'Something went wrong. Please try again.';
