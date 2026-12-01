@@ -59,26 +59,22 @@
   function ready(){ $('send').disabled = !(photo && $('table').value.trim()); }
   $('table').addEventListener('input', ready);
 
-  // Photo ideas: every table gets a different prompt (shuffled per event), and can tap for another.
+  // Photo ideas
   var IDEAS = ["Strike your best group pose to match tonight's theme!",
     'What kind of shapes can you make with everyone at your table?', "What's the funniest shape you can make as a team?",
     'No normal selfies! How can you make it creative?', 'Everyone jump at the same time!',
     'Pretend your table just won the lucky draw!', 'Use something on your table as a prop.',
     'An action movie scene, frozen mid-move.', 'Freeze your best dance move.',
     'Make it look like a magazine cover.', 'A slow-motion hero walk, all in a line.'];
-  var order = IDEAS.map(function (_, i) { return i; }), seed = 0;
-  for (var k = 0; k < EVENT.length; k++) seed = (seed * 31 + EVENT.charCodeAt(k)) >>> 0;
-  for (var i = order.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; var j = seed % (i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
-  var extra = 0;
+  // Every person who scans gets a random idea; the dice gives a different one.
+  var cur = -1;
   function showIdea() {
-    var n = parseInt($('table').value, 10);
-    if (!(n > 0)) { $('idea').classList.remove('on'); return; }
-    $('ideaFor').textContent = '💡 Photo idea for Table ' + n;
-    $('ideaText').textContent = IDEAS[order[(n - 1 + extra * 7) % IDEAS.length]];
+    var n; do { n = Math.floor(Math.random() * IDEAS.length); } while (n === cur && IDEAS.length > 1);
+    cur = n; $('ideaFor').textContent = '💡 Your photo idea'; $('ideaText').textContent = IDEAS[n];
     $('idea').classList.remove('on'); void $('idea').offsetWidth; $('idea').classList.add('on');
   }
-  $('table').addEventListener('input', function () { extra = 0; showIdea(); });
-  $('ideaNext').addEventListener('click', function () { extra++; showIdea(); });
+  showIdea();
+  $('ideaNext').addEventListener('click', showIdea);
   $('pick').addEventListener('click', function(){ $('file').click(); });
   $('file').addEventListener('change', function(){
     var f = this.files && this.files[0]; if(!f) return;
