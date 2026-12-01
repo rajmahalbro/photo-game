@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=7">
-<link rel="stylesheet" href="deck.css?v=1">
+<link rel="stylesheet" href="theme.css?v=8">
+<link rel="stylesheet" href="deck.css?v=2">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
   .btn.sm{padding:9px 14px;font-size:15px}
@@ -112,17 +112,14 @@
     <section class="card ctl">
       <h3>Show on screen</h3>
       <div class="pads">
-        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#fff"/></svg></button>
         <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k">📸</span><span class="tag">ON AIR</span><span class="nm">QR + timer</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
         <button class="pad" data-view="top" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Top 3 reveal</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
       </div>
-      <p class="muted" style="font-size:13px;margin:8px 0 0">Top 3 needs two taps, so it can't be revealed by accident.</p>
-      <h3>Timer</h3>
+            <h3>Timer</h3>
       <div id="clock">3:00</div>
-      <div class="seg four">
-        <button class="btn sm ghost" data-min="1">1 min</button>
+      <div class="seg" style="grid-template-columns:1fr 1fr">
         <button class="btn sm ghost" data-min="3">3 min</button>
-        <button class="btn sm ghost" data-min="5">5 min</button>
         <label class="custom"><input id="mins" type="number" min="0.5" step="0.5" aria-label="Custom minutes"><span>min</span></label>
       </div>
       <div class="seg">
@@ -145,16 +142,14 @@
 
   <div id="tabSettings" style="display:none">
     <section class="card">
-      <h3>Colour palette</h3>
-      <p class="muted" style="margin:-4px 0 12px">Changes the dashboard, the audience screen and the guest page.</p>
-      <div class="opts" id="palOpts"></div>
-    </section>
-    <section class="card" style="margin-top:16px">
-      <h3>Font pairing</h3>
-      <p class="muted" style="margin:-4px 0 12px">Pick any font with any palette.</p>
-      <div class="opts" id="fontOpts"></div>
+      <h3>Theme</h3>
+      <p style="margin:0 0 6px"><b id="themeName"></b></p>
+      <p class="muted" style="margin:0 0 12px">Used on the audience screen and the guests' phones. Uploading an image to make your own theme is coming next.</p>
+      <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+      <div id="palOpts" hidden></div><div id="fontOpts" hidden></div>
     </section>
   </div>
+
 </div>
 
 <div class="modal" id="evModal"><div class="box wide">
@@ -181,15 +176,15 @@
   </div>
 </div></div>
 
-<script src="qrcode.js?v=7"></script>
-<script src="common.js?v=7"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="common.js?v=8"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
   var saved = {}; try { saved = JSON.parse(localStorage.getItem('rm-photo-last') || '{}'); } catch (x) {}
-  var st = { event: cleanEvent(Q.get('event') || saved.event), theme: cleanTheme(Q.get('theme') || saved.theme), font: null, view: 'qr',
+  var st = { event: cleanEvent(Q.get('event') || saved.event), theme: cleanTheme(Q.get('theme')), font: null, view: 'qr',
              timer: { total: 180000, endAt: 0, left: 180000, running: false }, top: [] };
-  st.font = cleanFont(Q.get('font') || (Q.get('theme') ? null : saved.font), st.theme);
+  st.font = cleanFont(Q.get('font'), st.theme);
   var PIN = '', seen = {}, stars = [], poll = null;
   var ch = new BroadcastChannel('rajmahal-photo');
   ch.onmessage = function (e) { if (e.data && e.data.type === 'hello') send(); };
@@ -290,7 +285,10 @@
     b.onclick = function () { st.font = f[0]; applyEvent(); send(); };
     $('fontOpts').appendChild(b);
   });
+  $('themeReset').onclick = function () { st.theme = 'raj'; st.font = 'unbounded'; applyEvent(); send(); };
   function paintOpts() {
+    $('themeName').textContent = findP(st.theme)[1] + (st.theme === 'raj' ? ' (default)' : ' (set by this event\u2019s link)');
+    $('themeReset').style.display = st.theme === 'raj' ? 'none' : '';
     document.querySelectorAll('[data-pal]').forEach(function (b) { b.classList.toggle('on', b.dataset.pal === st.theme); });
     document.querySelectorAll('[data-font]').forEach(function (b) { b.classList.toggle('on', b.dataset.font === st.font); });
   }
@@ -298,7 +296,7 @@
   // Screen window
   var screenWin = null;
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=7&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
+    screenWin = window.open('screen.html?v=8&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
@@ -308,25 +306,20 @@
     b.onclick = function () {
       var v = b.dataset.view;
       if (v === st.view) return;
-      if (v === 'top' && !b.classList.contains('armed')) {   // first tap only arms the reveal
-        b.classList.add('armed'); b.querySelector('.tag').textContent = 'TAP AGAIN';
-        clearTimeout(armTimer); armTimer = setTimeout(disarm, 4000); return;
-      }
-      disarm(); st.view = v; paintView(); send();
+      st.view = v; paintView(); send();
     };
   });
-  function disarm() { clearTimeout(armTimer); var t = document.querySelector('.pad[data-view=top]');
-    if (t) { t.classList.remove('armed'); t.querySelector('.tag').textContent = 'ON AIR'; } }
   var shownView = null;
   function paintView() {
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.classList.toggle('on', b.dataset.view === st.view); b.classList.toggle('cue', b.dataset.view === NEXTV[st.view]); });
     $('airNext').textContent = VIEWS[NEXTV[st.view]].join(' ');
     if (shownView === st.view) return; shownView = st.view;
-    var now = $('airNow'), old = now.querySelector('span'), nu = document.createElement('span');
+    // Slide the new label in. Only one label may ever stay visible (old ones are removed, even after fast taps).
+    var now = $('airNow'), nu = document.createElement('span');
+    now.querySelectorAll('span').forEach(function (o) { if (o.classList.contains('out')) o.remove(); else { o.className = 'out'; setTimeout(function () { o.remove(); }, 450); } });
     nu.textContent = VIEWS[st.view].join(' '); nu.className = 'in'; now.appendChild(nu);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { nu.className = ''; if (old) old.className = 'out'; }); });
-    setTimeout(function () { if (old && old.parentNode) old.remove(); }, 600);
+    void nu.offsetWidth; nu.className = '';
   }
   // Dark / Light
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
@@ -401,7 +394,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=7&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=8&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

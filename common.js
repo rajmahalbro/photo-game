@@ -2,6 +2,7 @@
 var EXEC = 'https://script.google.com/macros/s/AKfycbwQ655otHkKiDgf3yTFR2SjloXX1K-gqqN3W__pvFCsiYKw5GhkcxPbwVb7eNDvDoTc/exec';
 // Colour palettes: id, name, good for, swatches [bg, ink, accent, accent2], default font
 var PALETTES = [
+  ['raj', 'Raj Mahal', 'Default house theme', ['#0b0b0e', '#f6f4ef', '#ff2d3d', '#3be8ff'], 'unbounded', '🎤'],
   ['retro', 'Retro Disco', 'Retro, 70s–90s nights', ['#1d1433', '#fff6e5', '#ff8a1f', '#19c3b1'], 'righteous', '🕺'],
   ['glitz', 'Glitz Gala', 'Awards, galas, black tie', ['#070605', '#fbf3dc', '#e2b84a', '#f7e3a1'], 'cinzel', '🥂'],
   ['midnight', 'Midnight Silver', 'Corporate formal, tech', ['#0b1530', '#eef2fa', '#c7d0e0', '#5b8cff'], 'bebas', '✨'],
@@ -15,6 +16,7 @@ var PALETTES = [
 ];
 // Font pairings: id, name, good for, title font, title weight
 var FONTS = [
+  ['unbounded', 'Unbounded + Instrument Sans', 'Raj Mahal brand', 'Unbounded', 800],
   ['righteous', 'Righteous + Inter', 'Retro, fun', 'Righteous', 400],
   ['cinzel', 'Cinzel + Inter', 'Gala, awards', 'Cinzel', 800],
   ['playfair', 'Playfair + Inter', 'Elegant, classic', 'Playfair Display', 700],
@@ -27,7 +29,7 @@ var FONTS = [
 function findP(id) { for (var i = 0; i < PALETTES.length; i++) if (PALETTES[i][0] === id) return PALETTES[i]; return null; }
 function findF(id) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === id) return FONTS[i]; return null; }
 function cleanEvent(s) { return (String(s || '').replace(/[^\w &'().-]/g, '').trim().slice(0, 60)) || 'My Event'; }
-function cleanTheme(t) { return findP(t) ? t : 'retro'; }
+function cleanTheme(t) { return findP(t) ? t : 'raj'; }
 function cleanFont(f, theme) { return findF(f) ? f : findP(cleanTheme(theme))[4]; }
 function themeClass(theme, font) { return 'p-' + cleanTheme(theme) + ' f-' + cleanFont(font, theme); }
 function themeEmoji(theme) { return findP(cleanTheme(theme))[5]; }
