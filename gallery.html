@@ -72,6 +72,11 @@
   .opt .use{padding:0 12px 10px;font-size:13px;color:var(--muted)}
   .opt .dots{display:flex;gap:5px;padding:8px 12px 0}
   .opt .dots i{width:16px;height:16px;border-radius:50%;border:1px solid #8886}
+  .opts.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pick .opt{display:flex;gap:12px;align-items:center;padding:12px 14px}
+  .pick .opt .em{font-size:26px;line-height:1;flex:none}
+  .pick .opt .nm{padding:0;font:700 15px var(--body)}
+  .pick .opt .use{padding:0;font-size:13px;line-height:1.3}
 </style></head>
 <body class="deck">
 <div class="pin" id="pinBox">
@@ -141,6 +146,20 @@
   </div>
 
   <div id="tabSettings" style="display:none">
+    <div class="main">
+      <section class="card ctl">
+        <h3>Screen transition</h3>
+        <div class="opts" id="motionOpts"></div>
+        <h3>Timer style</h3>
+        <div class="opts" id="timerOpts"></div>
+      </section>
+      <section class="card">
+        <h3>Try it</h3>
+        <div class="prev" id="demoPrev"><span class="badge2" style="top:auto;bottom:8px">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+        <p class="muted" style="margin:12px 0 0">Tap an option to see it here. Your pick is saved on this laptop and used for every event.</p>
+        <button class="btn wide" id="demoAgain">▶ Play again</button>
+      </section>
+    </div>
     <section class="card">
       <h3>Theme</h3>
       <p style="margin:0 0 6px"><b id="themeName"></b></p>
@@ -177,13 +196,14 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=8"></script>
+<script src="common.js?v=9"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
   var saved = {}; try { saved = JSON.parse(localStorage.getItem('rm-photo-last') || '{}'); } catch (x) {}
   var st = { event: cleanEvent(Q.get('event') || saved.event), theme: cleanTheme(Q.get('theme')), font: null, view: 'qr',
              timer: { total: 180000, endAt: 0, left: 180000, running: false }, top: [] };
+  try { st.motion = cleanMotion(localStorage.getItem('rm-motion')); st.timerStyle = cleanTimer(localStorage.getItem('rm-timer')); } catch (x) { st.motion = 'wipe'; st.timerStyle = 'flip'; }
   st.font = cleanFont(Q.get('font'), st.theme);
   var PIN = '', seen = {}, stars = [], poll = null;
   var ch = new BroadcastChannel('rajmahal-photo');
@@ -266,7 +286,11 @@
   document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () {
     document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
     $('tabGame').style.display = b.dataset.tab === 'Game' ? '' : 'none';
-    $('tabSettings').style.display = b.dataset.tab === 'Settings' ? '' : 'none'; }; });
+    $('tabSettings').style.display = b.dataset.tab === 'Settings' ? '' : 'none';
+    if (b.dataset.tab === 'Settings') {
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=9&preview=1&demo=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString();
+      fitDemo();
+    } }; });
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   PALETTES.forEach(function (p) {
     var b = el('button', 'opt'); b.dataset.pal = p[0];
@@ -285,6 +309,33 @@
     b.onclick = function () { st.font = f[0]; applyEvent(); send(); };
     $('fontOpts').appendChild(b);
   });
+  // Screen transition + timer style pickers, with a try-out screen beside them
+  var lastDemo = 'motion';
+  function pickList(box, list, key, store, what) {
+    $(box).className = 'opts pick';
+    list.forEach(function (m) {
+      var b = el('button', 'opt'); b.dataset[key] = m[0];
+      var tx = el('div'); tx.appendChild(el('div', 'nm', m[2])); tx.appendChild(el('div', 'use', m[3]));
+      b.appendChild(el('span', 'em', m[1])); b.appendChild(tx);
+      b.onclick = function () {
+        st[what === 'motion' ? 'motion' : 'timerStyle'] = m[0];
+        try { localStorage.setItem(store, m[0]); } catch (x) {}
+        paintPicks(); send(); demo(what);
+      };
+      $(box).appendChild(b);
+    });
+  }
+  pickList('motionOpts', MOTIONS, 'motion', 'rm-motion', 'motion');
+  pickList('timerOpts', TIMERS, 'tstyle', 'rm-timer', 'timer');
+  function paintPicks() {
+    document.querySelectorAll('[data-motion]').forEach(function (b) { b.classList.toggle('on', b.dataset.motion === st.motion); });
+    document.querySelectorAll('[data-tstyle]').forEach(function (b) { b.classList.toggle('on', b.dataset.tstyle === st.timerStyle); });
+  }
+  paintPicks();
+  function demo(what) { lastDemo = what; ch.postMessage({ type: 'demo', what: what }); }
+  $('demoAgain').onclick = function () { demo(lastDemo); };
+  function fitDemo() { var w = $('demoPrev').clientWidth; if (w) $('demoFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
+  window.addEventListener('resize', fitDemo);
   $('themeReset').onclick = function () { st.theme = 'raj'; st.font = 'unbounded'; applyEvent(); send(); };
   function paintOpts() {
     $('themeName').textContent = findP(st.theme)[1] + (st.theme === 'raj' ? ' (default)' : ' (set by this event\u2019s link)');
@@ -296,7 +347,7 @@
   // Screen window
   var screenWin = null;
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=8&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
+    screenWin = window.open('screen.html?v=9&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
@@ -394,7 +445,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=8&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=9&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

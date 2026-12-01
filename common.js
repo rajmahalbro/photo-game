@@ -45,3 +45,18 @@ function guestLink(ev, theme, font) {
 }
 function qrSvg(text) { var q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 0 }); }
 function fmtTime(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+// Screen transitions + timer styles (chosen in the dashboard's Settings tab, saved per laptop)
+var MOTIONS = [
+  ['wipe', '🟥', 'Red curtain', 'A curtain in your theme colour sweeps across.'],
+  ['slide', '➡️', 'Slide', 'The new screen pushes the old one off.'],
+  ['zoom', '🔍', 'Zoom through', 'The old screen zooms away, then the new one flies in.'],
+  ['rise', '⬆️', 'Rise up', 'The old screen drops away, then pieces pop up one by one.']
+];
+var TIMERS = [
+  ['flip', '🕰️', 'Flip clock', 'Split-flap digits that flip every second.'],
+  ['ring', '⭕', 'Shrinking ring', 'A ring drains around the number.'],
+  ['fuse', '🔥', 'Burning fuse', 'A flame burns down the fuse.'],
+  ['led', '🚨', 'Game-show LED', 'Glowing digits, like a studio countdown.']
+];
+function cleanMotion(m) { return MOTIONS.some(function (x) { return x[0] === m; }) ? m : 'wipe'; }
+function cleanTimer(t) { return TIMERS.some(function (x) { return x[0] === t; }) ? t : 'flip'; }
