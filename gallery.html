@@ -162,7 +162,8 @@
   <header class="top">
     <h1 id="title"></h1>
     <div class="evbar">
-      <button class="btn sm ghost" id="evBtn">📂 Events</button>
+      <a class="btn sm ghost" id="menuBtn" href="menu.html" style="text-decoration:none">☰ Menu</a>
+      <button class="btn sm ghost" id="evBtn" style="display:none">📂 Events</button>
       <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
       <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer">⚙️ Settings</button>
     </div>
@@ -287,6 +288,7 @@
 
 <script src="qrcode.js?v=8"></script>
 <script src="common.js?v=11"></script>
+<script src="stage.js?v=1"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -330,6 +332,7 @@
       try { sessionStorage.setItem('rm-pin', PIN); } catch (x) {}
       $('pinBox').style.display = 'none'; $('app').style.display = 'block';
       applyEvent(); paintView(); paintClock(); render(list); send();
+      stageShow(stageSrc());   // the one venue screen switches to the photo game
       clearInterval(poll); poll = setInterval(refresh, 8000);
     }).catch(function () { $('pinBox').style.display = 'block'; $('pinMsg').textContent = PIN ? 'Wrong PIN, try again.' : ''; });
   }
@@ -508,9 +511,9 @@
 
   // Screen window
   var screenWin = null;
+  function stageSrc() { return 'screen.html?v=11&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=11&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(),
-                'rajmahal-screen', 'popup,width=1280,height=720');
+    screenWin = openStage(stageSrc());
     setTimeout(send, 800);
   };
   var VIEWS = { blank: ['🎤', 'Title'], qr: ['📸', 'QR + timer'], top: ['🏆', 'Top 3 reveal'] };

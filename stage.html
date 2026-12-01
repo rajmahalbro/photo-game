@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audience Screen</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;cursor:none}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .5s}
+  iframe.on{opacity:1}
+  #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#a9a6b2;font:14px system-ui,sans-serif;z-index:5;cursor:default}
+</style></head>
+<body>
+<iframe id="a" title="Audience screen"></iframe><iframe id="b" title="Audience screen"></iframe>
+<div id="hint">Click anywhere for full screen · controlled from the Game Menu dashboards</div>
+<script src="common.js?v=11"></script>
+<script src="stage.js?v=1"></script>
+<script>
+  var cur = document.getElementById('a'), nxt = document.getElementById('b'), shown = '';
+  var gen = 0;
+  function show(src) {
+    if (!src || src === shown) return; shown = src; var g = ++gen, f = nxt;
+    f.onload = function () {
+      if (g !== gen) return;                                                // a newer game was asked for meanwhile
+      try { var s = f.contentDocument.createElement('style');               // the stage handles full screen + hint
+        s.textContent = '#hint{display:none!important}html,body{cursor:none!important}'; f.contentDocument.head.appendChild(s); } catch (x) {}
+      var old = cur; f.classList.add('on'); old.classList.remove('on'); cur = f; nxt = old;
+      setTimeout(function () { if (g === gen) { old.onload = null; old.src = 'about:blank'; } }, 700);
+    };
+    f.src = src;
+  }
+  show(loadJSON('rm-stage-src', 'screen.html?v=11'));
+  new BroadcastChannel(STAGE_CH).onmessage = function (e) { if (e.data && e.data.type === 'show') show(e.data.src); };
+  document.body.onclick = function () {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    document.getElementById('hint').style.display = 'none'; };
+</script>
+</body></html>

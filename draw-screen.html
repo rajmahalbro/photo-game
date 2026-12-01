@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw · Screen</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=7">
+<link rel="stylesheet" href="theme.css?v=9">
 <style>
   /* Default look = Raj Mahal brand. Event palettes from theme.css override it when ?theme= is set. */
   body.p-rajmahal{--bg:#0b0b0e;--card:#15151b;--ink:#f6f4ef;--muted:#a9a6b2;--accent:#ff2d3d;--accent2:#3be8ff;--accent3:#ffd23f;--btnInk:#fff;
     background:radial-gradient(ellipse 70% 60% at 50% -10%,#2a0d12 0,transparent 60%),radial-gradient(ellipse 50% 50% at 100% 110%,#0d2a30 0,transparent 60%),#0b0b0e}
   body.f-rajmahal{--display:'Unbounded',sans-serif;--dw:800;--body:'Instrument Sans',system-ui,sans-serif}
   body{--accent3:var(--accent2)}
+  body.p-raj{--accent3:#ffd23f}
   html,body{height:100%;overflow:hidden;cursor:none;margin:0}
   body{color:var(--ink);font-family:var(--body)}
   .view{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw}
@@ -83,7 +84,7 @@
   #conf{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default;z-index:40}
 </style></head>
-<body class="p-rajmahal f-rajmahal">
+<body class="p-raj f-unbounded">
 <div class="view" id="titleView"><p class="kicker" id="tEv"></p><div class="emo" id="tEmo">🎁</div><h2 id="tGame">Lucky Draw</h2><p class="sub" id="tPrize"></p></div>
 <div class="view" id="playView">
   <canvas id="raceCv"></canvas>
@@ -95,12 +96,12 @@
 <div id="envBig"><div class="card"><small id="ebNo"></small><b id="ebText"></b><i id="ebD"></i></div></div>
 <canvas id="conf"></canvas>
 <div id="hint">Click anywhere for full screen · controlled from the Lucky Draw dashboard</div>
-<script src="common.js?v=7"></script>
-<script src="draw.js?v=1"></script>
+<script src="common.js?v=11"></script>
+<script src="draw.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
   var $ = function (id) { return document.getElementById(id); };
-  var st = { view: 'title', game: 'race', theme: 'rajmahal', font: '', title: '', prize: '' };
+  var st = { view: 'title', game: Q.get('game') || 'race', theme: Q.get('theme'), font: Q.get('font'), custom: Q.get('c') || '', title: cleanEvent(Q.get('event')), prize: '' };
   var ch = new BroadcastChannel(DRAW_CH);
   ch.onmessage = function (e) { var m = e.data || {}; if (m.type === 'state') { st = m.state; render(); } };
   ch.postMessage({ type: 'hello' });
@@ -116,8 +117,8 @@
 
   var lastKey = {};
   function render() {
-    var brand = !st.theme || st.theme === 'rajmahal';
-    document.body.className = brand ? 'p-rajmahal f-' + (st.font && st.font !== 'rajmahal' ? st.font : 'rajmahal') : themeClass(st.theme, st.font);
+    document.body.className = themeClass(st.theme, st.font);
+    applyCustom(document.body, cleanTheme(st.theme) === 'custom' ? st.custom : '');
     ['title', 'play', 'win'].forEach(function (v) { $(v + 'View').classList.toggle('on', v === (st.view === 'winner' ? 'win' : st.view)); });
     var g = GAMES[st.game] || GAMES.race;
     $('tEv').textContent = st.title || 'Lucky Draw'; $('tEmo').textContent = g.emo; $('tGame').textContent = g.name; setPrize($('tPrize'), st.prize);

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>People Bingo Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css?v=3">
+<style>
+  body{margin:0;min-height:100vh}
+  .wrap{max-width:1320px;margin:0 auto}
+  .prev{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+  .prev iframe{position:absolute;top:0;left:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+  .badge2{position:absolute;bottom:8px;left:8px;z-index:2;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
+  .prev.live .badge2{background:var(--red);color:#fff}
+  .hide{display:none!important}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .btn{flex:1}
+  .pad[disabled]{opacity:.35;cursor:not-allowed}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:14px;padding:10px 12px}
+  .li .nm{flex:1;min-width:0}
+  .li b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li small{color:var(--sub)}
+  .li .ord{font:700 13px var(--body);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel);flex:none}
+  .li.new{animation:ping 1s ease-in-out 4}
+  @keyframes ping{50%{box-shadow:0 0 0 3px var(--yel)}}
+  .chip{font:700 12px var(--body);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .chip.wait{background:var(--yel);color:#131316}.chip.ok{background:var(--green);color:#131316}.chip.no{background:transparent;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+  .warn{color:var(--red);font-weight:700}
+  #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-140%);z-index:60;background:var(--yel);color:#131316;border-radius:16px;padding:14px 20px;
+    font:700 17px var(--body);box-shadow:0 10px 30px #0006;transition:transform .5s var(--spring);display:flex;gap:12px;align-items:center;max-width:92vw}
+  #toast.on{transform:translate(-50%,0)}
+  #toast .btn{background:#131316;color:#fff}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal .box{padding:22px;max-width:420px;width:100%;max-height:94vh;overflow:auto}
+  .modal .box.big{max-width:980px}
+  .modal h3{margin:0 0 6px;font:700 20px var(--body);color:var(--ink)}
+  .modal p{color:var(--sub);margin:0 0 14px}
+  .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .rc{background:var(--panel2);border-radius:14px;overflow:hidden}
+  .rc .im{height:min(19vh,180px);background:#000 center/contain no-repeat;display:grid;place-items:center;color:#666;font-size:13px}
+  .rc .t{padding:8px 10px;font-size:13px;line-height:1.3}
+  .rc .t b{display:block;font-size:15px}
+  .rc .lvd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .rc.dupe{box-shadow:0 0 0 3px var(--red)}
+  .rc.miss .im{background:var(--panel)}
+  textarea{width:100%;box-sizing:border-box;font:500 15px/1.45 var(--body);background:var(--panel2);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 12px;min-height:110px;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--red)}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:900px){.three{grid-template-columns:minmax(0,1fr)}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .bank{font-size:13px;color:var(--sub);margin:8px 0 0;padding-left:18px}
+  .lvh{display:flex;align-items:center;gap:8px;font:700 15px var(--body);margin:0 0 8px}
+  .lvh i{width:10px;height:10px;border-radius:50%}
+  .link{font:600 13px var(--body);color:var(--sub);word-break:break-all;margin:8px 0 0}
+</style></head>
+<body class="deck">
+<div id="toast"><span id="toastTxt"></span><button class="btn sm" id="toastGo">Check photos</button></div>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small>🧩 People Bingo</small></span></h1>
+    <div class="evbar"><a class="btn sm ghost" href="menu.html" style="text-decoration:none">☰ Menu</a><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" data-tab="Game">🎮 Game</button>
+    <button class="tab" data-tab="Players">👥 Players <span id="tabP"></span></button>
+    <button class="tab" data-tab="Prompts">✏️ Prompts</button>
+  </nav>
+
+  <div id="tabGame">
+    <div class="air" id="air">
+      <i class="dot"></i>
+      <div><span class="lbl">ON AIR NOW</span><div class="now" id="airNow"><span></span></div></div>
+      <div class="next"><span class="lbl">NEXT CUE</span><b id="airNext"></b></div>
+    </div>
+    <div class="main">
+      <section>
+        <div class="card">
+          <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
+          <button class="btn wide" id="openScreen">Open audience screen ↗</button>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>🔔 Finished cards, in order <span class="muted" style="font-weight:400">· check their 9 photos, then approve or reject</span></h3>
+          <div class="list" id="fin"></div>
+        </div>
+      </section>
+      <section class="card ctl">
+        <h3>Show on screen</h3>
+        <div class="pads">
+          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+          <button class="pad" data-view="hunt" style="--c:var(--red)"><span class="k">🧩</span><span class="tag">ON AIR</span><span class="nm">QR + leaderboard</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="win" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Champions</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+        </div>
+        <p class="muted" style="margin:8px 0 0">Champions needs two taps and shows approved cards only.</p>
+        <h3>Timer</h3>
+        <div id="clock">10:00</div>
+        <div class="seg four">
+          <button class="btn sm ghost" data-min="5">5 min</button>
+          <button class="btn sm ghost" data-min="10">10 min</button>
+          <button class="btn sm ghost" data-min="15">15 min</button>
+          <label class="custom"><input id="mins" type="number" min="1" step="1" aria-label="Custom minutes"><span>min</span></label>
+        </div>
+        <div class="seg">
+          <button class="btn sm primary" id="tStart">Start</button>
+          <button class="btn sm ghost" id="tPause">Pause</button>
+          <button class="btn sm ghost" id="tReset">Reset</button>
+        </div>
+        <h3>Guest link (same as the QR)</h3>
+        <button class="btn sm ghost" id="copyLink">Copy guest link</button>
+        <p class="link" id="link"></p>
+      </section>
+    </div>
+  </div>
+
+  <div id="tabPlayers" class="hide">
+    <section class="card"><h3 id="pHead">No players yet</h3><div class="list" id="plist"></div></section>
+  </div>
+
+  <div id="tabPrompts" class="hide">
+    <section class="card">
+      <h3>Your own prompts for this event</h3>
+      <p class="muted" style="margin:0 0 16px">One per line, written to follow "Find someone who…". Each card gets up to 2 of yours per level, and the starter bank fills the rest. Keep them general enough for any guest. Guests who already have a card keep it.</p>
+      <div class="three" id="custom"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h3>Danger zone</h3>
+      <button class="btn danger" id="clrAll">Delete all bingo photos for this event</button>
+      <p class="muted" style="margin:8px 0 0">Moves them to the Google Drive bin (recoverable for 30 days). Asks twice.</p>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="rModal"><div class="box big">
+  <h3 id="rTitle"></h3><p id="rSub"></p>
+  <div class="rgrid" id="rGrid"></div>
+  <div class="row"><button class="btn" id="rClose">Close</button><button class="btn danger" id="rNo">❌ Not valid</button><button class="btn primary" id="rOk">✅ Approve</button></div>
+</div></div>
+<div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
+  <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
+
+<script src="common.js?v=11"></script>
+<script src="stage.js?v=1"></script>
+<script src="bingo.js?v=1"></script>
+<script>
+  var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
+  var K = ':' + E.event;
+  var REVIEW = loadJSON('rm-pb-review' + K, {}), CUSTOM = loadJSON('rm-pb-custom' + K, { e: [], m: [], h: [] });
+  var st = loadJSON('rm-pb-state' + K, null) || { view: 'title', timer: { total: 600000, endAt: 0, left: 600000, running: false } };
+  st.event = E.event; st.theme = E.theme; st.font = E.font; st.custom = E.custom; st.leaders = st.leaders || []; st.podium = []; st.players = 0;
+  var PLAYERS = [], FIN = [], seenFin = null, ch = new BroadcastChannel(BINGO_CH);
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function guestLink() {
+    var base = location.href.split('?')[0].replace(/[^\/]*$/, '');
+    var p = themeParams(E.event, E.theme, E.font, E.custom), c = customParams(CUSTOM); for (var k in c) p[k] = c[k];
+    return base + 'bingo-play.html?' + new URLSearchParams(p).toString();
+  }
+  function send() { st.link = guestLink(); saveJSON('rm-pb-state' + K, { view: st.view, timer: st.timer }); ch.postMessage({ type: 'state', state: st }); paint(); }
+  ch.onmessage = function (e) { if (e.data && e.data.type === 'hello') ch.postMessage({ type: 'state', state: st }); };
+  $('hTitle').textContent = E.event; document.title = 'People Bingo · ' + E.event;
+
+  // Tabs + mode
+  function showTab(t) { ['Game', 'Players', 'Prompts'].forEach(function (x) { $('tab' + x).classList.toggle('hide', x !== t); });
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
+  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+  var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
+  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  paintMode();
+
+  // Confirm box
+  var onYes = null;
+  function confirmBox(t, x, yes, fn) { $('cTitle').textContent = t; $('cText').textContent = x; $('cYes').textContent = yes; onYes = fn; $('cModal').style.display = 'flex'; }
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; };
+  $('cYes').onclick = function () { $('cModal').style.display = 'none'; var f = onYes; onYes = null; if (f) f(); };
+
+  // Screen views (Champions = two taps)
+  var armT = null;
+  document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () {
+    var v = b.dataset.view; if (b.disabled || v === st.view) return;
+    if (v === 'win' && !b.classList.contains('armed')) { b.classList.add('armed'); b.querySelector('.tag').textContent = 'TAP AGAIN';
+      clearTimeout(armT); armT = setTimeout(disarm, 4000); return; }
+    disarm(); st.view = v; send(); }; });
+  function disarm() { clearTimeout(armT); var b = document.querySelector('[data-view=win]'); b.classList.remove('armed'); b.querySelector('.tag').textContent = 'ON AIR'; }
+
+  // Timer
+  function setTotal(min) { var ms = Math.round(min * 60000); if (!(ms > 0)) return; st.timer = { total: ms, endAt: 0, left: ms, running: false }; $('mins').value = min; send(); }
+  document.querySelectorAll('[data-min]').forEach(function (b) { b.onclick = function () { setTotal(+b.dataset.min); }; });
+  $('mins').onchange = function () { setTotal(parseFloat($('mins').value)); };
+  $('tStart').onclick = function () { var t = st.timer; if (t.running) return; if (t.left <= 0) t.left = t.total; t.endAt = Date.now() + t.left; t.running = true; if (st.view === 'title') st.view = 'hunt'; send(); };
+  $('tPause').onclick = function () { var t = st.timer; if (!t.running) return; t.left = Math.max(0, t.endAt - Date.now()); t.running = false; send(); };
+  $('tReset').onclick = function () { setTotal(st.timer.total / 60000); };
+  function paintClock() { var t = st.timer, left = t.running ? t.endAt - Date.now() : t.left;
+    $('clock').textContent = left <= 0 ? "Time's up" : fmtTime(left);
+    if (t.running && left <= 0) { t.running = false; t.left = 0; send(); } }
+  setInterval(paintClock, 250); $('mins').value = st.timer.total / 60000;
+
+  // Guest link
+  $('copyLink').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(guestLink()); $('copyLink').textContent = 'Copied ✓'; setTimeout(function () { $('copyLink').textContent = 'Copy guest link'; }, 1500); };
+
+  // Photos -> players -> finishers
+  function refresh() { api({ action: 'list', event: bingoEvent(E.event), pin: PIN }).then(function (list) { crunch(list); }).catch(function () {}); }
+  function crunch(list) {
+    PLAYERS = pbPlayers(list);
+    FIN = PLAYERS.filter(function (p) { return p.done; }).sort(function (a, b) { return a.done - b.done; });
+    var fresh = seenFin ? FIN.filter(function (p) { return !seenFin[p.pid]; }) : [];
+    seenFin = {}; FIN.forEach(function (p) { seenFin[p.pid] = 1; });
+    if (fresh.length) ping(fresh[fresh.length - 1]);
+    st.players = PLAYERS.length;
+    leaders();
+    st.podium = FIN.filter(function (p) { return REVIEW[p.pid] === 'ok'; }).slice(0, 3).map(function (p) { return p.name; });
+    send(); paintLists(fresh);
+  }
+  // Screen leaderboard: a full card only says BINGO once you approve it; cards marked not valid drop off
+  function leaders() {
+    st.leaders = PLAYERS.filter(function (p) { return REVIEW[p.pid] !== 'no'; })
+      .sort(function (a, b) { return b.count - a.count || (a.done || a.last) - (b.done || b.last); }).slice(0, 5)
+      .map(function (p) { return { name: p.name, count: p.count, ok: REVIEW[p.pid] === 'ok' }; });
+  }
+  function ping(p) {
+    var n = FIN.indexOf(p);
+    $('toastTxt').textContent = '🔔 ' + p.name + ' just filled their card! (' + pbPlace(n) + ' to finish)';
+    $('toastGo').onclick = function () { $('toast').classList.remove('on'); openReview(p.pid); };
+    $('toast').classList.add('on'); clearTimeout(ping.t); ping.t = setTimeout(function () { $('toast').classList.remove('on'); }, 9000);
+    try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+      o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(0.25, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.8); o.start(); o.stop(a.currentTime + 0.8); } catch (x) {}
+  }
+  function status(p) { var r = REVIEW[p.pid];
+    if (r === 'no') return el('span', 'chip no', 'Not valid');
+    if (r === 'ok') { var i = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok'; }).indexOf(p); return el('span', 'chip ok', '✅ ' + pbPlace(i) + ' place'); }
+    return el('span', 'chip wait', 'Check me'); }
+  function paintLists(fresh) {
+    var isNew = {}; (fresh || []).forEach(function (p) { isNew[p.pid] = 1; });
+    $('fin').innerHTML = '';
+    if (!FIN.length) $('fin').appendChild(el('p', 'muted', 'Nobody has filled all 9 yet. You’ll hear a ding and see a banner when someone does.'));
+    FIN.forEach(function (p, i) {
+      var r = el('div', 'li' + (isNew[p.pid] ? ' new' : '')), nm = el('div', 'nm');
+      r.appendChild(el('span', 'ord', pbPlace(i)));
+      nm.appendChild(el('b', '', p.name));
+      var sm = el('small', '', 'Finished ' + new Date(p.done).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      if (p.dupes) { sm.appendChild(document.createTextNode(' · ')); sm.appendChild(el('span', 'warn', p.dupes + ' repeated name')); }
+      nm.appendChild(sm); r.appendChild(nm); r.appendChild(status(p));
+      var b = el('button', 'btn sm', 'Check photos'); b.onclick = function () { openReview(p.pid); }; r.appendChild(b);
+      $('fin').appendChild(r);
+    });
+    $('tabP').textContent = PLAYERS.length ? '(' + PLAYERS.length + ')' : '';
+    $('pHead').textContent = PLAYERS.length ? PLAYERS.length + ' players' : 'No players yet';
+    $('plist').innerHTML = '';
+    PLAYERS.slice().sort(function (a, b) { return b.count - a.count || a.last - b.last; }).forEach(function (p) {
+      var r = el('div', 'li'), nm = el('div', 'nm'); r.appendChild(el('span', 'ord', p.count + '/9'));
+      nm.appendChild(el('b', '', p.name)); nm.appendChild(el('small', '', 'Last photo ' + new Date(p.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+      r.appendChild(nm); if (p.done) r.appendChild(status(p));
+      var b = el('button', 'btn sm ghost', 'Photos'); b.onclick = function () { openReview(p.pid); }; r.appendChild(b); $('plist').appendChild(r);
+    });
+  }
+
+  // Review a card
+  var PHOTO = {}, revPid = null;
+  function openReview(pid) {
+    var p = PLAYERS.filter(function (x) { return x.pid === pid; })[0]; if (!p) return; revPid = pid;
+    var n = FIN.indexOf(p);
+    $('rTitle').textContent = p.name + (n >= 0 ? ' · ' + pbPlace(n) + ' to finish' : ' · ' + p.count + '/9');
+    $('rSub').textContent = 'Does each photo show ' + p.name + ' with the person named, and does the person fit the box? 9 different people.' + (p.dupes ? ' ⚠️ Same name used twice.' : '');
+    var names = {}; Object.keys(p.boxes).forEach(function (b) { var k = normName(p.boxes[b].person); names[k] = (names[k] || 0) + 1; });
+    $('rGrid').innerHTML = '';
+    for (var i = 0; i < 9; i++) (function (i) {
+      var bx = p.boxes[i], c = el('div', 'rc' + (bx ? (names[normName(bx.person)] > 1 ? ' dupe' : '') : ' miss')), im = el('div', 'im', bx ? 'Loading…' : 'Not done');
+      c.appendChild(im); var t = el('div', 't');
+      if (bx) { t.appendChild(el('b', '', 'with ' + bx.person)); var d = el('i', 'lvd'); d.style.background = lvInfo(bx.lv)[2]; t.appendChild(d);
+        t.appendChild(document.createTextNode('someone who ' + bx.prompt));
+        var show = function (src) { im.textContent = ''; im.style.backgroundImage = 'url("' + src + '")'; };
+        if (PHOTO[bx.id]) show(PHOTO[bx.id]);
+        else api({ action: 'photo', event: bingoEvent(E.event), pin: PIN, id: bx.id }).then(function (src) { PHOTO[bx.id] = src; show(src); }).catch(function () { im.textContent = 'Could not load'; }); }
+      c.appendChild(t); $('rGrid').appendChild(c);
+    })(i);
+    $('rOk').style.display = $('rNo').style.display = p.done ? '' : 'none';
+    var okN = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok' && q.pid !== pid && q.done < p.done; }).length;
+    $('rOk').textContent = REVIEW[pid] === 'ok' ? '✅ Approved' : '✅ Approve as ' + pbPlace(okN) + ' place';
+    $('rNo').textContent = REVIEW[pid] === 'no' ? '❌ Marked not valid' : '❌ Not valid';
+    $('rModal').style.display = 'flex';
+  }
+  $('rClose').onclick = function () { $('rModal').style.display = 'none'; };
+  function setReview(v) { REVIEW[revPid] = v; saveJSON('rm-pb-review' + K, REVIEW); $('rModal').style.display = 'none';
+    leaders();
+    st.podium = FIN.filter(function (p) { return REVIEW[p.pid] === 'ok'; }).slice(0, 3).map(function (p) { return p.name; }); send(); paintLists(); }
+  $('rOk').onclick = function () { setReview('ok'); };
+  $('rNo').onclick = function () { var p = PLAYERS.filter(function (x) { return x.pid === revPid; })[0];
+    confirmBox('Mark ' + p.name + '’s card as not valid?', 'They drop out of the placings and the next finisher moves up. You can approve them again later.', 'Not valid', function () { setReview('no'); }); };
+
+  // Prompts
+  LEVELS.forEach(function (l) {
+    var col = el('div'), h = el('div', 'lvh'), dot = el('i'); dot.style.background = l[2]; h.appendChild(dot); h.appendChild(document.createTextNode(l[1]));
+    var ta = el('textarea'); ta.setAttribute('aria-label', l[1] + ' prompts'); ta.value = (CUSTOM[l[0]] || []).join('\n');
+    ta.oninput = function () { CUSTOM[l[0]] = ta.value.split('\n').map(cleanPrompt).filter(Boolean).slice(0, 15); saveJSON('rm-pb-custom' + K, CUSTOM); send(); };
+    var det = el('details'), sum = el('summary', 'muted', 'Starter bank (' + BANK[l[0]].length + ')'), ul = el('ul', 'bank');
+    BANK[l[0]].forEach(function (t) { ul.appendChild(el('li', '', t)); }); det.appendChild(sum); det.appendChild(ul);
+    col.appendChild(h); col.appendChild(ta); col.appendChild(det); $('custom').appendChild(col);
+  });
+  $('clrAll').onclick = function () {
+    confirmBox('Delete all bingo photos?', 'Every People Bingo photo for ' + E.event + ' goes to the Drive bin. The leaderboard starts from zero.', 'Next', function () {
+      setTimeout(function () { confirmBox('Are you sure? This is the second check.', 'Tap Delete to move all bingo photos for ' + E.event + ' to the bin.', 'Delete', function () {
+        api({}, { action: 'clear', event: bingoEvent(E.event), pin: PIN }).then(function () { REVIEW = {}; saveJSON('rm-pb-review' + K, REVIEW); refresh(); }); }); }, 50); }); };
+
+  // ON AIR + paint
+  var VIEWS = { title: '🎤 People Bingo title', hunt: '🧩 QR + leaderboard', win: '🏆 Champions' }, shown = '';
+  function paint() {
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); });
+    document.querySelector('[data-view=win]').disabled = !st.podium.length;
+    var next = st.view === 'title' ? 'Start the timer' : st.view === 'hunt' ? (FIN.length ? 'Check finishers, then Champions' : 'Wait for a full card') : 'Back to title';
+    $('airNext').textContent = next; $('link').textContent = guestLink();
+    var a = VIEWS[st.view] + (st.view === 'hunt' && st.timer.running ? ' · timer running' : '');
+    if (shown !== a) { shown = a; var now = $('airNow'), olds = [].slice.call(now.querySelectorAll('span')), nu = el('span', 'in', a); now.appendChild(nu);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { nu.className = ''; olds.forEach(function (o) { o.className = 'out'; }); }); });
+      setTimeout(function () { olds.forEach(function (o) { if (o.parentNode) o.remove(); }); }, 600); }
+  }
+
+  // Screen window + preview
+  var screenWin = null, lastLive = 0;
+  function screenSrc() { return 'bingo-screen.html?v=1&' + eventQuery(E); }
+  $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(send, 900); };
+  stageShow(screenSrc());
+  ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
+  $('prevFrame').src = 'bingo-screen.html?v=1&preview=1&' + eventQuery(E);
+  function fitPrev() { $('prevFrame').style.transform = 'scale(' + ($('prev').clientWidth / 1280) + ')'; }
+  window.addEventListener('resize', fitPrev);
+  setInterval(function () { fitPrev(); var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
+    $('prev').classList.toggle('live', live); $('air').classList.toggle('live', live);
+    $('liveBadge').textContent = live ? 'AUDIENCE SCREEN LIVE' : 'PREVIEW · SCREEN NOT OPEN'; }, 500);
+  fitPrev(); paintLists(); send(); refresh(); setInterval(refresh, 5000);
+</script>
+</body></html>

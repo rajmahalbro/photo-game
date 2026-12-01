@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=1">
+<link rel="stylesheet" href="deck.css?v=3">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1320px;margin:0 auto}
@@ -50,14 +50,13 @@
 <body class="deck">
 <div class="wrap">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle">Lucky Draw</span><small>Lucky Draw dashboard</small></span></h1>
-    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small id="hSub"></small></span></h1>
+    <div class="evbar"><a class="btn sm ghost" href="menu.html" style="text-decoration:none">☰ Menu</a><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
   </header>
   <nav class="tabs">
     <button class="tab on" data-tab="Draw">🎲 Draw</button>
     <button class="tab" data-tab="Names">📋 Names <span id="tabN"></span></button>
     <button class="tab" data-tab="Winners">🏆 Winners <span id="tabW"></span></button>
-    <button class="tab" data-tab="Look">🎨 Screen look</button>
   </nav>
 
   <!-- ===== DRAW ===== -->
@@ -71,12 +70,6 @@
       <section class="card">
         <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
         <button class="btn wide" id="openScreen">Open audience screen ↗</button>
-        <h3 style="margin-top:20px">Pick the game</h3>
-        <div class="pads">
-          <button class="pad" data-game="race" style="--c:var(--red)"><span class="k">🏁</span><span class="tag">PICKED</span><span class="nm">Light Trail Race</span><svg viewBox="0 0 100 100"><path d="M10 70h50M20 50h60M10 30h45" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg></button>
-          <button class="pad" data-game="env" style="--c:var(--yel)"><span class="k">✉️</span><span class="tag">PICKED</span><span class="nm">Envelope Wall</span><svg viewBox="0 0 100 100"><path d="M8 24h84v56H8zM8 24l42 32 42-32" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
-          <button class="pad" data-game="balloon" style="--c:var(--cyan)"><span class="k">🎈</span><span class="tag">PICKED</span><span class="nm">Balloon Pop</span><svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="30" ry="36" fill="#fff"/></svg></button>
-        </div>
       </section>
 
       <section class="card ctl">
@@ -109,15 +102,6 @@
           <p class="muted" style="margin:12px 0 0">Tap an envelope once to make it wiggle on screen. Tap it again to open it.</p>
           <div class="mini" id="eMini"></div>
           <button class="btn sm ghost wide hide" id="eHide">Hide the big card</button>
-        </div>
-        <!-- Balloons -->
-        <div class="gc" id="gc-balloon">
-          <h3>Balloons (finalists picked at random)</h3>
-          <div class="seg"><button class="btn sm ghost" data-bcount="6">6</button><button class="btn sm ghost" data-bcount="10">10</button><button class="btn sm ghost" data-bcount="16">16</button></div>
-          <button class="btn ghost wide" id="bSet">Blow up the balloons</button>
-          <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="btn primary" id="bPop">Pop one 💥</button><button class="btn ghost" id="bAuto">Auto-pop to the end</button></div>
-          <p class="muted" style="margin:6px 0 0">Shortcut: <kbd>Space</kbd> pops one. Last balloon floating wins.</p>
-          <p class="stat" id="bStat"></p>
         </div>
       </section>
     </div>
@@ -152,36 +136,30 @@
       <p class="muted" style="margin:12px 0 0">Winner not in the room? Tap "No-show" to mark them, then run another draw. They stay out of the list.</p>
     </section>
   </div>
-
-  <!-- ===== LOOK ===== -->
-  <div id="tabLook" class="hide">
-    <section class="card" style="max-width:560px">
-      <h3>Event name (small line on the title screen)</h3>
-      <div class="field"><input id="evName" maxlength="60" aria-label="Event name"></div>
-      <h3 style="margin-top:20px">Colours on the audience screen</h3>
-      <div class="field"><select id="lookP" aria-label="Colours"></select></div>
-      <h3 style="margin-top:20px">Fonts on the audience screen</h3>
-      <div class="field"><select id="lookF" aria-label="Fonts"></select></div>
-      <p class="muted" style="margin:12px 0 0">Same colour palettes and fonts as the photo game, so the lucky draw can match the night.</p>
-    </section>
-  </div>
 </div>
 
 <div class="modal" id="cModal"><div class="box"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn ghost" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=7"></script>
-<script src="draw.js?v=1"></script>
+<script src="common.js?v=11"></script>
+<script src="stage.js?v=1"></script>
+<script src="draw.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (x) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }
-  var NAMES = load('rm-draw-names', []), WINNERS = load('rm-draw-winners', []), OPT = load('rm-draw-opt', { rmWin: true, dur: 20, ecount: 20, emode: 'names', bcount: 10, prizes: '' });
-  var st = load('rm-draw-state', null) || { view: 'title', game: 'race', theme: 'rajmahal', font: 'rajmahal', title: '', prize: '', race: null, env: null, balloon: null, winner: null };
+  needPin();
+  var E = currentEvent(), GAME = new URLSearchParams(location.search).get('game') === 'env' ? 'env' : 'race';
+  // Guest list, winners and the last draw are saved per event, so the race and the envelope wall share them.
+  var K = ':' + E.event;
+  function load(k, d) { return loadJSON(k + K, d); }
+  function save(k, v) { saveJSON(k + K, v); }
+  var NAMES = load('rm-draw-names', []), WINNERS = load('rm-draw-winners', []), OPT = loadJSON('rm-draw-opt', { rmWin: true, dur: 20, ecount: 20, emode: 'names', prizes: '' });
+  var st = load('rm-draw-state', null) || { view: 'title', prize: '', race: null, env: null, winner: null };
+  st.game = GAME; st.title = E.event; st.theme = E.theme; st.font = E.font; st.custom = E.custom;
+  if (st.view === 'winner' && !st.winner) st.view = 'title';
   var ch = new BroadcastChannel(DRAW_CH);
   function send() { save('rm-draw-state', st); ch.postMessage({ type: 'state', state: st }); paint(); }
   ch.onmessage = function (e) { var m = e.data || {}; if (m.type === 'hello') ch.postMessage({ type: 'state', state: st }); };
-  function saveOpt() { save('rm-draw-opt', OPT); }
+  function saveOpt() { saveJSON('rm-draw-opt', OPT); }
 
   // ---------- Pool ----------
   function key(p) { return p.n + '|' + (p.d || ''); }
@@ -203,7 +181,7 @@
   $('cYes').onclick = function () { $('cModal').style.display = 'none'; if (onYes) onYes(); };
 
   // ---------- Tabs, mode ----------
-  function showTab(t) { ['Draw', 'Names', 'Winners', 'Look'].forEach(function (x) { $('tab' + x).classList.toggle('hide', x !== t); });
+  function showTab(t) { ['Draw', 'Names', 'Winners'].forEach(function (x) { $('tab' + x).classList.toggle('hide', x !== t); });
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
   document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
@@ -211,12 +189,7 @@
   $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
   paintMode();
 
-  // ---------- Game + view pads ----------
-  document.querySelectorAll('[data-game]').forEach(function (b) { b.onclick = function () {
-    var g = b.dataset.game; if (g === st.game) return;
-    var go = function () { st.game = g; st.view = 'title'; send(); };
-    if (st.view !== 'title') confirmBox('Switch to ' + GAMES[g].name + '?', 'The audience screen will go to the ' + GAMES[g].name + ' title.', 'Switch', go); else go();
-  }; });
+  // ---------- View pads ----------
   document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () {
     if (b.disabled) return; st.view = b.dataset.view; send(); }; });
   $('prize').oninput = function () { st.prize = $('prize').value.trim(); send(); };
@@ -267,33 +240,6 @@
   }
   $('eHide').onclick = function () { if (st.env) { st.env.focus = -1; send(); } };
 
-  // ---------- Balloons ----------
-  var popPlan = load('rm-draw-popplan', []), autoT = null;
-  document.querySelectorAll('[data-bcount]').forEach(function (b) { b.onclick = function () { OPT.bcount = +b.dataset.bcount; saveOpt(); paint(); }; });
-  $('bSet').onclick = function () {
-    if (needNames()) return;
-    var make = function () {
-      stopAuto(); var p = fairShuffle(pool()).slice(0, OPT.bcount), win = fairInt(p.length);
-      popPlan = fairShuffle(p.map(function (_, i) { return i; }).filter(function (i) { return i !== win; })); save('rm-draw-popplan', popPlan);
-      st.balloon = { id: 'b' + Date.now(), names: p.map(function (x) { return { n: x.n, d: x.d }; }), win: win, seed: newSeed(), popped: [], logged: false };
-      st.view = 'play'; send();
-    };
-    var b = st.balloon; if (b && b.popped.length && b.popped.length < b.names.length - 1) confirmBox('Blow up new balloons?', 'The round on screen has not finished. It will be replaced with new finalists.', 'New balloons', make); else make();
-  };
-  function popOne() {
-    var b = st.balloon; if (!b || b.popped.length >= b.names.length - 1) return false;
-    b.popped.push(popPlan[b.popped.length]); st.view = 'play';
-    if (b.popped.length === b.names.length - 1 && !b.logged) { b.logged = true; logWinner(b.names[b.win]); stopAuto(); }
-    send(); return true;
-  }
-  function stopAuto() { clearTimeout(autoT); autoT = null; $('bAuto').textContent = 'Auto-pop to the end'; }
-  function autoStep() { if (!popOne()) return stopAuto(); var b = st.balloon, left = b.names.length - b.popped.length;
-    if (left > 1) autoT = setTimeout(autoStep, left <= 3 ? 2600 : 1300); }
-  $('bPop').onclick = function () { stopAuto(); popOne(); };
-  $('bAuto').onclick = function () { if (autoT) return stopAuto(); if (!st.balloon) return; $('bAuto').textContent = 'Stop auto-pop'; autoStep(); };
-  document.addEventListener('keydown', function (e) {
-    if (e.code !== 'Space' || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName) || $('tabDraw').classList.contains('hide') || st.game !== 'balloon') return;
-    e.preventDefault(); stopAuto(); popOne(); });
 
   // ---------- Names ----------
   function setNames(list) { NAMES = list; save('rm-draw-names', NAMES); paintLists(); paint(); }
@@ -338,14 +284,6 @@
       b.onclick = function () { w.ns = !w.ns; save('rm-draw-winners', WINNERS); paintLists(); }; r.appendChild(b); $('wList').appendChild(r); });
   }
 
-  // ---------- Look ----------
-  $('evName').value = st.title || ''; $('evName').oninput = function () { st.title = $('evName').value.trim(); send(); };
-  function opt(sel, v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
-  opt($('lookP'), 'rajmahal', 'Raj Mahal (default)'); PALETTES.forEach(function (p) { opt($('lookP'), p[0], p[5] + ' ' + p[1] + ' · ' + p[2]); });
-  opt($('lookF'), 'rajmahal', 'Unbounded + Instrument Sans (default)'); FONTS.forEach(function (f) { opt($('lookF'), f[0], f[1] + ' · ' + f[2]); });
-  $('lookP').value = st.theme || 'rajmahal'; $('lookF').value = st.font || 'rajmahal';
-  $('lookP').onchange = function () { st.theme = $('lookP').value; send(); };
-  $('lookF').onchange = function () { st.font = $('lookF').value; send(); };
 
   // ---------- Paint ----------
   var shown = '';
@@ -360,16 +298,13 @@
       if (e.armed >= 0) return ['✉️ Envelope ' + (e.armed + 1) + ' wiggling', 'Tap it again to open'];
       if (e.focus >= 0) return ['✉️ Envelope ' + (e.focus + 1) + ' · ' + e.slots[e.focus].text, 'Winner card or next envelope'];
       return ['✉️ Envelope wall', 'Pick an envelope']; }
-    var b = st.balloon; if (!b) return ['🎈 Balloons · not set up', 'Blow up the balloons'];
-    var left = b.names.length - b.popped.length;
-    return left > 1 ? ['🎈 ' + left + ' balloons floating', 'Pop one'] : ['🎈 Last balloon · ' + b.names[b.win].n, 'Winner card'];
   }
   function paint() {
-    $('hTitle').textContent = st.title || 'Lucky Draw';
-    document.querySelectorAll('[data-game]').forEach(function (b) { b.classList.toggle('on', b.dataset.game === st.game); });
+    $('hTitle').textContent = E.event; $('hSub').textContent = GAMES[GAME].emo + ' ' + GAMES[GAME].name + ' · Lucky Draw';
+    document.title = GAMES[GAME].name + ' · ' + E.event;
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); });
     document.querySelector('[data-view=winner]').disabled = !st.winner;
-    ['race', 'env', 'balloon'].forEach(function (g) { $('gc-' + g).classList.toggle('on', g === st.game); });
+    ['race', 'env'].forEach(function (g) { $('gc-' + g).classList.toggle('on', g === st.game); });
     if (document.activeElement !== $('prize')) $('prize').value = st.prize || '';
     var pl = pool().length; $('poolLine').textContent = pl ? pl + ' names in the draw' + (OPT.rmWin ? ' (winners leave the list)' : '') : 'No names yet. Add them in the Names tab.';
     document.querySelectorAll('[data-dur]').forEach(function (b) { b.classList.toggle('on', +b.dataset.dur === OPT.dur); });
@@ -389,11 +324,6 @@
     if (e) $('eMini').style.gridTemplateColumns = 'repeat(' + (e.count <= 12 ? 4 : e.count <= 20 ? 5 : 6) + ',minmax(0,1fr))'; $('eHide').classList.toggle('hide', !(e && e.focus >= 0));
     if (e) e.slots.forEach(function (s, i) { var b = el('button', s.open ? 'open' : e.armed === i ? 'armed' : '', s.open ? s.text : String(i + 1));
       b.title = s.open ? s.text : 'Envelope ' + (i + 1); b.onclick = function () { tapEnv(i); }; $('eMini').appendChild(b); });
-    // balloons
-    var bl = st.balloon, left = bl ? bl.names.length - bl.popped.length : 0;
-    $('bStat').innerHTML = !bl ? '' : left > 1 ? '<b>' + left + '</b> balloons floating' : 'Winner: <b></b>';
-    if (bl && left <= 1) $('bStat').querySelector('b').textContent = bl.names[bl.win].n;
-    $('bPop').disabled = !bl || left <= 1;
     // on air
     var a = airText(); $('airNext').textContent = a[1];
     if (shown !== a[0]) { shown = a[0]; var now = $('airNow'), nu = document.createElement('span');
@@ -410,9 +340,11 @@
 
   // ---------- Screen window + preview ----------
   var screenWin = null, lastLive = 0;
-  $('openScreen').onclick = function () { screenWin = window.open('draw-screen.html?v=1', 'rm-draw-screen', 'width=1280,height=720'); };
+  function screenSrc() { return 'draw-screen.html?v=2&' + eventQuery(E); }
+  $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(function () { ch.postMessage({ type: 'state', state: st }); }, 900); };
+  stageShow(screenSrc());   // the one venue screen switches to this game
   ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
-  $('prevFrame').src = 'draw-screen.html?v=1&preview=1';
+  $('prevFrame').src = 'draw-screen.html?v=2&preview=1&' + eventQuery(E);
   function fitPrev() { var w = $('prev').clientWidth; $('prevFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
   window.addEventListener('resize', fitPrev);
   setInterval(function () { fitPrev();
