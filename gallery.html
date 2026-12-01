@@ -72,6 +72,13 @@
   .opt .use{padding:0 12px 10px;font-size:13px;color:var(--muted)}
   .opt .dots{display:flex;gap:5px;padding:8px 12px 0}
   .opt .dots i{width:16px;height:16px;border-radius:50%;border:1px solid #8886}
+  .thm{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+  .thumb{flex:none;width:208px;aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;box-shadow:0 0 0 2px var(--edge)}
+  @media (max-width:600px){.thm{flex-direction:column;align-items:stretch}.thumb{width:100%}}
+  .sw4{display:flex;gap:6px}
+  .sw4 i{width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 1px #8885}
+  .thbtns{display:flex;gap:8px;flex-wrap:wrap}
+  #feelOpts .btn{font-size:16px}
   .opts.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .pick .opt{display:flex;gap:12px;align-items:center;padding:12px 14px}
   .pick .opt .em{font-size:26px;line-height:1;flex:none}
@@ -162,9 +169,25 @@
     </div>
     <section class="card">
       <h3>Theme</h3>
-      <p style="margin:0 0 6px"><b id="themeName"></b></p>
-      <p class="muted" style="margin:0 0 12px">Used on the audience screen and the guests' phones. Uploading an image to make your own theme is coming next.</p>
-      <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+      <div class="thm">
+        <div class="thumb" id="thThumb"></div>
+        <div>
+          <p style="margin:0 0 6px"><b id="themeName"></b></p>
+          <div class="sw4" id="thDots"></div>
+          <p class="muted" style="margin:8px 0 0">Upload the client's holding screen and the game takes its colours and backdrop. Used on the audience screen and guests' phones.</p>
+        </div>
+      </div>
+      <div class="thbtns">
+        <button class="btn sm primary" id="upBtn">📤 Upload holding screen</button>
+        <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+      </div>
+      <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
+      <input type="file" id="upFile" accept="image/*" hidden>
+      <div id="feelBox">
+        <h3 style="margin-top:20px">Font feel</h3>
+        <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+        <p class="muted" style="margin:4px 0 0">A picture can't tell us the exact font, so pick the closest feel.</p>
+      </div>
       <div id="palOpts" hidden></div><div id="fontOpts" hidden></div>
     </section>
   </div>
@@ -205,6 +228,16 @@
              timer: { total: 180000, endAt: 0, left: 180000, running: false }, top: [] };
   try { st.motion = cleanMotion(localStorage.getItem('rm-motion')); st.timerStyle = cleanTimer(localStorage.getItem('rm-timer')); } catch (x) { st.motion = 'wipe'; st.timerStyle = 'flip'; }
   st.font = cleanFont(Q.get('font'), st.theme);
+  st.custom = Q.get('c') || (saved.event === st.event && saved.custom) || ''; st.bgImg = '';
+  // Client theme: colours ride in the link, the holding-screen image is kept on this laptop per event
+  function loadCustom() {
+    var o = null; try { o = JSON.parse(localStorage.getItem('rm-custom-' + st.event) || 'null'); } catch (x) {}
+    st.bgImg = '';
+    if (st.theme !== 'custom') return;
+    if (o) { if (!customVars(st.custom)) st.custom = o.c; st.bgImg = o.img || ''; }
+    if (!customVars(st.custom)) { st.theme = 'raj'; st.font = 'unbounded'; }
+  }
+  loadCustom();
   var PIN = '', seen = {}, stars = [], poll = null;
   var ch = new BroadcastChannel('rajmahal-photo');
   ch.onmessage = function (e) { if (e.data && e.data.type === 'hello') send(); };
@@ -217,8 +250,8 @@
     $('title').querySelector('.ev').insertBefore(document.createTextNode(st.event), $('title').querySelector('small'));
     document.title = st.event + ' · Dashboard';
     paintOpts(); remember();
-    history.replaceState(null, '', '?' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString());
-    try { localStorage.setItem('rm-photo-last', JSON.stringify({ event: st.event, theme: st.theme, font: st.font })); } catch (x) {}
+    history.replaceState(null, '', '?' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString());
+    try { localStorage.setItem('rm-photo-last', JSON.stringify({ event: st.event, theme: st.theme, font: st.font, custom: st.custom })); } catch (x) {}
   }
 
   // PIN
@@ -240,7 +273,7 @@
   function loadEvents() { try { return JSON.parse(localStorage.getItem('rm-photo-events') || '[]'); } catch (x) { return []; } }
   function remember() {
     var list = loadEvents().filter(function (e) { return e.event !== st.event; });
-    list.unshift({ event: st.event, theme: st.theme, font: st.font, used: Date.now() });
+    list.unshift({ event: st.event, theme: st.theme, font: st.font, custom: st.custom, used: Date.now() });
     try { localStorage.setItem('rm-photo-events', JSON.stringify(list.slice(0, 30))); } catch (x) {}
   }
   function paintEvents() {
@@ -252,7 +285,7 @@
       nm.appendChild(el('small', '', p[1] + ' · ' + f[1] + ' · ' + new Date(e.used).toLocaleDateString()));
       row.appendChild(nm);
       if (e.event === st.event) row.appendChild(el('span', 'cur', 'CURRENT'));
-      else { var b = el('button', 'btn sm', 'Open'); b.onclick = function () { askSwitch(e.event, e.theme, e.font); }; row.appendChild(b); }
+      else { var b = el('button', 'btn sm', 'Open'); b.onclick = function () { askSwitch(e.event, e.theme, e.font, false, e.custom); }; row.appendChild(b); }
       $('evList').appendChild(row);
     });
   }
@@ -261,12 +294,12 @@
   $('createEv').onclick = function () {
     var name = $('newEv').value.trim(); if (!name) { $('newEv').focus(); return; }
     var ex = loadEvents().filter(function (e) { return e.event === cleanEvent(name); })[0];
-    askSwitch(name, ex ? ex.theme : st.theme, ex ? ex.font : st.font, !ex);
+    askSwitch(name, ex ? ex.theme : 'raj', ex ? ex.font : 'unbounded', !ex, ex ? ex.custom : '');
   };
   $('newEv').onkeydown = function (e) { if (e.key === 'Enter') $('createEv').click(); };
   var pending = null;
-  function askSwitch(name, theme, font, isNew) {
-    pending = { event: cleanEvent(name), theme: cleanTheme(theme), font: cleanFont(font, theme) };
+  function askSwitch(name, theme, font, isNew, custom) {
+    pending = { event: cleanEvent(name), theme: cleanTheme(theme), font: cleanFont(font, theme), custom: custom || '' };
     if (pending.event === st.event) { $('evModal').style.display = 'none'; return; }
     $('cTitle').textContent = (isNew ? 'Create and switch to ' : 'Switch to ') + pending.event + '?';
     $('cText').textContent = 'The audience screen and QR code will change to ' + pending.event + '. Photos from ' + st.event +
@@ -276,7 +309,8 @@
   $('cNo').onclick = function () { $('cModal').style.display = 'none'; pending = null; };
   $('cYes').onclick = function () {
     if (!pending) return;
-    st.event = pending.event; st.theme = pending.theme; st.font = pending.font; pending = null;
+    st.event = pending.event; st.theme = pending.theme; st.font = pending.font; st.custom = pending.custom; pending = null;
+    loadCustom();
     seen = {}; stars = []; st.top = []; $('grid').innerHTML = ''; $('count').textContent = '0';
     $('cModal').style.display = 'none'; $('evModal').style.display = 'none';
     applyEvent(); send(); refresh();
@@ -288,7 +322,7 @@
     $('tabGame').style.display = b.dataset.tab === 'Game' ? '' : 'none';
     $('tabSettings').style.display = b.dataset.tab === 'Settings' ? '' : 'none';
     if (b.dataset.tab === 'Settings') {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=9&preview=1&demo=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString();
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=9&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
       fitDemo();
     } }; });
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
@@ -336,9 +370,47 @@
   $('demoAgain').onclick = function () { demo(lastDemo); };
   function fitDemo() { var w = $('demoPrev').clientWidth; if (w) $('demoFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
   window.addEventListener('resize', fitDemo);
-  $('themeReset').onclick = function () { st.theme = 'raj'; st.font = 'unbounded'; applyEvent(); send(); };
+  $('themeReset').onclick = function () { st.theme = 'raj'; st.font = 'unbounded'; st.bgImg = ''; $('upMsg').textContent = ''; applyEvent(); send(); };
+  // Upload the client's holding screen -> colours + backdrop
+  $('upBtn').onclick = function () { $('upFile').click(); };
+  $('upFile').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    $('upMsg').textContent = 'Reading the image…';
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var c = extractColours(img);
+      var s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      if (!c) { $('upMsg').textContent = 'Could not read colours from that image. Try another one.'; return; }
+      st.theme = 'custom'; st.custom = c; st.bgImg = cv.toDataURL('image/jpeg', 0.82);
+      if (['unbounded', 'poppins', 'playfair', 'cinzel', 'righteous'].indexOf(st.font) < 0) st.font = 'unbounded';
+      var kept = true;
+      try { localStorage.setItem('rm-custom-' + st.event, JSON.stringify({ c: c, img: st.bgImg })); } catch (x) { kept = false; }
+      $('upMsg').textContent = 'Done. The screen now uses the client\u2019s colours and backdrop.' +
+        (kept ? '' : ' (This laptop is full, so upload it again if you reopen the dashboard.)');
+      applyEvent(); send();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); $('upMsg').textContent = 'That file isn\u2019t an image we can read. Try a PNG or JPG.'; };
+    img.src = url;
+  };
+  var FEELS = [['unbounded', 'Bold'], ['poppins', 'Clean'], ['playfair', 'Elegant'], ['cinzel', 'Gala'], ['righteous', 'Fun']];
+  FEELS.forEach(function (f) {
+    var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0];
+    b.style.fontFamily = "'" + findF(f[0])[3] + "'";
+    b.onclick = function () { st.font = f[0]; applyEvent(); send(); };
+    $('feelOpts').appendChild(b);
+  });
   function paintOpts() {
-    $('themeName').textContent = findP(st.theme)[1] + (st.theme === 'raj' ? ' (default)' : ' (set by this event\u2019s link)');
+    var custom = st.theme === 'custom', v = custom ? customVars(st.custom) : null, sw = custom && v ? [v['--bg'], v['--ink'], v['--accent'], v['--accent2']] : findP(st.theme)[3];
+    $('themeName').textContent = custom ? 'Client theme (from your upload)' : findP(st.theme)[1] + (st.theme === 'raj' ? ' (default)' : ' (set by this event\u2019s link)');
+    $('thDots').innerHTML = ''; sw.forEach(function (c) { var i = el('i'); i.style.background = c; $('thDots').appendChild(i); });
+    $('thThumb').style.backgroundImage = custom && st.bgImg ? 'url("' + st.bgImg + '")' : '';
+    $('thThumb').style.backgroundColor = sw[0];
+    $('feelBox').style.display = custom ? '' : 'none';
+    $('upBtn').textContent = custom ? '📤 Upload a different image' : '📤 Upload holding screen';
+    document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === st.font); });
     $('themeReset').style.display = st.theme === 'raj' ? 'none' : '';
     document.querySelectorAll('[data-pal]').forEach(function (b) { b.classList.toggle('on', b.dataset.pal === st.theme); });
     document.querySelectorAll('[data-font]').forEach(function (b) { b.classList.toggle('on', b.dataset.font === st.font); });
@@ -347,7 +419,7 @@
   // Screen window
   var screenWin = null;
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=9&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
+    screenWin = window.open('screen.html?v=9&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(),
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
@@ -445,7 +517,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=9&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=9&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

@@ -50,7 +50,8 @@
   var EVENT = cleanEvent(Q.get('event'));
   var THEME = cleanTheme(Q.get('theme')), FONT = cleanFont(Q.get('font'), THEME);
   document.body.className = themeClass(THEME, FONT);
-  document.documentElement.style.background = findP(THEME)[3][0];
+  var CV = THEME === 'custom' ? applyCustom(document.body, Q.get('c')) : null;
+  document.documentElement.style.background = CV ? CV['--bg'] : findP(THEME)[3][0];
   document.getElementById('doneEmo').textContent = themeEmoji(THEME);
   document.title = EVENT + ' · Table Photo';
   document.querySelectorAll('.ev').forEach(function(n){ n.textContent = EVENT; });
