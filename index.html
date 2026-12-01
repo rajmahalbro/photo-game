@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Table Photo</title>
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=7">
-<script src="common.js?v=7"></script>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=8">
+<script src="common.js?v=9"></script>
 
 <style>
   .wrap{max-width:440px;margin:0 auto;padding:28px 18px 40px;text-align:center}
@@ -18,14 +18,22 @@
   .done{display:none;padding-top:60px}
   .done .big{font-size:72px}
   body{min-height:100vh}
+  .idea{display:none;text-align:left;background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin:0 0 18px;animation:pop .35s ease-out}
+  .idea.on{display:block}
+  .idea small{display:block;font:800 12px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .idea p{margin:0 0 10px;font:700 20px/1.3 var(--body);color:var(--ink)}
+  .idea button{background:none;border:0;padding:0;color:var(--accent2);font:800 15px var(--body);cursor:pointer}
+  @keyframes pop{from{transform:scale(.96);opacity:0}}
+  body.p-glitz .idea{border-color:#e2b84a80}
   body.p-glitz input[type=number],body.p-glitz .pick{border-color:#e2b84a80}
 </style></head>
-<body class="p-retro f-righteous">
+<body class="p-raj f-unbounded">
 <div class="wrap" id="form">
   <p class="event"><span class="ev"></span></p>
   <h1>Table Photo</h1>
   <label for="table">Your table number</label>
   <input id="table" type="number" inputmode="numeric" min="1" max="999" placeholder="">
+  <div class="idea" id="idea"><small id="ideaFor"></small><p id="ideaText"></p><button id="ideaNext" type="button">🎲 Give us another idea</button></div>
   <div class="pick" id="pick"><span>📸 Tap to add your table photo</span></div>
   <input id="file" type="file" accept="image/*">
   <button class="btn" id="send" disabled>Send</button>
@@ -42,7 +50,8 @@
   var EVENT = cleanEvent(Q.get('event'));
   var THEME = cleanTheme(Q.get('theme')), FONT = cleanFont(Q.get('font'), THEME);
   document.body.className = themeClass(THEME, FONT);
-  document.documentElement.style.background = findP(THEME)[3][0];
+  var CV = THEME === 'custom' ? applyCustom(document.body, Q.get('c')) : null;
+  document.documentElement.style.background = CV ? CV['--bg'] : findP(THEME)[3][0];
   document.getElementById('doneEmo').textContent = themeEmoji(THEME);
   document.title = EVENT + ' · Table Photo';
   document.querySelectorAll('.ev').forEach(function(n){ n.textContent = EVENT; });
@@ -50,6 +59,23 @@
   var $ = function(id){ return document.getElementById(id); };
   function ready(){ $('send').disabled = !(photo && $('table').value.trim()); }
   $('table').addEventListener('input', ready);
+
+  // Photo ideas
+  var IDEAS = ["Strike your best group pose to match tonight's theme!",
+    'What kind of shapes can you make with everyone at your table?', "What's the funniest shape you can make as a team?",
+    'No normal selfies! How can you make it creative?', 'Everyone jump at the same time!',
+    'Pretend your table just won the lucky draw!', 'Use something on your table as a prop.',
+    'An action movie scene, frozen mid-move.', 'Freeze your best dance move.',
+    'Make it look like a magazine cover.', 'A slow-motion hero walk, all in a line.'];
+  // Every person who scans gets a random idea; the dice gives a different one.
+  var cur = -1;
+  function showIdea() {
+    var n; do { n = Math.floor(Math.random() * IDEAS.length); } while (n === cur && IDEAS.length > 1);
+    cur = n; $('ideaFor').textContent = '💡 Your photo idea'; $('ideaText').textContent = IDEAS[n];
+    $('idea').classList.remove('on'); void $('idea').offsetWidth; $('idea').classList.add('on');
+  }
+  showIdea();
+  $('ideaNext').addEventListener('click', showIdea);
   $('pick').addEventListener('click', function(){ $('file').click(); });
   $('file').addEventListener('change', function(){
     var f = this.files && this.files[0]; if(!f) return;
