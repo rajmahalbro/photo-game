@@ -1,0 +1,153 @@
+/* Raj Mahal Show Deck: the house style for every dashboard (what Raj and the AV person see).
+   Sleek pads like a hardware sampler, an ON AIR strip that always says what the venue screen shows,
+   smooth springy motion, Dark and Light modes. Event themes stay on the audience screen + guest pages.
+   Brand: rajmahalbro.com (night, snow, red #ff2d3d, cyan, yellow, pink; Unbounded + Instrument Sans). */
+body.deck{--bg:#0b0b0e;--panel:#15151b;--panel2:#1d1d25;--ink:#f6f4ef;--sub:#a9a6b2;--edge:#26262e;--screen:#050507;
+  --red:#ff2d3d;--cyan:#3be8ff;--yel:#ffd23f;--pink:#ff3da5;--green:#2ee08a;--padInk:#131316;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --accent:var(--red);--accent2:var(--cyan);--card:var(--panel);--muted:var(--sub);--btnInk:#fff;
+  --display:'Unbounded',sans-serif;--dw:800;--body:'Instrument Sans',system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);transition:background .35s,color .35s}
+body.deck.light{--bg:#efeeeb;--panel:#ffffff;--panel2:#f6f5f2;--ink:#131316;--sub:#5f5d66;--edge:#dcdad4;--screen:#131316}
+html:has(body.deck){background:#0b0b0e}
+html:has(body.deck.light){background:#efeeeb}
+.deck *{box-sizing:border-box}
+.deck h1,.deck h2,.deck .display{font-family:var(--display);background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;text-shadow:none}
+
+/* Top bar */
+.deck .wrap{max-width:1320px;padding:16px 20px 40px}
+.deck .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.deck .top h1{display:flex;align-items:center;gap:12px;margin:0;font:800 20px var(--display);color:var(--ink);flex:1;min-width:0}
+.deck .mark{flex:none;width:40px;height:40px;border-radius:12px;background:var(--red);color:#fff;display:grid;place-items:center;font:900 14px var(--display)}
+.deck .top h1 .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck .top h1 small{display:block;font:600 13px var(--body);color:var(--sub)}
+.deck .evbar{display:flex;gap:8px;align-items:center}
+
+/* Buttons */
+.deck .btn{font:700 15px var(--body);border:0;border-radius:12px;background:var(--panel2);color:var(--ink);padding:11px 16px;cursor:pointer;
+  display:inline-block;width:auto;transition:transform .3s var(--spring),background .2s;box-shadow:none;min-height:44px}
+.deck .btn:active{transform:scale(.94)}
+.deck .btn.ghost{background:var(--panel2);color:var(--ink)!important;border:0}
+.deck .btn.primary{background:var(--red);color:#fff}
+.deck .btn.on{background:var(--ink);color:var(--bg)!important;outline:none}
+.deck .btn.danger{background:transparent;color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red)}
+.deck .btn.wide{display:block;width:100%;text-align:center;margin-top:12px}
+.deck .btn.sm{padding:9px 13px;font-size:14px}
+.deck .modebtn{width:44px;padding:0;font-size:18px}
+
+/* Tabs */
+.deck .tabs{display:flex;gap:6px;margin:0 0 14px;background:var(--panel);border-radius:14px;padding:5px;width:max-content;max-width:100%}
+.deck .tab{font:700 15px var(--body);border:0;background:none;color:var(--sub);padding:9px 16px;border-radius:10px;cursor:pointer}
+.deck .tab.on{background:var(--panel2);color:var(--ink)}
+
+/* ON AIR strip */
+.deck .air{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:var(--screen);color:#f6f4ef;
+  border-radius:18px;padding:14px 20px;margin-bottom:16px}
+.deck .air .dot{width:14px;height:14px;border-radius:50%;background:#55535c}
+.deck .air.live .dot{background:var(--red);animation:deckPulse 1.4s ease-in-out infinite}
+@keyframes deckPulse{0%,100%{box-shadow:0 0 0 0 #ff2d3d88}60%{box-shadow:0 0 0 9px #ff2d3d00}}
+.deck .air .lbl{font:700 12px var(--body);color:#a9a6b2;letter-spacing:.06em;display:block}
+.deck .air .now{position:relative;height:40px;overflow:hidden}
+.deck .air .now span{position:absolute;inset:0;font:800 clamp(20px,2.6vw,30px)/40px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:transform .55s var(--spring),opacity .3s}
+.deck .air .now span.out{transform:translateY(-110%);opacity:0}
+.deck .air .now span.in{transform:translateY(110%);opacity:0}
+.deck .air .next{text-align:right;font-size:14px;color:#a9a6b2}
+.deck .air .next b{display:block;font:800 18px var(--display);color:var(--yel)}
+.deck .air .scr{grid-column:2/-1;font-size:13px;color:#a9a6b2}
+
+/* Panels */
+.deck .main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:900px){.deck .main{grid-template-columns:minmax(0,1fr)}}
+.deck .card{background:var(--panel);border:0;border-radius:20px;padding:18px;box-shadow:none}
+.deck .card h3{font:700 14px var(--body);color:var(--sub);text-transform:none;letter-spacing:0;margin:0 0 10px}
+.deck .ctl h3:not(:first-child){margin-top:18px}
+.deck .muted{color:var(--sub)}
+
+/* Pads */
+.deck .pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.deck .pad{--c:var(--red);position:relative;overflow:hidden;aspect-ratio:1.05;border:0;border-radius:16px;background:var(--c);color:var(--padInk);
+  text-align:left;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  font:700 15px var(--body);box-shadow:inset 0 -5px 0 #00000030;transition:transform .35s var(--spring),box-shadow .25s}
+.deck .pad:active{transform:scale(.92)}
+.deck .pad .k{font:800 22px var(--display)}
+.deck .pad .nm{position:relative;z-index:1;line-height:1.15}
+.deck .pad svg{position:absolute;right:-10px;bottom:-10px;width:56%;height:auto;opacity:.45;transition:transform .6s var(--spring)}
+.deck .pad .tag{position:absolute;top:10px;right:10px;font:700 11px var(--body);background:var(--padInk);color:#fff;border-radius:999px;padding:3px 8px;
+  opacity:0;transform:scale(.6);transition:transform .4s var(--spring),opacity .2s}
+.deck .pad.on .tag{opacity:1;transform:none}
+.deck .pad.on{box-shadow:inset 0 -5px 0 #00000030,0 0 0 3px var(--panel),0 0 0 6px var(--c)}
+.deck .pad.on svg{transform:rotate(-14deg) scale(1.12)}
+.deck .pad.cue{animation:deckNudge 1.6s ease-in-out infinite}
+@keyframes deckNudge{50%{transform:translateY(-3px)}}
+.deck .pad.armed{animation:deckArm .5s ease-in-out infinite}
+.deck .pad.armed .tag{opacity:1;transform:none;background:#fff;color:var(--padInk)}
+@keyframes deckArm{50%{transform:scale(1.04)}}
+
+/* Clock + segmented choices */
+.deck #clock{font:800 clamp(44px,6vw,64px)/1 var(--display);text-align:left;margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.deck .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.deck .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.deck .seg .btn{width:100%;text-align:center;padding-inline:6px}
+.deck .custom{display:flex;align-items:center;gap:4px;background:var(--panel2);border:0;border-radius:12px;padding:0 10px}
+.deck .custom input{width:100%;border:0;background:transparent;padding:8px 2px;text-align:center;color:var(--ink);font:700 15px var(--body)}
+.deck .custom span{color:var(--sub);font-size:13px}
+
+/* Inputs */
+.deck input,.deck select{font:600 16px var(--body);background:var(--panel2);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 12px}
+.deck input:focus,.deck select:focus{outline:none;border-color:var(--red)}
+
+/* Preview */
+.deck .prev{border:0;border-radius:14px;box-shadow:0 0 0 2px var(--edge);background:#000}
+.deck .prev.live{box-shadow:0 0 0 3px var(--red)}
+.deck .badge2{font:700 12px var(--body);letter-spacing:.04em}
+
+/* Photo grid */
+.deck .phead{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.deck .ph{background:var(--panel2);border:3px solid transparent;border-radius:14px;transition:transform .35s var(--spring)}
+.deck .ph:active{transform:scale(.96)}
+.deck .ph.star{border-color:var(--yel)}
+.deck .ph .badge{background:var(--yel);color:var(--padInk);font-family:var(--display)}
+.deck .ph .t{font-weight:700}
+
+/* Modals, options */
+.deck .modal{background:#000b}
+.deck .modal .box{background:var(--panel);border-radius:22px}
+.deck .opt{background:var(--panel2);border:3px solid transparent}
+.deck .opt.on{border-color:var(--red);box-shadow:none}
+.deck .evrow{background:var(--panel2)}
+.deck .evrow .cur{color:var(--red)}
+
+/* PIN screen */
+.deck .pin h1{font:800 30px var(--display);color:var(--ink)}
+.deck .pin input{background:var(--panel)}
+@media (prefers-reduced-motion:reduce){.deck *{animation:none!important;transition:none!important}}
+
+/* Option B (approved 2026-12-01): Unbounded only for ON AIR + clock, one spacing rhythm (8/12/16/24), shorter pads */
+body.deck{--gap:16px}
+.deck .wrap{padding:20px 24px 48px}
+.deck .top{margin-bottom:16px}
+.deck .tabs{margin-bottom:16px;padding:4px}
+.deck .tab{font-size:14px;padding:8px 14px}
+.deck .btn{font-size:14px;font-weight:600;min-height:40px;padding:9px 14px}
+.deck .air{padding:12px 20px;margin-bottom:var(--gap);border-radius:16px}
+.deck .air .lbl{font-size:11px;font-weight:600}
+.deck .air .scr{display:none}
+.deck .main{gap:var(--gap);margin-bottom:var(--gap)}
+.deck .card{padding:20px;border-radius:18px}
+.deck .card h3{font-size:13px;font-weight:600;margin-bottom:12px}
+.deck .ctl h3:not(:first-child){margin-top:24px}
+.deck .pads{gap:8px}
+.deck .pad{aspect-ratio:auto;height:96px;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600}
+.deck .pad .k{font-size:18px}
+.deck .pad svg{width:44%;opacity:.35}
+.deck .seg{gap:8px}
+.deck #clock{margin:0 0 12px}
+.deck .top h1{font-size:17px}
+.deck .top h1 small{font-size:12px}
+.deck .mark{width:36px;height:36px;border-radius:10px;font-size:12px}
+.deck .muted{font-size:13px}
+.deck .top h1,.deck .air .next b{font-family:var(--body);font-weight:700;letter-spacing:-.01em}
+.deck .air .now span{font-size:24px;font-weight:700}
+.deck #clock{font-size:52px;font-weight:700}
+.deck .pad .k{font-family:var(--body)}

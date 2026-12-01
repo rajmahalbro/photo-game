@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=7">
+<link rel="stylesheet" href="deck.css?v=1">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
   .btn.sm{padding:9px 14px;font-size:15px}
@@ -72,7 +73,7 @@
   .opt .dots{display:flex;gap:5px;padding:8px 12px 0}
   .opt .dots i{width:16px;height:16px;border-radius:50%;border:1px solid #8886}
 </style></head>
-<body class="p-retro f-righteous">
+<body class="deck">
 <div class="pin" id="pinBox">
   <h1 class="display">Photo Game</h1>
   <p>Dashboard. Enter your PIN.</p>
@@ -86,6 +87,7 @@
     <h1 id="title"></h1>
     <div class="evbar">
       <button class="btn sm ghost" id="evBtn">📂 Events</button>
+      <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
     </div>
   </header>
 
@@ -95,6 +97,12 @@
   </nav>
 
   <div id="tabGame">
+  <div class="air" id="air">
+    <i class="dot"></i>
+    <div><span class="lbl">ON AIR NOW</span><div class="now" id="airNow"><span></span></div></div>
+    <div class="next"><span class="lbl">NEXT CUE</span><b id="airNext"></b></div>
+    <div class="scr" id="airScr"></div>
+  </div>
   <div class="main">
     <section class="card">
       <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
@@ -103,11 +111,12 @@
 
     <section class="card ctl">
       <h3>Show on screen</h3>
-      <div class="seg">
-        <button class="btn sm ghost" data-view="blank">Title</button>
-        <button class="btn sm ghost" data-view="qr">QR + timer</button>
-        <button class="btn sm ghost" data-view="top">Top 3</button>
+      <div class="pads">
+        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+        <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k">📸</span><span class="tag">ON AIR</span><span class="nm">QR + timer</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+        <button class="pad" data-view="top" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Top 3 reveal</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
       </div>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">Top 3 needs two taps, so it can't be revealed by accident.</p>
       <h3>Timer</h3>
       <div id="clock">3:00</div>
       <div class="seg four">
@@ -117,7 +126,7 @@
         <label class="custom"><input id="mins" type="number" min="0.5" step="0.5" aria-label="Custom minutes"><span>min</span></label>
       </div>
       <div class="seg">
-        <button class="btn sm" id="tStart">Start</button>
+        <button class="btn sm primary" id="tStart">Start</button>
         <button class="btn sm ghost" id="tPause">Pause</button>
         <button class="btn sm ghost" id="tReset">Reset</button>
       </div>
@@ -187,9 +196,10 @@
   function send() { ch.postMessage({ type: 'state', state: st }); }
 
   function applyEvent() {
-    document.body.className = themeClass(st.theme, st.font);
-    document.documentElement.style.background = findP(st.theme)[3][0];
-    $('title').textContent = st.event + ' · Photo Game';
+    document.body.className = 'deck' + (MODE === 'light' ? ' light' : '');
+    $('title').innerHTML = '<span class="mark">RM</span><span class="ev"></span>';
+    $('title').querySelector('.ev').innerHTML = '<small>Table Photo Game</small>';
+    $('title').querySelector('.ev').insertBefore(document.createTextNode(st.event), $('title').querySelector('small'));
     document.title = st.event + ' · Dashboard';
     paintOpts(); remember();
     history.replaceState(null, '', '?' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString());
@@ -292,10 +302,37 @@
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
+  var VIEWS = { blank: ['🎤', 'Title'], qr: ['📸', 'QR + timer'], top: ['🏆', 'Top 3 reveal'] };
+  var NEXTV = { blank: 'qr', qr: 'top', top: 'blank' }, armTimer = null;
   document.querySelectorAll('[data-view]').forEach(function (b) {
-    b.onclick = function () { st.view = b.dataset.view; paintView(); send(); };
+    b.onclick = function () {
+      var v = b.dataset.view;
+      if (v === st.view) return;
+      if (v === 'top' && !b.classList.contains('armed')) {   // first tap only arms the reveal
+        b.classList.add('armed'); b.querySelector('.tag').textContent = 'TAP AGAIN';
+        clearTimeout(armTimer); armTimer = setTimeout(disarm, 4000); return;
+      }
+      disarm(); st.view = v; paintView(); send();
+    };
   });
-  function paintView() { document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); }); }
+  function disarm() { clearTimeout(armTimer); var t = document.querySelector('.pad[data-view=top]');
+    if (t) { t.classList.remove('armed'); t.querySelector('.tag').textContent = 'ON AIR'; } }
+  var shownView = null;
+  function paintView() {
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.view === st.view); b.classList.toggle('cue', b.dataset.view === NEXTV[st.view]); });
+    $('airNext').textContent = VIEWS[NEXTV[st.view]].join(' ');
+    if (shownView === st.view) return; shownView = st.view;
+    var now = $('airNow'), old = now.querySelector('span'), nu = document.createElement('span');
+    nu.textContent = VIEWS[st.view].join(' '); nu.className = 'in'; now.appendChild(nu);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { nu.className = ''; if (old) old.className = 'out'; }); });
+    setTimeout(function () { if (old && old.parentNode) old.remove(); }, 600);
+  }
+  // Dark / Light
+  var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
+  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  paintMode();
 
   // Timer
   function setTotal(min) { var ms = Math.round(min * 60000); if (!(ms > 0)) return;
@@ -369,6 +406,8 @@
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);
     $('liveBadge').textContent = live ? 'AUDIENCE SCREEN LIVE' : 'PREVIEW · SCREEN NOT OPEN';
+    $('air').classList.toggle('live', live);
+    $('airScr').textContent = live ? 'Venue screen is showing this now.' : 'Venue screen not open yet. Press "Open audience screen".';
   }, 500);
 </script>
 </body></html>
