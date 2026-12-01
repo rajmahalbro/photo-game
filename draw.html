@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css?v=1">
+<style>
+  body{margin:0;min-height:100vh}
+  .wrap{max-width:1320px;margin:0 auto}
+  .prev{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+  .prev iframe{position:absolute;top:0;left:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+  .badge2{position:absolute;bottom:8px;left:8px;z-index:2;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
+  .prev.live .badge2{background:var(--red);color:#fff}
+  .gamepads{margin-top:16px}
+  .pads.two{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pad[disabled]{opacity:.35;cursor:not-allowed}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+  .field input,.field select,textarea{width:100%}
+  textarea{font:500 15px/1.45 var(--body);background:var(--panel2);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 12px;resize:vertical;min-height:120px;box-sizing:border-box}
+  textarea:focus{outline:none;border-color:var(--red)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row .btn{flex:1}
+  .stat{font:700 15px var(--body);margin:10px 0 0;min-height:22px}
+  .stat b{color:var(--yel)}
+  .gc{display:none}.gc.on{display:block}
+  .gc>h3:first-child{margin-top:24px}
+  .mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+  .mini button{font:700 14px var(--body);border:0;border-radius:10px;background:var(--panel2);color:var(--ink);min-height:44px;cursor:pointer;padding:4px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:transform .3s var(--spring)}
+  .mini button:active{transform:scale(.92)}
+  .mini button.armed{background:var(--yel);color:#131316;animation:deckArm .5s ease-in-out infinite}
+  .mini button.open{background:transparent;box-shadow:inset 0 0 0 2px var(--edge);color:var(--sub);font-size:11px;cursor:default}
+  .list{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:9px 12px}
+  .li .nm{flex:1;min-width:0}
+  .li b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li small{color:var(--sub)}
+  .li .no{font:700 13px var(--body);color:var(--sub);width:28px}
+  .li.ns b{text-decoration:line-through;color:var(--sub)}
+  .two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  @media (max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}
+  .chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px;cursor:pointer}
+  .chk input{width:22px;height:22px;accent-color:var(--red)}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal .box{padding:24px;max-width:400px;width:100%;text-align:center}
+  .modal h3{margin:0 0 8px;font:700 20px var(--body);color:var(--ink)}
+  .modal p{color:var(--sub);margin:0 0 18px}
+  .modal .row .btn{flex:1}
+  .hide{display:none!important}
+  kbd{font:700 12px var(--body);background:var(--panel2);border-radius:6px;padding:2px 6px}
+</style></head>
+<body class="deck">
+<div class="wrap">
+  <header class="top">
+    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle">Lucky Draw</span><small>Lucky Draw dashboard</small></span></h1>
+    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" data-tab="Draw">🎲 Draw</button>
+    <button class="tab" data-tab="Names">📋 Names <span id="tabN"></span></button>
+    <button class="tab" data-tab="Winners">🏆 Winners <span id="tabW"></span></button>
+    <button class="tab" data-tab="Look">🎨 Screen look</button>
+  </nav>
+
+  <!-- ===== DRAW ===== -->
+  <div id="tabDraw">
+    <div class="air" id="air">
+      <i class="dot"></i>
+      <div><span class="lbl">ON AIR NOW</span><div class="now" id="airNow"><span></span></div></div>
+      <div class="next"><span class="lbl">NEXT CUE</span><b id="airNext"></b></div>
+    </div>
+    <div class="main">
+      <section class="card">
+        <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
+        <button class="btn wide" id="openScreen">Open audience screen ↗</button>
+        <h3 style="margin-top:20px">Pick the game</h3>
+        <div class="pads">
+          <button class="pad" data-game="race" style="--c:var(--red)"><span class="k">🏁</span><span class="tag">PICKED</span><span class="nm">Light Trail Race</span><svg viewBox="0 0 100 100"><path d="M10 70h50M20 50h60M10 30h45" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg></button>
+          <button class="pad" data-game="env" style="--c:var(--yel)"><span class="k">✉️</span><span class="tag">PICKED</span><span class="nm">Envelope Wall</span><svg viewBox="0 0 100 100"><path d="M8 24h84v56H8zM8 24l42 32 42-32" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
+          <button class="pad" data-game="balloon" style="--c:var(--cyan)"><span class="k">🎈</span><span class="tag">PICKED</span><span class="nm">Balloon Pop</span><svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="30" ry="36" fill="#fff"/></svg></button>
+        </div>
+      </section>
+
+      <section class="card ctl">
+        <h3>Show on screen</h3>
+        <div class="pads">
+          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+          <button class="pad" data-view="play" style="--c:var(--red)"><span class="k">🎲</span><span class="tag">ON AIR</span><span class="nm">The game</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="winner" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Winner card</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+        </div>
+        <h3>Prize for this draw</h3>
+        <div class="field"><input id="prize" maxlength="60" aria-label="Prize for this draw"></div>
+        <p class="muted" style="margin:6px 0 0" id="poolLine"></p>
+
+        <!-- Race -->
+        <div class="gc" id="gc-race">
+          <h3>Race length</h3>
+          <div class="seg"><button class="btn sm ghost" data-dur="10">10 sec</button><button class="btn sm ghost" data-dur="20">20 sec</button><button class="btn sm ghost" data-dur="30">30 sec</button></div>
+          <div class="seg" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="rLine">Line up racers</button><button class="btn primary" id="rGo">Start race 🏁</button></div>
+          <p class="stat" id="rStat"></p>
+        </div>
+        <!-- Envelopes -->
+        <div class="gc" id="gc-env">
+          <h3>Envelopes hide</h3>
+          <div class="seg" style="grid-template-columns:1fr 1fr"><button class="btn sm ghost" data-emode="names">A winner's name</button><button class="btn sm ghost" data-emode="prizes">A prize</button></div>
+          <div id="eprizes" class="hide"><textarea id="prizeList" aria-label="Prizes, one per line" style="min-height:90px"></textarea>
+            <p class="muted" style="margin:4px 0 0">One prize per line. Spare envelopes say "So close! 😄".</p></div>
+          <h3>How many</h3>
+          <div class="seg"><button class="btn sm ghost" data-ecount="12">12</button><button class="btn sm ghost" data-ecount="20">20</button><button class="btn sm ghost" data-ecount="30">30</button></div>
+          <button class="btn ghost wide" id="eSet">Set up the wall</button>
+          <p class="muted" style="margin:12px 0 0">Tap an envelope once to make it wiggle on screen. Tap it again to open it.</p>
+          <div class="mini" id="eMini"></div>
+          <button class="btn sm ghost wide hide" id="eHide">Hide the big card</button>
+        </div>
+        <!-- Balloons -->
+        <div class="gc" id="gc-balloon">
+          <h3>Balloons (finalists picked at random)</h3>
+          <div class="seg"><button class="btn sm ghost" data-bcount="6">6</button><button class="btn sm ghost" data-bcount="10">10</button><button class="btn sm ghost" data-bcount="16">16</button></div>
+          <button class="btn ghost wide" id="bSet">Blow up the balloons</button>
+          <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="btn primary" id="bPop">Pop one 💥</button><button class="btn ghost" id="bAuto">Auto-pop to the end</button></div>
+          <p class="muted" style="margin:6px 0 0">Shortcut: <kbd>Space</kbd> pops one. Last balloon floating wins.</p>
+          <p class="stat" id="bStat"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== NAMES ===== -->
+  <div id="tabNames" class="hide">
+    <div class="two-col">
+      <section class="card">
+        <h3>Add the guest list</h3>
+        <p class="muted" style="margin:0 0 12px">Excel (.xlsx) or CSV. Column A = name. Column B (optional) = table or department, shown under the name.</p>
+        <input type="file" id="file" accept=".xlsx,.csv,.txt" class="hide">
+        <button class="btn primary wide" id="upBtn" style="margin-top:0">Upload Excel or CSV</button>
+        <h3 style="margin-top:20px">Or paste names, one per line</h3>
+        <textarea id="paste" aria-label="Paste names"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="useP">Use pasted names</button><button class="btn ghost" id="sample">Load 40 test names</button></div>
+        <label class="chk"><input type="checkbox" id="rmWin" checked> Winners leave the list (can't win twice)</label>
+      </section>
+      <section class="card">
+        <div class="phead"><h3 style="margin:0" id="nHead">No names yet</h3><button class="btn sm danger" id="clrN">Clear list</button></div>
+        <div class="list" id="nList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== WINNERS ===== -->
+  <div id="tabWinners" class="hide">
+    <section class="card">
+      <div class="phead"><h3 style="margin:0" id="wHead">No winners yet</h3>
+        <div class="row"><button class="btn sm ghost" id="csv">Download list (CSV)</button><button class="btn sm danger" id="clrW">Clear winners</button></div></div>
+      <div class="list" id="wList"></div>
+      <p class="muted" style="margin:12px 0 0">Winner not in the room? Tap "No-show" to mark them, then run another draw. They stay out of the list.</p>
+    </section>
+  </div>
+
+  <!-- ===== LOOK ===== -->
+  <div id="tabLook" class="hide">
+    <section class="card" style="max-width:560px">
+      <h3>Event name (small line on the title screen)</h3>
+      <div class="field"><input id="evName" maxlength="60" aria-label="Event name"></div>
+      <h3 style="margin-top:20px">Colours on the audience screen</h3>
+      <div class="field"><select id="lookP" aria-label="Colours"></select></div>
+      <h3 style="margin-top:20px">Fonts on the audience screen</h3>
+      <div class="field"><select id="lookF" aria-label="Fonts"></select></div>
+      <p class="muted" style="margin:12px 0 0">Same colour palettes and fonts as the photo game, so the lucky draw can match the night.</p>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="cModal"><div class="box"><h3 id="cTitle"></h3><p id="cText"></p>
+  <div class="row"><button class="btn ghost" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
+
+<script src="common.js?v=7"></script>
+<script src="draw.js?v=1"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (x) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }
+  var NAMES = load('rm-draw-names', []), WINNERS = load('rm-draw-winners', []), OPT = load('rm-draw-opt', { rmWin: true, dur: 20, ecount: 20, emode: 'names', bcount: 10, prizes: '' });
+  var st = load('rm-draw-state', null) || { view: 'title', game: 'race', theme: 'rajmahal', font: 'rajmahal', title: '', prize: '', race: null, env: null, balloon: null, winner: null };
+  var ch = new BroadcastChannel(DRAW_CH);
+  function send() { save('rm-draw-state', st); ch.postMessage({ type: 'state', state: st }); paint(); }
+  ch.onmessage = function (e) { var m = e.data || {}; if (m.type === 'hello') ch.postMessage({ type: 'state', state: st }); };
+  function saveOpt() { save('rm-draw-opt', OPT); }
+
+  // ---------- Pool ----------
+  function key(p) { return p.n + '|' + (p.d || ''); }
+  function pool() {
+    if (!OPT.rmWin) return NAMES.slice();
+    var out = {}; WINNERS.forEach(function (w) { out[key(w)] = (out[key(w)] || 0) + 1; });
+    return NAMES.filter(function (p) { var k = key(p); if (out[k]) { out[k]--; return false; } return true; });
+  }
+  function needNames() { if (pool().length) return false; confirmBox('No names to draw from', NAMES.length ? 'Everyone on the list has already won. Add more names or clear the winners.' : 'Add the guest list first in the Names tab.', 'Go to Names', function () { showTab('Names'); }); return true; }
+  function logWinner(p, extra) {
+    var w = { n: p.n, d: p.d || '', prize: extra && extra.prize != null ? extra.prize : st.prize, game: GAMES[st.game].short, at: Date.now() };
+    WINNERS.push(w); save('rm-draw-winners', WINNERS); st.winner = w; paintLists(); return w;
+  }
+
+  // ---------- Confirm (two steps for anything destructive) ----------
+  var onYes = null;
+  function confirmBox(title, text, yes, fn) { $('cTitle').textContent = title; $('cText').textContent = text; $('cYes').textContent = yes; onYes = fn; $('cModal').style.display = 'flex'; }
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; };
+  $('cYes').onclick = function () { $('cModal').style.display = 'none'; if (onYes) onYes(); };
+
+  // ---------- Tabs, mode ----------
+  function showTab(t) { ['Draw', 'Names', 'Winners', 'Look'].forEach(function (x) { $('tab' + x).classList.toggle('hide', x !== t); });
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
+  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+  var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
+  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  paintMode();
+
+  // ---------- Game + view pads ----------
+  document.querySelectorAll('[data-game]').forEach(function (b) { b.onclick = function () {
+    var g = b.dataset.game; if (g === st.game) return;
+    var go = function () { st.game = g; st.view = 'title'; send(); };
+    if (st.view !== 'title') confirmBox('Switch to ' + GAMES[g].name + '?', 'The audience screen will go to the ' + GAMES[g].name + ' title.', 'Switch', go); else go();
+  }; });
+  document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () {
+    if (b.disabled) return; st.view = b.dataset.view; send(); }; });
+  $('prize').oninput = function () { st.prize = $('prize').value.trim(); send(); };
+
+  // ---------- Race ----------
+  function raceState() { var r = st.race; if (!r) return 'none'; if (!r.startAt) return 'ready'; return Date.now() < r.startAt + r.dur * 1000 ? 'running' : 'done'; }
+  document.querySelectorAll('[data-dur]').forEach(function (b) { b.onclick = function () { OPT.dur = +b.dataset.dur; saveOpt();
+    if (st.race && !st.race.startAt) { st.race.dur = OPT.dur; st.race.id = 'r' + Date.now(); send(); } else paint(); }; });
+  function lineUp() {
+    var p = pool(); var win = fairInt(p.length), field = [p[win]];
+    var rest = fairShuffle(p.filter(function (_, i) { return i !== win; })).slice(0, 299);
+    field = fairShuffle(field.concat(rest));
+    var w = field.indexOf(p[win]);
+    st.race = { id: 'r' + Date.now(), names: field.map(function (x) { return { n: x.n, d: x.d }; }), win: w, seed: newSeed(), dur: OPT.dur, startAt: 0, logged: false };
+  }
+  $('rLine').onclick = function () { if (raceState() === 'running' || needNames()) return; lineUp(); st.view = 'play'; send(); };
+  $('rGo').onclick = function () { var s = raceState(); if (s === 'running') return;
+    if (s !== 'ready') { if (needNames()) return; lineUp(); }
+    st.race.startAt = Date.now() + 3500; st.view = 'play'; send(); };
+
+  // ---------- Envelopes ----------
+  document.querySelectorAll('[data-emode]').forEach(function (b) { b.onclick = function () { OPT.emode = b.dataset.emode; saveOpt(); paint(); }; });
+  document.querySelectorAll('[data-ecount]').forEach(function (b) { b.onclick = function () { OPT.ecount = +b.dataset.ecount; saveOpt(); paint(); }; });
+  $('prizeList').value = OPT.prizes || ''; $('prizeList').oninput = function () { OPT.prizes = $('prizeList').value; saveOpt(); };
+  $('eSet').onclick = function () {
+    var make = function () {
+      var slots = [];
+      if (OPT.emode === 'prizes') {
+        var pz = OPT.prizes.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, OPT.ecount);
+        if (!pz.length) { confirmBox('Add the prizes first', 'Type one prize per line, then set up the wall again.', 'OK', null); return; }
+        while (pz.length < OPT.ecount) pz.push('So close! 😄');
+        fairShuffle(pz).forEach(function (p) { slots.push({ open: false, hide: p }); });
+      } else for (var i = 0; i < OPT.ecount; i++) slots.push({ open: false });
+      st.env = { id: 'e' + Date.now(), count: OPT.ecount, mode: OPT.emode, slots: slots, armed: -1, focus: -1 };
+      st.view = 'play'; send();
+    };
+    if (st.env && st.env.slots.some(function (s) { return !s.open; }) && st.env.slots.some(function (s) { return s.open; }))
+      confirmBox('Start a fresh wall?', 'The envelopes still closed on the current wall will be cleared. Winners already drawn stay in the Winners tab.', 'Fresh wall', make);
+    else make();
+  };
+  function tapEnv(i) {
+    var e = st.env, s = e.slots[i]; if (s.open) return;
+    if (e.armed !== i) { e.armed = i; e.focus = -1; st.view = 'play'; send(); return; }
+    if (e.mode === 'names') { var p = pool(); if (!p.length) { needNames(); return; }
+      var w = logWinner(p[fairInt(p.length)]); s.text = w.n; s.d = w.d; }
+    else { s.text = s.hide; s.d = ''; st.winner = s.text === 'So close! 😄' ? st.winner : { n: s.text, d: 'Envelope ' + (i + 1), prize: '', at: Date.now() }; }
+    s.open = true; e.armed = -1; e.focus = i; st.view = 'play'; send();
+  }
+  $('eHide').onclick = function () { if (st.env) { st.env.focus = -1; send(); } };
+
+  // ---------- Balloons ----------
+  var popPlan = load('rm-draw-popplan', []), autoT = null;
+  document.querySelectorAll('[data-bcount]').forEach(function (b) { b.onclick = function () { OPT.bcount = +b.dataset.bcount; saveOpt(); paint(); }; });
+  $('bSet').onclick = function () {
+    if (needNames()) return;
+    var make = function () {
+      stopAuto(); var p = fairShuffle(pool()).slice(0, OPT.bcount), win = fairInt(p.length);
+      popPlan = fairShuffle(p.map(function (_, i) { return i; }).filter(function (i) { return i !== win; })); save('rm-draw-popplan', popPlan);
+      st.balloon = { id: 'b' + Date.now(), names: p.map(function (x) { return { n: x.n, d: x.d }; }), win: win, seed: newSeed(), popped: [], logged: false };
+      st.view = 'play'; send();
+    };
+    var b = st.balloon; if (b && b.popped.length && b.popped.length < b.names.length - 1) confirmBox('Blow up new balloons?', 'The round on screen has not finished. It will be replaced with new finalists.', 'New balloons', make); else make();
+  };
+  function popOne() {
+    var b = st.balloon; if (!b || b.popped.length >= b.names.length - 1) return false;
+    b.popped.push(popPlan[b.popped.length]); st.view = 'play';
+    if (b.popped.length === b.names.length - 1 && !b.logged) { b.logged = true; logWinner(b.names[b.win]); stopAuto(); }
+    send(); return true;
+  }
+  function stopAuto() { clearTimeout(autoT); autoT = null; $('bAuto').textContent = 'Auto-pop to the end'; }
+  function autoStep() { if (!popOne()) return stopAuto(); var b = st.balloon, left = b.names.length - b.popped.length;
+    if (left > 1) autoT = setTimeout(autoStep, left <= 3 ? 2600 : 1300); }
+  $('bPop').onclick = function () { stopAuto(); popOne(); };
+  $('bAuto').onclick = function () { if (autoT) return stopAuto(); if (!st.balloon) return; $('bAuto').textContent = 'Stop auto-pop'; autoStep(); };
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName) || $('tabDraw').classList.contains('hide') || st.game !== 'balloon') return;
+    e.preventDefault(); stopAuto(); popOne(); });
+
+  // ---------- Names ----------
+  function setNames(list) { NAMES = list; save('rm-draw-names', NAMES); paintLists(); paint(); }
+  function offerNames(list, src) {
+    if (!list.length) { confirmBox('No names found', 'Put the names in column A of the first sheet (one per row) and try again.', 'OK', null); return; }
+    if (!NAMES.length) return setNames(list);
+    confirmBox('Replace the list?', 'Swap the current ' + NAMES.length + ' names for ' + list.length + ' names from ' + src + '. Winners already drawn stay in the Winners tab.', 'Replace', function () { setNames(list); });
+  }
+  $('upBtn').onclick = function () { $('file').value = ''; $('file').click(); };
+  $('file').onchange = function () { var f = $('file').files[0]; if (!f) return;
+    var done = function (list) { offerNames(list, f.name); }, fail = function () { confirmBox('Could not read that file', 'Save it as .xlsx or .csv and try again, or paste the names instead.', 'OK', null); };
+    if (/\.xlsx$/i.test(f.name)) f.arrayBuffer().then(readXlsx).then(done, fail);
+    else f.text().then(function (t) { done(parseText(t)); }, fail); };
+  $('useP').onclick = function () { offerNames(parseText($('paste').value), 'the pasted text'); };
+  $('sample').onclick = function () { offerNames(SAMPLE_NAMES.map(function (n, i) { return { n: n, d: 'Table ' + (i % 8 + 1) }; }), 'the test list'); };
+  $('rmWin').checked = OPT.rmWin !== false; $('rmWin').onchange = function () { OPT.rmWin = $('rmWin').checked; saveOpt(); paint(); };
+  $('clrN').onclick = function () { if (!NAMES.length) return;
+    confirmBox('Clear all ' + NAMES.length + ' names?', 'This empties the guest list on this laptop. The winners list is kept.', 'Clear names', function () { setNames([]); }); };
+  $('clrW').onclick = function () { if (!WINNERS.length) return;
+    confirmBox('Clear all ' + WINNERS.length + ' winners?', 'Download the CSV first if you need it. Everyone goes back into the draw.', 'Clear winners', function () {
+      WINNERS = []; save('rm-draw-winners', WINNERS); st.winner = null; if (st.view === 'winner') st.view = 'title'; send(); paintLists(); }); };
+  $('csv').onclick = function () {
+    var esc = function (s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var rows = [['#', 'Name', 'Table / Dept', 'Prize', 'Game', 'Time', 'No-show']].concat(WINNERS.map(function (w, i) {
+      return [i + 1, w.n, w.d, w.prize, w.game, new Date(w.at).toLocaleTimeString(), w.ns ? 'yes' : '']; }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(function (r) { return r.map(esc).join(','); }).join('\n')], { type: 'text/csv' }));
+    a.download = (st.title || 'lucky-draw') + ' winners.csv'; a.click(); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function paintLists() {
+    $('tabN').textContent = NAMES.length ? '(' + NAMES.length + ')' : ''; $('tabW').textContent = WINNERS.length ? '(' + WINNERS.length + ')' : '';
+    $('nHead').textContent = NAMES.length ? NAMES.length + ' names · ' + pool().length + ' still in the draw' : 'No names yet';
+    $('nList').innerHTML = '';
+    NAMES.slice(0, 300).forEach(function (p, i) { var r = el('div', 'li'); r.appendChild(el('span', 'no', i + 1));
+      var nm = el('div', 'nm'); nm.appendChild(el('b', '', p.n)); if (p.d) nm.appendChild(el('small', '', p.d)); r.appendChild(nm); $('nList').appendChild(r); });
+    if (NAMES.length > 300) $('nList').appendChild(el('p', 'muted', '+ ' + (NAMES.length - 300) + ' more'));
+    $('wHead').textContent = WINNERS.length ? WINNERS.length + ' winners' : 'No winners yet';
+    $('wList').innerHTML = '';
+    WINNERS.slice().reverse().forEach(function (w, j) { var i = WINNERS.length - 1 - j, r = el('div', 'li' + (w.ns ? ' ns' : ''));
+      r.appendChild(el('span', 'no', i + 1)); var nm = el('div', 'nm'); nm.appendChild(el('b', '', w.n));
+      nm.appendChild(el('small', '', [w.d, w.prize, w.game, new Date(w.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')));
+      r.appendChild(nm); var b = el('button', 'btn sm ' + (w.ns ? 'on' : 'ghost'), w.ns ? 'No-show ✓' : 'No-show');
+      b.onclick = function () { w.ns = !w.ns; save('rm-draw-winners', WINNERS); paintLists(); }; r.appendChild(b); $('wList').appendChild(r); });
+  }
+
+  // ---------- Look ----------
+  $('evName').value = st.title || ''; $('evName').oninput = function () { st.title = $('evName').value.trim(); send(); };
+  function opt(sel, v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
+  opt($('lookP'), 'rajmahal', 'Raj Mahal (default)'); PALETTES.forEach(function (p) { opt($('lookP'), p[0], p[5] + ' ' + p[1] + ' · ' + p[2]); });
+  opt($('lookF'), 'rajmahal', 'Unbounded + Instrument Sans (default)'); FONTS.forEach(function (f) { opt($('lookF'), f[0], f[1] + ' · ' + f[2]); });
+  $('lookP').value = st.theme || 'rajmahal'; $('lookF').value = st.font || 'rajmahal';
+  $('lookP').onchange = function () { st.theme = $('lookP').value; send(); };
+  $('lookF').onchange = function () { st.font = $('lookF').value; send(); };
+
+  // ---------- Paint ----------
+  var shown = '';
+  function airText() {
+    var g = GAMES[st.game];
+    if (st.view === 'title') return [g.emo + ' ' + g.name + ' · title', 'Show the game'];
+    if (st.view === 'winner') return ['🏆 Winner: ' + (st.winner ? st.winner.n : '-'), 'Title, then next draw'];
+    if (st.game === 'race') { var s = raceState();
+      return s === 'none' ? ['🏁 Race · empty track', 'Line up racers'] : s === 'ready' ? ['🏁 Racers on the start line', 'Start race'] :
+             s === 'running' ? ['🏁 RACING', 'Wait for the finish'] : ['🏁 Finished · ' + st.race.names[st.race.win].n, 'Winner card']; }
+    if (st.game === 'env') { var e = st.env; if (!e) return ['✉️ Envelope wall · not set up', 'Set up the wall'];
+      if (e.armed >= 0) return ['✉️ Envelope ' + (e.armed + 1) + ' wiggling', 'Tap it again to open'];
+      if (e.focus >= 0) return ['✉️ Envelope ' + (e.focus + 1) + ' · ' + e.slots[e.focus].text, 'Winner card or next envelope'];
+      return ['✉️ Envelope wall', 'Pick an envelope']; }
+    var b = st.balloon; if (!b) return ['🎈 Balloons · not set up', 'Blow up the balloons'];
+    var left = b.names.length - b.popped.length;
+    return left > 1 ? ['🎈 ' + left + ' balloons floating', 'Pop one'] : ['🎈 Last balloon · ' + b.names[b.win].n, 'Winner card'];
+  }
+  function paint() {
+    $('hTitle').textContent = st.title || 'Lucky Draw';
+    document.querySelectorAll('[data-game]').forEach(function (b) { b.classList.toggle('on', b.dataset.game === st.game); });
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); });
+    document.querySelector('[data-view=winner]').disabled = !st.winner;
+    ['race', 'env', 'balloon'].forEach(function (g) { $('gc-' + g).classList.toggle('on', g === st.game); });
+    if (document.activeElement !== $('prize')) $('prize').value = st.prize || '';
+    var pl = pool().length; $('poolLine').textContent = pl ? pl + ' names in the draw' + (OPT.rmWin ? ' (winners leave the list)' : '') : 'No names yet. Add them in the Names tab.';
+    document.querySelectorAll('[data-dur]').forEach(function (b) { b.classList.toggle('on', +b.dataset.dur === OPT.dur); });
+    document.querySelectorAll('[data-emode]').forEach(function (b) { b.classList.toggle('on', b.dataset.emode === OPT.emode); });
+    document.querySelectorAll('[data-ecount]').forEach(function (b) { b.classList.toggle('on', +b.dataset.ecount === OPT.ecount); });
+    document.querySelectorAll('[data-bcount]').forEach(function (b) { b.classList.toggle('on', +b.dataset.bcount === OPT.bcount); });
+    $('eprizes').classList.toggle('hide', OPT.emode !== 'prizes');
+    // race status
+    var rs = raceState(), r = st.race;
+    $('rStat').innerHTML = rs === 'none' ? '' : rs === 'ready' ? '<b>' + r.names.length + '</b> racers on the start line' :
+      rs === 'running' ? 'Racing… <b>' + Math.max(0, Math.ceil((r.startAt + r.dur * 1000 - Date.now()) / 1000)) + 's</b>' : 'Winner: <b></b>';
+    if (rs === 'done') $('rStat').querySelector('b').textContent = r.names[r.win].n;
+    $('rGo').disabled = $('rLine').disabled = rs === 'running';
+    $('rGo').textContent = rs === 'ready' ? 'Start race 🏁' : rs === 'done' ? 'New race 🏁' : 'Start race 🏁';
+    // envelopes mini wall
+    var e = st.env; $('eMini').innerHTML = '';
+    if (e) $('eMini').style.gridTemplateColumns = 'repeat(' + (e.count <= 12 ? 4 : e.count <= 20 ? 5 : 6) + ',minmax(0,1fr))'; $('eHide').classList.toggle('hide', !(e && e.focus >= 0));
+    if (e) e.slots.forEach(function (s, i) { var b = el('button', s.open ? 'open' : e.armed === i ? 'armed' : '', s.open ? s.text : String(i + 1));
+      b.title = s.open ? s.text : 'Envelope ' + (i + 1); b.onclick = function () { tapEnv(i); }; $('eMini').appendChild(b); });
+    // balloons
+    var bl = st.balloon, left = bl ? bl.names.length - bl.popped.length : 0;
+    $('bStat').innerHTML = !bl ? '' : left > 1 ? '<b>' + left + '</b> balloons floating' : 'Winner: <b></b>';
+    if (bl && left <= 1) $('bStat').querySelector('b').textContent = bl.names[bl.win].n;
+    $('bPop').disabled = !bl || left <= 1;
+    // on air
+    var a = airText(); $('airNext').textContent = a[1];
+    if (shown !== a[0]) { shown = a[0]; var now = $('airNow'), nu = document.createElement('span');
+      var olds = [].slice.call(now.querySelectorAll('span'));
+      nu.textContent = a[0]; nu.className = 'in'; now.appendChild(nu);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { nu.className = ''; olds.forEach(function (o) { o.className = 'out'; }); }); });
+      setTimeout(function () { olds.forEach(function (o) { if (o.parentNode) o.remove(); }); }, 600); }
+  }
+  // race finish -> log winner
+  setInterval(function () {
+    var r = st.race; if (raceState() === 'running') paint();
+    if (r && r.startAt && !r.logged && raceState() === 'done') { r.logged = true; logWinner(r.names[r.win]); send(); }
+  }, 250);
+
+  // ---------- Screen window + preview ----------
+  var screenWin = null, lastLive = 0;
+  $('openScreen').onclick = function () { screenWin = window.open('draw-screen.html?v=1', 'rm-draw-screen', 'width=1280,height=720'); };
+  ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
+  $('prevFrame').src = 'draw-screen.html?v=1&preview=1';
+  function fitPrev() { var w = $('prev').clientWidth; $('prevFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
+  window.addEventListener('resize', fitPrev);
+  setInterval(function () { fitPrev();
+    var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
+    $('prev').classList.toggle('live', live); $('air').classList.toggle('live', live);
+    $('liveBadge').textContent = live ? 'AUDIENCE SCREEN LIVE' : 'PREVIEW · SCREEN NOT OPEN'; }, 500);
+  fitPrev(); paintLists(); paint(); ch.postMessage({ type: 'state', state: st });
+</script>
+</body></html>
