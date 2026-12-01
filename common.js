@@ -79,9 +79,19 @@ function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0
 function customVars(c) {
   var p = String(c || '').split('-');
   if (p.length !== 4 || !p.every(function (x) { return /^[0-9a-f]{6}$/i.test(x); })) return null;
-  var bg = '#' + p[0], ink = '#' + p[1], a = '#' + p[2], a2 = '#' + p[3];
+  var bg = '#' + p[0], a = '#' + p[2], a2 = '#' + p[3], ink = inkFor(bg);
+  // Headings and accents must stand out on the background too
+  for (var n = 0; n < 8 && contrast(a, bg) < 4.5; n++) a = mixHex(a, ink, 0.18);
+  for (n = 0; n < 8 && contrast(a2, bg) < 3; n++) a2 = mixHex(a2, ink, 0.18);
   return { '--bg': bg, '--card': mixHex(bg, ink, 0.08), '--ink': ink, '--muted': mixHex(bg, ink, 0.62),
            '--accent': a, '--accent2': a2, '--btnInk': lum(a) > 0.4 ? '#111111' : '#ffffff' };
+}
+// Raj's rule: dark background -> white text; bright background -> a dark text colour taken from the theme
+function isDarkBg(bg) { return contrast('#ffffff', bg) >= contrast('#000000', bg); }
+function inkFor(bg) {
+  if (isDarkBg(bg)) return '#ffffff';
+  var ink = mixHex(bg, '#000000', 0.86);
+  return contrast(ink, bg) >= 7 ? ink : '#141414';
 }
 function applyCustom(el, c) {
   var v = customVars(c);
@@ -105,16 +115,13 @@ function extractColours(img) {
   var list = Object.keys(bins).map(function (k) { var b = bins[k]; return { n: b.n, e: b.e, c: [b.r / b.n, b.g / b.n, b.b / b.n] }; });
   if (!list.length) return null;
   list.sort(function (a, b) { return (b.n + b.e * 4) - (a.n + a.e * 4); });
-  var bg = list[0].c, bgHex = rgbHex(bg), dark = lum(bg) < 0.3;
+  var bg = list[0].c, bgHex = rgbHex(bg);
   function sat(c) { var mx = Math.max.apply(null, c), mn = Math.min.apply(null, c); return mx === 0 ? 0 : (mx - mn) / mx; }
   function dist(a, b) { return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); }
   var cands = list.filter(function (o) { return dist(o.c, bg) > 90 && o.n >= 3; })
     .map(function (o) { o.s = Math.sqrt(o.n) * (0.25 + sat(o.c)) * (dist(o.c, bg) / 441); return o; })
     .sort(function (a, b) { return b.s - a.s; });
-  // Text colour: the lightest (or darkest) real colour in the image if it reads well, else plain white/black
-  var inkHex = dark ? '#ffffff' : '#141414';
-  var inks = list.filter(function (o) { return o.n >= 4 && sat(o.c) < 0.25 && contrast(rgbHex(o.c), bgHex) >= 7; });
-  if (inks.length) inkHex = rgbHex(inks[0].c);
+  var inkHex = inkFor(bgHex);
   var a1 = cands[0] ? cands[0].c : hexRgb(inkHex);
   var rest = cands.filter(function (o) { return dist(o.c, a1) > 90; });
   var a2 = rest[0] ? rest[0].c : null;

@@ -11,44 +11,45 @@
   #qrView .row{display:flex;align-items:center;gap:6vw}
   #qrBox{background:#fff;padding:2.5vh;border-radius:20px}
   #qrBox svg{width:50vh;height:50vh;display:block}
-  #timer{font-family:var(--display);font-weight:var(--dw);line-height:1;color:var(--ink);text-align:center}
+  #timer{font-family:var(--display);font-weight:var(--dw);line-height:1;color:var(--ink);text-align:center;display:flex;justify-content:center;align-items:center;flex:none}
+  /* Each style has a fixed width, so the QR code never shifts while digits change */
+  #timer.ts-flip{width:74vh}#timer.ts-led{width:86vh}#timer.ts-fuse{width:64vh;display:block}
   #timer .num.msg{font-size:9vh;color:var(--accent);white-space:nowrap}
   /* Timer A: flip clock */
   .ts-flip .num{display:flex;gap:1.4vh;align-items:center}
   .ts-flip i{position:relative;display:block;width:19vh;height:28vh;border-radius:2.4vh;background:color-mix(in srgb,var(--ink) 10%,var(--bg));
-    font-style:normal;font-size:16vh;line-height:28vh;overflow:hidden;perspective:80vh;box-shadow:inset 0 -.6vh 0 #0005}
+    font-style:normal;font-size:16vh;line-height:1;overflow:hidden;perspective:80vh;box-shadow:inset 0 -.6vh 0 #0005;
+    font-variant-numeric:lining-nums tabular-nums}
   .ts-flip i::after{content:'';position:absolute;left:0;right:0;top:50%;height:.5vh;margin-top:-.25vh;background:var(--bg)}
-  .ts-flip i span{display:block}
+  .ts-flip i span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   .ts-flip i.f span{animation:flipIn .45s cubic-bezier(.4,0,.2,1)}
   @keyframes flipIn{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
-  .ts-flip .col{font-size:13vh;color:var(--accent)}
-  .ts-flip.hot i{color:var(--accent)}
+  .ts-flip .col{font-size:13vh;color:var(--accent);font-variant-numeric:lining-nums}
+  .ts-flip.hot i{color:var(--urgent)}
   /* Timer B: shrinking ring */
   .ts-ring{position:relative;width:55vh;height:55vh}
   .ts-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
   .ts-ring .trk{fill:none;stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:6}
   .ts-ring .arc{fill:none;stroke:var(--accent2);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
-  .ts-ring.hot .arc{stroke:var(--accent)}
+  .ts-ring.hot .arc{stroke:var(--urgent)}
   .ts-ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:12vh}
   .ts-ring .num.msg{font-size:5.5vh}
-  .ts-ring.hot .num{color:var(--accent);animation:beat 1s infinite}
+  .ts-ring.hot .num{color:var(--urgent);animation:beat 1s infinite}
   @keyframes beat{15%{transform:scale(1.1)}}
   /* Timer C: burning fuse */
   .ts-fuse{width:64vh;text-align:left}
   .ts-fuse .num{font-size:18vh;margin-bottom:5vh}
-  .ts-fuse.hot .num{color:var(--accent)}
+  .ts-fuse.hot .num{color:var(--urgent)}
   .ts-fuse .bar{position:relative;height:2.4vh;border-radius:2vh;background:color-mix(in srgb,var(--ink) 14%,transparent)}
   .ts-fuse .lit{position:absolute;left:0;top:0;bottom:0;border-radius:2vh;background:linear-gradient(90deg,#ffd23f,#ff7a1a,#ff2d3d);transition:width .25s linear}
-  .ts-fuse .fire{position:absolute;top:50%;font-size:8vh;line-height:1;transform:translate(-50%,-70%);transition:left .25s linear}
-  .ts-fuse .fire::before{content:'';position:absolute;inset:-70%;border-radius:50%;z-index:-1;
-    background:radial-gradient(circle,#ffb02eaa 0,#ff5a1f55 35%,#ff2d3d00 68%);animation:glow .6s ease-in-out infinite alternate}
-  .ts-fuse .fire span{display:block;animation:flick .22s ease-in-out infinite alternate;filter:drop-shadow(0 0 1.2vh #ff9a1f)}
-  @keyframes glow{to{transform:scale(1.3);opacity:.75}}
-  @keyframes flick{to{transform:scale(1.08) rotate(-5deg)}}
+  .ts-fuse .fire{position:absolute;top:50%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;border-radius:50%;transition:left .25s linear;
+    background:radial-gradient(circle,#fff 0 18%,#ffd23f 30%,#ff2d3d00 70%);animation:spark .18s infinite alternate}
+  @keyframes spark{to{transform:scale(1.35) rotate(40deg)}}
   .ts-fuse.up .fire{display:none}
   /* Timer D: game-show LED */
-  .ts-led .num{font-size:20vh;color:var(--accent);letter-spacing:.03em;font-variant-numeric:tabular-nums;
+  .ts-led .num{font-size:20vh;color:var(--accent);transition:color .3s;letter-spacing:.03em;font-variant-numeric:tabular-nums;
     text-shadow:0 0 2vh color-mix(in srgb,var(--accent) 80%,transparent),0 0 6vh color-mix(in srgb,var(--accent) 45%,transparent)}
+  .ts-led.hot .num{color:var(--urgent);text-shadow:0 0 2vh color-mix(in srgb,var(--urgent) 80%,transparent),0 0 6vh color-mix(in srgb,var(--urgent) 45%,transparent)}
   .ts-led.up .num{animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:.35}}
   /* Screen transitions: the old view always finishes leaving before (or exactly as) the new one arrives, never on top of it */
@@ -87,7 +88,7 @@
   #topRow .frame img{position:absolute;inset:0;width:100%;height:100%;display:block}
   #topRow .frame .bg{object-fit:cover;filter:blur(3vh) brightness(.55);transform:scale(1.15)}
   #topRow .frame .fg{object-fit:contain}
-  #topRow p{font-family:var(--display);font-weight:var(--dw);text-align:center;font-size:4.5vh;margin:1.5vh 0 0}
+  #topRow p{order:-1;font-family:var(--display);font-weight:var(--dw);text-align:center;font-size:4.5vh;margin:0 0 1.5vh}
   #blankView h2{font-size:11vh}
   #blankView .ev{font-size:3.5vh;letter-spacing:.5vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh}
   #blankView .emo{font-size:14vh;line-height:1;margin-bottom:3vh}
@@ -97,15 +98,12 @@
   body.p-glitz #qrBox{box-shadow:0 0 0 .6vh #e2b84a,0 0 6vh #e2b84a55}
   body.p-glitz #timer{color:#f7e3a1}
   body.p-glitz #topRow .frame{border:.4vh solid #e2b84a}
-  /* Client theme: their holding screen is the Title view as-is, and a soft blurred backdrop behind the game views */
+  /* Client theme: a soft blurred version of their holding screen sits behind every view (never shown raw) */
   .view{z-index:1}
   #backdrop{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
   body.has-img #backdrop{display:block}
   #backdrop i{position:absolute;inset:-4vh;background:center/cover no-repeat;filter:blur(2.2vh) saturate(1.1);transition:filter .6s,inset .6s}
   #backdrop::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:.8;transition:opacity .6s}
-  body.has-img.title #backdrop i{filter:none;inset:0}
-  body.has-img.title #backdrop::after{opacity:0}
-  body.has-img #blankView>*{visibility:hidden}
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
 </style></head>
 <body class="p-raj f-unbounded">
@@ -120,7 +118,7 @@
 <div id="curtain"></div>
 <div id="hint">Click anywhere for full screen · controlled from the dashboard</div>
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=9"></script>
+<script src="common.js?v=10"></script>
 <script>
   var Q = new URLSearchParams(location.search);
   var PREVIEW = Q.get('preview') === '1', DEMO = Q.get('demo') === '1', demo = {};
@@ -149,6 +147,8 @@
     var custom = cleanTheme(st.theme) === 'custom', img = custom && st.bgImg;
     document.body.className = themeClass(st.theme, st.font) + ' m-' + cleanMotion(st.motion) + (img ? ' has-img' : '') + (st.view === 'blank' ? ' title' : '');
     applyCustom(document.body, custom ? st.custom : '');
+    var acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+    document.body.style.setProperty('--urgent', /^#[0-9a-f]{6}$/i.test(acc) && isReddish(acc) ? '#ffd23f' : '#ff2d3d');
     if (img && lastImg !== st.bgImg) { $('bdImg').style.backgroundImage = 'url("' + st.bgImg + '")'; lastImg = st.bgImg; }
     document.title = st.event + ' · Screen';
     showView(st.view + 'View');
@@ -183,12 +183,13 @@
     clearTimeout(leaveT);
     leaveT = setTimeout(function () { prev.classList.remove('leave'); next.classList.remove('enter'); }, 1400);
   }
+  function isReddish(h) { var c = hexRgb(h); return c[0] > 150 && c[0] > c[1] * 1.8 && c[0] > c[2] * 1.5; }
   // Timer styles
   var tStyle = null, RING = 2 * Math.PI * 45;
   function buildTimer() {
     var t = $('timer'); tStyle = cleanTimer(st.timerStyle); t.className = 'ts-' + tStyle;
     if (tStyle === 'ring') t.innerHTML = '<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"/><circle class="arc" cx="50" cy="50" r="45" stroke-dasharray="' + RING + '"/></svg><div class="num"></div>';
-    else if (tStyle === 'fuse') t.innerHTML = '<div class="num"></div><div class="bar"><div class="lit"></div><div class="fire"><span>🔥</span></div></div>';
+    else if (tStyle === 'fuse') t.innerHTML = '<div class="num"></div><div class="bar"><div class="lit"></div><div class="fire"></div></div>';
     else t.innerHTML = '<div class="num"></div>';
   }
   function tick() {
