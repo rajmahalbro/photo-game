@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=7">
-<link rel="stylesheet" href="deck.css?v=1">
+<link rel="stylesheet" href="theme.css?v=9">
+<link rel="stylesheet" href="deck.css?v=3">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
   .btn.sm{padding:9px 14px;font-size:15px}
@@ -53,7 +53,7 @@
   .prev{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:3px solid var(--muted);background:#000}
   .prev.live{border-color:#e5484d}
   .prev iframe{position:absolute;top:0;left:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
-  .badge2{position:absolute;top:8px;left:8px;z-index:2;font:800 12px var(--body);letter-spacing:1px;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
+  .badge2{position:absolute;bottom:8px;left:8px;z-index:2;font:800 12px var(--body);letter-spacing:1px;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
   .prev.live .badge2{background:#e5484d;color:#fff}
   .prev.live .badge2::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.2}}
@@ -72,6 +72,82 @@
   .opt .use{padding:0 12px 10px;font-size:13px;color:var(--muted)}
   .opt .dots{display:flex;gap:5px;padding:8px 12px 0}
   .opt .dots i{width:16px;height:16px;border-radius:50%;border:1px solid #8886}
+  .thm{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+  .thumb{flex:none;width:208px;aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;box-shadow:0 0 0 2px var(--edge)}
+  @media (max-width:600px){.thm{flex-direction:column;align-items:stretch}.thumb{width:100%}}
+  .sw4{display:flex;gap:6px}
+  .sw4 i{width:28px;height:28px;border-radius:8px;box-shadow:inset 0 0 0 1px #8885}
+  .thbtns{display:flex;gap:8px;flex-wrap:wrap}
+  #feelOpts .btn{font-size:16px}
+  /* Hold-to-reset: a line runs round the button while you hold it */
+  .btn.hold{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+  .btn.ic{display:flex;align-items:center;justify-content:center}
+  .btn.ic svg.i{width:22px;height:22px;position:relative}
+  .btn.hold svg:not(.i){position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .btn.hold rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:11px;fill:none;stroke:var(--red);stroke-width:3;
+    stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s ease-out}
+  .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 2s linear}
+  .btn.hold.done{background:var(--red);color:#fff!important}
+  /* Settings drawer: slides over the dashboard, one section open at a time */
+  .scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);z-index:21;display:flex;flex-direction:column;
+    transform:translateX(102%);transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:-24px 0 60px -20px #000a}
+  .drawer.on{transform:none}
+  .dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+  .dhead h2{margin:0;font:700 20px var(--body);color:var(--ink)}
+  .dhead .btn{width:44px;padding:0}
+  .dprev{padding:8px 20px 12px;display:flex;flex-direction:column;gap:8px}
+  .dprev .badge2{top:auto;bottom:8px}
+  .dprev .btn{align-self:flex-end}
+  .dbody{flex:1;overflow:auto;padding:4px 20px 24px}
+  .sec{border-radius:14px;background:var(--panel2);margin-bottom:8px;overflow:hidden}
+  .sh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;cursor:pointer;font:700 15px var(--body);text-align:left;min-height:52px}
+  .sh .st{flex:none}
+  .sh .sv{flex:1;text-align:right;color:var(--sub);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh .chev{font-size:20px;color:var(--sub);transition:transform .3s}
+  .sec.open .chev{transform:rotate(90deg)}
+  .sb{display:none;padding:0 16px 16px}
+  .sec.open .sb{display:block;animation:secIn .35s ease-out}
+  @keyframes secIn{from{opacity:0;transform:translateY(-6px)}}
+  .sb .thm{gap:12px;margin-bottom:12px}
+  .sb .thumb{width:150px}
+  .sb .lab{margin:16px 0 8px;font-weight:700;font-size:13px}
+  .sb .sw4{margin-top:8px}
+  .sb .sw4 i{width:22px;height:22px}
+  .dnote{margin:12px 2px 0}
+  .opts.pick{grid-template-columns:minmax(0,1fr);gap:6px}
+  .sb .opt{background:var(--panel)}
+  .pick .opt{display:flex;gap:12px;align-items:center;padding:10px 12px}
+  .pick .opt .em{font-size:22px;line-height:1;flex:none;width:30px;text-align:center}
+  .pick .opt .nm{padding:0;font:700 15px var(--body)}
+  .pick .opt .use{padding:0;font-size:13px;line-height:1.3}
+  /* Phone: controls first, everything aligned to one 14px gutter */
+  @media (max-width:600px){
+    .deck .wrap{padding:12px 14px 32px}
+    .deck .top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+    .deck .top h1{font-size:16px}
+    .deck .evbar{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px}
+    .deck .evbar .btn{width:100%;text-align:center;padding-inline:8px}
+    .deck .air{grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 14px;margin-bottom:12px}
+    .deck .air .now{height:32px}
+    .deck .air .now span{font-size:20px;line-height:32px}
+    .deck .air .next{grid-column:1/-1;text-align:left;display:flex;gap:8px;align-items:baseline;padding-left:26px}
+    .deck .air .next b{display:inline;font-size:15px}
+    .deck .main{gap:12px;margin-bottom:12px}
+    .deck .main>.ctl{order:-1}
+    .deck .card{padding:14px;border-radius:16px}
+    .deck .pads{gap:10px;padding:4px}
+    .deck .pad{height:84px;padding:10px 12px;font-size:13px}
+    .deck #clock{font-size:44px;margin-bottom:10px}
+    .deck .ctl h3:not(:first-child){margin-top:18px}
+    .badge2{font-size:10px;padding:3px 8px}
+    .phead{gap:8px}
+    .phead .muted{order:3;flex-basis:100%;font-size:12px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .ph .t{font-size:14px;padding:6px 8px}
+    .dhead{padding:12px 14px 6px}.dprev{padding:6px 14px 10px}.dbody{padding:4px 14px 20px}
+  }
 </style></head>
 <body class="deck">
 <div class="pin" id="pinBox">
@@ -88,13 +164,10 @@
     <div class="evbar">
       <button class="btn sm ghost" id="evBtn">📂 Events</button>
       <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
+      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer">⚙️ Settings</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab on" data-tab="Game">🎮 Game</button>
-    <button class="tab" data-tab="Settings">⚙️ Settings</button>
-  </nav>
 
   <div id="tabGame">
   <div class="air" id="air">
@@ -112,23 +185,20 @@
     <section class="card ctl">
       <h3>Show on screen</h3>
       <div class="pads">
-        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#fff"/></svg></button>
         <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k">📸</span><span class="tag">ON AIR</span><span class="nm">QR + timer</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
         <button class="pad" data-view="top" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Top 3 reveal</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
       </div>
-      <p class="muted" style="font-size:13px;margin:8px 0 0">Top 3 needs two taps, so it can't be revealed by accident.</p>
-      <h3>Timer</h3>
+            <h3>Timer</h3>
       <div id="clock">3:00</div>
-      <div class="seg four">
-        <button class="btn sm ghost" data-min="1">1 min</button>
+      <div class="seg" style="grid-template-columns:1fr 1fr">
         <button class="btn sm ghost" data-min="3">3 min</button>
-        <button class="btn sm ghost" data-min="5">5 min</button>
         <label class="custom"><input id="mins" type="number" min="0.5" step="0.5" aria-label="Custom minutes"><span>min</span></label>
       </div>
       <div class="seg">
-        <button class="btn sm primary" id="tStart">Start</button>
-        <button class="btn sm ghost" id="tPause">Pause</button>
-        <button class="btn sm ghost" id="tReset">Reset</button>
+        <button class="btn sm primary ic" id="tStart" aria-label="Start timer" title="Start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
+        <button class="btn sm ghost ic" id="tPause" aria-label="Pause timer" title="Pause"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg></button>
+        <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 2 seconds to reset the timer" title="Hold 2 seconds to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
   </div>
@@ -143,19 +213,53 @@
   </section>
   </div>
 
-  <div id="tabSettings" style="display:none">
-    <section class="card">
-      <h3>Colour palette</h3>
-      <p class="muted" style="margin:-4px 0 12px">Changes the dashboard, the audience screen and the guest page.</p>
-      <div class="opts" id="palOpts"></div>
-    </section>
-    <section class="card" style="margin-top:16px">
-      <h3>Font pairing</h3>
-      <p class="muted" style="margin:-4px 0 12px">Pick any font with any palette.</p>
-      <div class="opts" id="fontOpts"></div>
-    </section>
-  </div>
+
+
 </div>
+
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
+  <div class="dhead">
+    <h2>Settings</h2>
+    <button class="btn sm ghost ic" id="setClose" aria-label="Close settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="dprev">
+    <div class="prev" id="demoPrev"><span class="badge2">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+    <button class="btn sm ghost" id="demoAgain">▶ Play again</button>
+  </div>
+  <div class="dbody">
+    <section class="sec open" data-sec="look">
+      <button class="sh"><span class="si">🎨</span><span class="st">Look</span><span class="sv" id="svLook"></span><span class="chev">›</span></button>
+      <div class="sb">
+        <div class="thm">
+          <div class="thumb" id="thThumb"></div>
+          <div><b id="themeName"></b><div class="sw4" id="thDots"></div></div>
+        </div>
+        <div class="thbtns">
+          <button class="btn sm primary" id="upBtn">📤 Upload holding screen</button>
+          <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+        </div>
+        <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
+        <input type="file" id="upFile" accept="image/*" hidden>
+        <div id="feelBox">
+          <p class="lab">Font feel <span class="muted">· a picture can't tell us the exact font</span></p>
+          <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+        </div>
+        <div id="palOpts" hidden></div><div id="fontOpts" hidden></div>
+      </div>
+    </section>
+    <section class="sec" data-sec="motion">
+      <button class="sh"><span class="si">🎬</span><span class="st">Screen motion</span><span class="sv" id="svMotion"></span><span class="chev">›</span></button>
+      <div class="sb"><div class="opts" id="motionOpts"></div></div>
+    </section>
+    <section class="sec" data-sec="timer">
+      <button class="sh"><span class="si">⏱️</span><span class="st">Timer style</span><span class="sv" id="svTimer"></span><span class="chev">›</span></button>
+      <div class="sb"><div class="opts" id="timerOpts"></div></div>
+    </section>
+    <p class="muted dnote">Picks are saved on this laptop. Screen motion and timer style apply to every event; the look belongs to this event.</p>
+  </div>
+</aside>
 
 <div class="modal" id="evModal"><div class="box wide">
   <h3>Events</h3>
@@ -181,15 +285,26 @@
   </div>
 </div></div>
 
-<script src="qrcode.js?v=7"></script>
-<script src="common.js?v=7"></script>
+<script src="qrcode.js?v=8"></script>
+<script src="common.js?v=11"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
   var saved = {}; try { saved = JSON.parse(localStorage.getItem('rm-photo-last') || '{}'); } catch (x) {}
-  var st = { event: cleanEvent(Q.get('event') || saved.event), theme: cleanTheme(Q.get('theme') || saved.theme), font: null, view: 'qr',
+  var st = { event: cleanEvent(Q.get('event') || saved.event), theme: cleanTheme(Q.get('theme')), font: null, view: 'qr',
              timer: { total: 180000, endAt: 0, left: 180000, running: false }, top: [] };
-  st.font = cleanFont(Q.get('font') || (Q.get('theme') ? null : saved.font), st.theme);
+  try { st.motion = cleanMotion(localStorage.getItem('rm-motion')); st.timerStyle = cleanTimer(localStorage.getItem('rm-timer')); } catch (x) { st.motion = 'wipe'; st.timerStyle = 'flip'; }
+  st.font = cleanFont(Q.get('font'), st.theme);
+  st.custom = Q.get('c') || (saved.event === st.event && saved.custom) || ''; st.bgImg = '';
+  // Client theme: colours ride in the link, the holding-screen image is kept on this laptop per event
+  function loadCustom() {
+    var o = null; try { o = JSON.parse(localStorage.getItem('rm-custom-' + st.event) || 'null'); } catch (x) {}
+    st.bgImg = '';
+    if (st.theme !== 'custom') return;
+    if (o) { if (!customVars(st.custom)) st.custom = o.c; st.bgImg = o.img || ''; }
+    if (!customVars(st.custom)) { st.theme = 'raj'; st.font = 'unbounded'; }
+  }
+  loadCustom();
   var PIN = '', seen = {}, stars = [], poll = null;
   var ch = new BroadcastChannel('rajmahal-photo');
   ch.onmessage = function (e) { if (e.data && e.data.type === 'hello') send(); };
@@ -202,8 +317,8 @@
     $('title').querySelector('.ev').insertBefore(document.createTextNode(st.event), $('title').querySelector('small'));
     document.title = st.event + ' · Dashboard';
     paintOpts(); remember();
-    history.replaceState(null, '', '?' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString());
-    try { localStorage.setItem('rm-photo-last', JSON.stringify({ event: st.event, theme: st.theme, font: st.font })); } catch (x) {}
+    history.replaceState(null, '', '?' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString());
+    try { localStorage.setItem('rm-photo-last', JSON.stringify({ event: st.event, theme: st.theme, font: st.font, custom: st.custom })); } catch (x) {}
   }
 
   // PIN
@@ -225,7 +340,7 @@
   function loadEvents() { try { return JSON.parse(localStorage.getItem('rm-photo-events') || '[]'); } catch (x) { return []; } }
   function remember() {
     var list = loadEvents().filter(function (e) { return e.event !== st.event; });
-    list.unshift({ event: st.event, theme: st.theme, font: st.font, used: Date.now() });
+    list.unshift({ event: st.event, theme: st.theme, font: st.font, custom: st.custom, used: Date.now() });
     try { localStorage.setItem('rm-photo-events', JSON.stringify(list.slice(0, 30))); } catch (x) {}
   }
   function paintEvents() {
@@ -237,7 +352,7 @@
       nm.appendChild(el('small', '', p[1] + ' · ' + f[1] + ' · ' + new Date(e.used).toLocaleDateString()));
       row.appendChild(nm);
       if (e.event === st.event) row.appendChild(el('span', 'cur', 'CURRENT'));
-      else { var b = el('button', 'btn sm', 'Open'); b.onclick = function () { askSwitch(e.event, e.theme, e.font); }; row.appendChild(b); }
+      else { var b = el('button', 'btn sm', 'Open'); b.onclick = function () { askSwitch(e.event, e.theme, e.font, false, e.custom); }; row.appendChild(b); }
       $('evList').appendChild(row);
     });
   }
@@ -246,32 +361,51 @@
   $('createEv').onclick = function () {
     var name = $('newEv').value.trim(); if (!name) { $('newEv').focus(); return; }
     var ex = loadEvents().filter(function (e) { return e.event === cleanEvent(name); })[0];
-    askSwitch(name, ex ? ex.theme : st.theme, ex ? ex.font : st.font, !ex);
+    askSwitch(name, ex ? ex.theme : 'raj', ex ? ex.font : 'unbounded', !ex, ex ? ex.custom : '');
   };
   $('newEv').onkeydown = function (e) { if (e.key === 'Enter') $('createEv').click(); };
   var pending = null;
-  function askSwitch(name, theme, font, isNew) {
-    pending = { event: cleanEvent(name), theme: cleanTheme(theme), font: cleanFont(font, theme) };
+  function askSwitch(name, theme, font, isNew, custom) {
+    pending = { event: cleanEvent(name), theme: cleanTheme(theme), font: cleanFont(font, theme), custom: custom || '' };
     if (pending.event === st.event) { $('evModal').style.display = 'none'; return; }
     $('cTitle').textContent = (isNew ? 'Create and switch to ' : 'Switch to ') + pending.event + '?';
     $('cText').textContent = 'The audience screen and QR code will change to ' + pending.event + '. Photos from ' + st.event +
       ' stay saved, and you can come back to it any time from Events.';
+    $('cYes').textContent = 'Yes, switch'; confirmFn = null;
     $('cModal').style.display = 'flex';
   }
-  $('cNo').onclick = function () { $('cModal').style.display = 'none'; pending = null; };
+  var confirmFn = null;
+  function confirmAsk(title, text, yes, fn) {
+    $('cTitle').textContent = title; $('cText').textContent = text; $('cYes').textContent = yes;
+    confirmFn = fn; pending = null; $('cModal').style.display = 'flex';
+  }
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; pending = null; confirmFn = null; };
   $('cYes').onclick = function () {
+    if (confirmFn) { var f = confirmFn; confirmFn = null; $('cModal').style.display = 'none'; f(); return; }
     if (!pending) return;
-    st.event = pending.event; st.theme = pending.theme; st.font = pending.font; pending = null;
+    st.event = pending.event; st.theme = pending.theme; st.font = pending.font; st.custom = pending.custom; pending = null;
+    loadCustom();
     seen = {}; stars = []; st.top = []; $('grid').innerHTML = ''; $('count').textContent = '0';
     $('cModal').style.display = 'none'; $('evModal').style.display = 'none';
     applyEvent(); send(); refresh();
   };
 
   // Tabs + Settings
-  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () {
-    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-    $('tabGame').style.display = b.dataset.tab === 'Game' ? '' : 'none';
-    $('tabSettings').style.display = b.dataset.tab === 'Settings' ? '' : 'none'; }; });
+  // Settings drawer
+  function openSet(on) {
+    $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) {
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=11&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      setTimeout(fitDemo, 60); $('setClose').focus();
+    } else $('setBtn').focus();
+  }
+  $('setBtn').onclick = function () { openSet(true); };
+  $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on') && $('cModal').style.display !== 'flex') openSet(false); });
+  document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
+    var sec = h.parentNode, open = !sec.classList.contains('open');
+    document.querySelectorAll('.sec').forEach(function (x) { x.classList.remove('open'); });
+    if (open) sec.classList.add('open'); }; });
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   PALETTES.forEach(function (p) {
     var b = el('button', 'opt'); b.dataset.pal = p[0];
@@ -290,7 +424,84 @@
     b.onclick = function () { st.font = f[0]; applyEvent(); send(); };
     $('fontOpts').appendChild(b);
   });
+  // Screen transition + timer style pickers, with a try-out screen beside them
+  var lastDemo = 'motion';
+  function pickList(box, list, key, store, what) {
+    $(box).className = 'opts pick';
+    list.forEach(function (m) {
+      var b = el('button', 'opt'); b.dataset[key] = m[0];
+      var tx = el('div'); tx.appendChild(el('div', 'nm', m[2])); tx.appendChild(el('div', 'use', m[3]));
+      b.appendChild(el('span', 'em', m[1])); b.appendChild(tx);
+      b.onclick = function () {
+        st[what === 'motion' ? 'motion' : 'timerStyle'] = m[0];
+        try { localStorage.setItem(store, m[0]); } catch (x) {}
+        paintPicks(); send(); demo(what);
+      };
+      $(box).appendChild(b);
+    });
+  }
+  pickList('motionOpts', MOTIONS, 'motion', 'rm-motion', 'motion');
+  pickList('timerOpts', TIMERS, 'tstyle', 'rm-timer', 'timer');
+  function paintPicks() {
+    $('svMotion').textContent = MOTIONS.filter(function (m) { return m[0] === st.motion; })[0][2];
+    $('svTimer').textContent = TIMERS.filter(function (m) { return m[0] === st.timerStyle; })[0][2];
+    document.querySelectorAll('[data-motion]').forEach(function (b) { b.classList.toggle('on', b.dataset.motion === st.motion); });
+    document.querySelectorAll('[data-tstyle]').forEach(function (b) { b.classList.toggle('on', b.dataset.tstyle === st.timerStyle); });
+  }
+  paintPicks();
+  function demo(what) { lastDemo = what; ch.postMessage({ type: 'demo', what: what }); }
+  $('demoAgain').onclick = function () { demo(lastDemo); };
+  function fitDemo() { var w = $('demoPrev').clientWidth; if (w) $('demoFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
+  window.addEventListener('resize', fitDemo);
+  $('themeReset').onclick = function () {
+    confirmAsk('Switch back to the Raj Mahal theme?', 'The audience screen and guests\u2019 phones will change from ' + findP(st.theme)[1] + ' to the Raj Mahal theme.',
+      'Yes, switch', resetTheme); };
+  function resetTheme() { st.theme = 'raj'; st.font = 'unbounded'; st.bgImg = ''; $('upMsg').textContent = ''; applyEvent(); send(); }
+  // Upload the client's holding screen -> colours + backdrop
+  $('upBtn').onclick = function () {
+    if (st.theme === 'raj') { $('upFile').click(); return; }
+    confirmAsk('Replace this theme?', 'Pick a new image and the audience screen and guests\u2019 phones will change to its colours.',
+      'Yes, pick a new image', function () { $('upFile').click(); }); };
+  $('upFile').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    $('upMsg').textContent = 'Reading the image…';
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var c = extractColours(img);
+      var s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      if (!c) { $('upMsg').textContent = 'Could not read colours from that image. Try another one.'; return; }
+      st.theme = 'custom'; st.custom = c; st.bgImg = cv.toDataURL('image/jpeg', 0.82);
+      if (['unbounded', 'poppins', 'playfair', 'cinzel', 'righteous'].indexOf(st.font) < 0) st.font = 'unbounded';
+      var kept = true;
+      try { localStorage.setItem('rm-custom-' + st.event, JSON.stringify({ c: c, img: st.bgImg })); } catch (x) { kept = false; }
+      $('upMsg').textContent = 'Done. The screen now uses the client\u2019s colours and backdrop.' +
+        (kept ? '' : ' (This laptop is full, so upload it again if you reopen the dashboard.)');
+      applyEvent(); send();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); $('upMsg').textContent = 'That file isn\u2019t an image we can read. Try a PNG or JPG.'; };
+    img.src = url;
+  };
+  var FEELS = [['unbounded', 'Bold'], ['poppins', 'Clean'], ['playfair', 'Elegant'], ['cinzel', 'Gala'], ['righteous', 'Fun']];
+  FEELS.forEach(function (f) {
+    var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0];
+    b.style.fontFamily = "'" + findF(f[0])[3] + "'";
+    b.onclick = function () { st.font = f[0]; applyEvent(); send(); };
+    $('feelOpts').appendChild(b);
+  });
   function paintOpts() {
+    var custom = st.theme === 'custom', v = custom ? customVars(st.custom) : null, sw = custom && v ? [v['--bg'], v['--ink'], v['--accent'], v['--accent2']] : findP(st.theme)[3];
+    $('themeName').textContent = custom ? 'Client theme (from your upload)' : findP(st.theme)[1] + (st.theme === 'raj' ? ' (default)' : ' (set by this event\u2019s link)');
+    $('thDots').innerHTML = ''; sw.forEach(function (c) { var i = el('i'); i.style.background = c; $('thDots').appendChild(i); });
+    $('thThumb').style.backgroundImage = custom && st.bgImg ? 'url("' + st.bgImg + '")' : '';
+    $('thThumb').style.backgroundColor = sw[0];
+    $('feelBox').style.display = custom ? '' : 'none';
+    $('svLook').textContent = custom ? 'Client theme' : findP(st.theme)[1];
+    $('upBtn').textContent = custom ? '📤 Upload a different image' : '📤 Upload holding screen';
+    document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === st.font); });
+    $('themeReset').style.display = st.theme === 'raj' ? 'none' : '';
     document.querySelectorAll('[data-pal]').forEach(function (b) { b.classList.toggle('on', b.dataset.pal === st.theme); });
     document.querySelectorAll('[data-font]').forEach(function (b) { b.classList.toggle('on', b.dataset.font === st.font); });
   }
@@ -298,7 +509,7 @@
   // Screen window
   var screenWin = null;
   $('openScreen').onclick = function () {
-    screenWin = window.open('screen.html?v=7&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(),
+    screenWin = window.open('screen.html?v=11&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(),
                 'rajmahal-screen', 'popup,width=1280,height=720');
     setTimeout(send, 800);
   };
@@ -308,25 +519,20 @@
     b.onclick = function () {
       var v = b.dataset.view;
       if (v === st.view) return;
-      if (v === 'top' && !b.classList.contains('armed')) {   // first tap only arms the reveal
-        b.classList.add('armed'); b.querySelector('.tag').textContent = 'TAP AGAIN';
-        clearTimeout(armTimer); armTimer = setTimeout(disarm, 4000); return;
-      }
-      disarm(); st.view = v; paintView(); send();
+      st.view = v; paintView(); send();
     };
   });
-  function disarm() { clearTimeout(armTimer); var t = document.querySelector('.pad[data-view=top]');
-    if (t) { t.classList.remove('armed'); t.querySelector('.tag').textContent = 'ON AIR'; } }
   var shownView = null;
   function paintView() {
     document.querySelectorAll('[data-view]').forEach(function (b) {
       b.classList.toggle('on', b.dataset.view === st.view); b.classList.toggle('cue', b.dataset.view === NEXTV[st.view]); });
     $('airNext').textContent = VIEWS[NEXTV[st.view]].join(' ');
     if (shownView === st.view) return; shownView = st.view;
-    var now = $('airNow'), old = now.querySelector('span'), nu = document.createElement('span');
+    // Slide the new label in. Only one label may ever stay visible (old ones are removed, even after fast taps).
+    var now = $('airNow'), nu = document.createElement('span');
+    now.querySelectorAll('span').forEach(function (o) { if (o.classList.contains('out')) o.remove(); else { o.className = 'out'; setTimeout(function () { o.remove(); }, 450); } });
     nu.textContent = VIEWS[st.view].join(' '); nu.className = 'in'; now.appendChild(nu);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { nu.className = ''; if (old) old.className = 'out'; }); });
-    setTimeout(function () { if (old && old.parentNode) old.remove(); }, 600);
+    void nu.offsetWidth; nu.className = '';
   }
   // Dark / Light
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
@@ -342,7 +548,17 @@
   $('tStart').onclick = function () { var t = st.timer; if (t.running) return; if (t.left <= 0) t.left = t.total;
     t.endAt = Date.now() + t.left; t.running = true; send(); };
   $('tPause').onclick = function () { var t = st.timer; if (!t.running) return; t.left = Math.max(0, t.endAt - Date.now()); t.running = false; send(); };
-  $('tReset').onclick = function () { setTotal(st.timer.total / 60000); };
+  // Reset needs a 2-second press and hold (no accidental resets)
+  var holdT = null;
+  function holdStart(e) { if (e.button > 0) return; e.preventDefault(); var b = $('tReset');
+    b.classList.remove('done'); b.classList.add('holding');
+    clearTimeout(holdT); holdT = setTimeout(function () {
+      b.classList.remove('holding'); b.classList.add('done'); setTotal(st.timer.total / 60000);
+      setTimeout(function () { b.classList.remove('done'); }, 700); }, 2000); }
+  function holdEnd() { clearTimeout(holdT); $('tReset').classList.remove('holding'); }
+  $('tReset').addEventListener('pointerdown', holdStart);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { $('tReset').addEventListener(ev, holdEnd); });
+  $('tReset').addEventListener('contextmenu', function (e) { e.preventDefault(); });
   function paintClock() { var t = st.timer, left = t.running ? t.endAt - Date.now() : t.left;
     $('clock').textContent = left <= 0 ? "Time's up" : fmtTime(left);
     if (t.running && left <= 0) { t.running = false; t.left = 0; send(); } }
@@ -401,7 +617,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=7&preview=1&' + new URLSearchParams({ event: st.event, theme: st.theme, font: st.font }).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=11&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

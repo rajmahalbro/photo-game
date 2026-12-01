@@ -137,7 +137,7 @@ body.deck{--gap:16px}
 .deck .card{padding:20px;border-radius:18px}
 .deck .card h3{font-size:13px;font-weight:600;margin-bottom:12px}
 .deck .ctl h3:not(:first-child){margin-top:24px}
-.deck .pads{gap:8px}
+.deck .pads{gap:16px;padding:6px}
 .deck .pad{aspect-ratio:auto;height:96px;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600}
 .deck .pad .k{font-size:18px}
 .deck .pad svg{width:44%;opacity:.35}
