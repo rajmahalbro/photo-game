@@ -81,8 +81,9 @@
   #feelOpts .btn{font-size:16px}
   /* Hold-to-reset: a line runs round the button while you hold it */
   .btn.hold{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
-  .btn.hold span{position:relative}
-  .btn.hold svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .btn.ic{display:flex;align-items:center;justify-content:center}
+  .btn.ic svg.i{width:22px;height:22px;position:relative}
+  .btn.hold svg:not(.i){position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .btn.hold rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:11px;fill:none;stroke:var(--red);stroke-width:3;
     stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s ease-out}
   .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 2s linear}
@@ -143,9 +144,9 @@
         <label class="custom"><input id="mins" type="number" min="0.5" step="0.5" aria-label="Custom minutes"><span>min</span></label>
       </div>
       <div class="seg">
-        <button class="btn sm primary" id="tStart">Start</button>
-        <button class="btn sm ghost" id="tPause">Pause</button>
-        <button class="btn sm ghost hold" id="tReset" title="Press and hold for 2 seconds"><svg aria-hidden="true"><rect pathLength="100"/></svg><span>Hold to reset</span></button>
+        <button class="btn sm primary ic" id="tStart" aria-label="Start timer" title="Start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
+        <button class="btn sm ghost ic" id="tPause" aria-label="Pause timer" title="Pause"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg></button>
+        <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 2 seconds to reset the timer" title="Hold 2 seconds to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
   </div>
