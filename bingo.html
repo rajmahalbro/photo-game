@@ -142,8 +142,8 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=11"></script>
-<script src="stage.js?v=3"></script>
+<script src="common.js?v=12"></script>
+<script src="stage.js?v=4"></script>
 <script src="bingo.js?v=2"></script>
 <script>
   var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
@@ -331,11 +331,11 @@
 
   // Screen window + preview
   var screenWin = null, lastLive = 0;
-  function screenSrc() { return 'bingo-screen.html?v=2&' + eventQuery(E); }
+  function screenSrc() { return 'bingo-screen.html?v=3&' + eventQuery(E); }
   $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(send, 900); };
   stageShow(screenSrc());
   ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
-  $('prevFrame').src = 'bingo-screen.html?v=2&preview=1&' + eventQuery(E);
+  $('prevFrame').src = 'bingo-screen.html?v=3&preview=1&' + eventQuery(E);
   function fitPrev() { $('prevFrame').style.transform = 'scale(' + ($('prev').clientWidth / 1280) + ')'; }
   window.addEventListener('resize', fitPrev);
   setInterval(function () { fitPrev(); var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;

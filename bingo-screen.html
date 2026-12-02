@@ -63,7 +63,7 @@
 <canvas id="conf"></canvas>
 <div id="hint">Click anywhere for full screen · controlled from the People Bingo dashboard</div>
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=12"></script>
 <script src="bingo.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
@@ -84,6 +84,7 @@
   function render() {
     document.body.className = themeClass(st.theme, st.font);
     applyCustom(document.body, cleanTheme(st.theme) === 'custom' ? st.custom : '');
+    bgFx(st.event);
     ['title', 'hunt', 'win'].forEach(function (v) { $(v + 'View').classList.toggle('on', v === st.view); });
     $('tEv').textContent = st.event;
     if (st.link && st.link !== lastQr) { $('qrBox').innerHTML = qrSvg(st.link); lastQr = st.link; }

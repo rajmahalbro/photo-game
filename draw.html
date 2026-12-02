@@ -141,8 +141,8 @@
 <div class="modal" id="cModal"><div class="box"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn ghost" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=11"></script>
-<script src="stage.js?v=3"></script>
+<script src="common.js?v=12"></script>
+<script src="stage.js?v=4"></script>
 <script src="draw.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
@@ -340,11 +340,11 @@
 
   // ---------- Screen window + preview ----------
   var screenWin = null, lastLive = 0;
-  function screenSrc() { return 'draw-screen.html?v=3&' + eventQuery(E); }
+  function screenSrc() { return 'draw-screen.html?v=4&' + eventQuery(E); }
   $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(function () { ch.postMessage({ type: 'state', state: st }); }, 900); };
   stageShow(screenSrc());   // the one venue screen switches to this game
   ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
-  $('prevFrame').src = 'draw-screen.html?v=3&preview=1&' + eventQuery(E);
+  $('prevFrame').src = 'draw-screen.html?v=4&preview=1&' + eventQuery(E);
   function fitPrev() { var w = $('prev').clientWidth; $('prevFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
   window.addEventListener('resize', fitPrev);
   setInterval(function () { fitPrev();

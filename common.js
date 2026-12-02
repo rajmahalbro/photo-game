@@ -66,6 +66,45 @@ var TIMERS = [
 ];
 function cleanMotion(m) { return MOTIONS.some(function (x) { return x[0] === m; }) ? m : 'wipe'; }
 function cleanTimer(t) { return TIMERS.some(function (x) { return x[0] === t; }) ? t : 'flip'; }
+// Moving backgrounds (Raj's own clips, stored greyscale in bg/). Tinted with the theme colour on the screen, kept subtle.
+// Chosen per event in the Game Menu's Settings; every audience screen follows it live.
+var BGS = [
+  ['none', 'Plain', 'Just the theme colour, nothing moving.'],
+  ['dust', 'Floating dust', 'Tiny specks drifting through the light.'],
+  ['smoke', 'Silk smoke', 'Soft ribbons of smoke curling slowly.'],
+  ['streaks', 'Light streaks', 'Diagonal beams gliding across.'],
+  ['liquid', 'Liquid glow', 'A slow, flowing glow.']
+];
+function cleanBg(b) { return BGS.some(function (x) { return x[0] === b; }) ? b : 'dust'; }
+function eventBg(ev) { try { return cleanBg(localStorage.getItem('rm-bg:' + cleanEvent(ev))); } catch (x) { return 'dust'; } }
+function setEventBg(ev, b) { try { localStorage.setItem('rm-bg:' + cleanEvent(ev), cleanBg(b)); } catch (x) {} }
+function isLightColour(c) { var m = String(c).match(/\d+(\.\d+)?/g); if (!m || m.length < 3) { var h = String(c).trim().replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&'); if (h.length < 6) return false; m = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2] > 150; }
+// WebM first (Chrome/Edge/Firefox), MP4 for Safari
+function bgSources(k) { return '<source src="bg/' + k + '.webm?v=1" type="video/webm"><source src="bg/' + k + '.mp4?v=1" type="video/mp4">'; }
+var bgFxEv = '';
+function bgFx(ev) {
+  if (ev != null) bgFxEv = ev;
+  var kind = eventBg(bgFxEv), w = document.getElementById('bgfx');
+  if (!w) {
+    var css = document.createElement('style');
+    css.textContent = '#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--accent);isolation:isolate;opacity:.3;mix-blend-mode:screen;transition:opacity .8s}' +
+      '#bgfx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}' +
+      '#bgfx.lite{opacity:.22;mix-blend-mode:multiply}#bgfx.lite video{mix-blend-mode:screen;filter:invert(1)}' +
+      '#bgfx.off{opacity:0}@media (prefers-reduced-motion:reduce){#bgfx{display:none}}';
+    document.head.appendChild(css);
+    w = document.createElement('div'); w.id = 'bgfx'; w.innerHTML = '<video muted loop playsinline autoplay></video>';
+    var bd = document.getElementById('backdrop');
+    if (bd) bd.parentNode.insertBefore(w, bd.nextSibling); else document.body.insertBefore(w, document.body.firstChild);
+    window.addEventListener('storage', function (e) { if (e.key === 'rm-bg:' + cleanEvent(bgFxEv)) bgFx(); });
+  }
+  var v = w.firstChild, src = kind === 'none' ? '' : kind;
+  w.classList.toggle('lite', isLightColour(getComputedStyle(document.body).getPropertyValue('--bg') || getComputedStyle(document.body).backgroundColor));
+  w.classList.toggle('off', !src);
+  if (src && v.dataset.k !== src) { v.dataset.k = src; v.innerHTML = bgSources(src); v.load(); var pr = v.play(); if (pr) pr.catch(function () {}); }
+  if (!src && v.dataset.k) { v.dataset.k = ''; v.pause(); v.innerHTML = ''; v.load(); }
+}
 
 // ---- Client theme from an uploaded holding screen ----
 // Colours travel as "bg-ink-accent-accent2" (6-digit hex each) so the guest page link can carry them.

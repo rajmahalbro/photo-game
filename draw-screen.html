@@ -96,7 +96,7 @@
 <div id="envBig"><div class="card"><small id="ebNo"></small><b id="ebText"></b><i id="ebD"></i></div></div>
 <canvas id="conf"></canvas>
 <div id="hint">Click anywhere for full screen · controlled from the Lucky Draw dashboard</div>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=12"></script>
 <script src="draw.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
@@ -119,6 +119,7 @@
   function render() {
     document.body.className = themeClass(st.theme, st.font);
     applyCustom(document.body, cleanTheme(st.theme) === 'custom' ? st.custom : '');
+    bgFx(st.event);
     ['title', 'play', 'win'].forEach(function (v) { $(v + 'View').classList.toggle('on', v === (st.view === 'winner' ? 'win' : st.view)); });
     var g = GAMES[st.game] || GAMES.race;
     $('tEv').textContent = st.title || 'Lucky Draw'; $('tGame').textContent = g.name; setPrize($('tPrize'), st.prize);

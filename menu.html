@@ -87,6 +87,9 @@
   .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
   .opt{text-align:left;border-radius:14px;border:3px solid transparent;background:var(--panel);color:var(--ink);cursor:pointer;font-family:var(--body);display:flex;gap:12px;align-items:center;padding:10px 12px}
   .opt .em{font-size:22px;line-height:1;flex:none;width:30px;text-align:center}
+  .opt .bgt{flex:none;width:64px;height:38px;border-radius:8px;overflow:hidden;position:relative;background:var(--red);isolation:isolate}
+  .opt .bgt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+  .opt .bgt.none{background:#0b0b0e;box-shadow:inset 0 0 0 1px var(--edge)}
   .opt .nm{font:700 15px var(--body)}
   .opt .use{font-size:13px;line-height:1.3;color:var(--sub)}
 </style></head>
@@ -157,10 +160,14 @@
       <div class="sb"><div class="opts" id="motionOpts"></div></div>
     </section>
     <section class="sec">
+      <button class="sh"><span>✨</span><span class="st">Moving background</span><span class="sv" id="svBg"></span><span class="chev">›</span></button>
+      <div class="sb"><div class="opts" id="bgOpts"></div></div>
+    </section>
+    <section class="sec">
       <button class="sh"><span>⏱️</span><span class="st">Timer style</span><span class="sv" id="svTimer"></span><span class="chev">›</span></button>
       <div class="sb"><div class="opts" id="timerOpts"></div></div>
     </section>
-    <p class="muted dnote">The look belongs to this event and applies to every game (screens and guests' phones). Screen motion and timer style are saved on this laptop.</p>
+    <p class="muted dnote">The look and moving background belong to this event and apply to every game's screen (the look also goes to guests' phones). Screen motion and timer style are saved on this laptop.</p>
   </div>
 </aside>
 
@@ -173,8 +180,8 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=11"></script>
-<script src="stage.js?v=3"></script>
+<script src="common.js?v=12"></script>
+<script src="stage.js?v=4"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -222,7 +229,7 @@
   loadImg();
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
-    if (on) { $('demoFrame').src = 'screen.html?v=12&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+    if (on) { $('demoFrame').src = 'screen.html?v=13&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   $('setBtn').onclick = function () { openSet(true); };
   $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };
@@ -254,6 +261,16 @@
   }
   pickList('motionOpts', MOTIONS, 'motion', 'rm-motion', 'motion');
   pickList('timerOpts', TIMERS, 'tstyle', 'rm-timer', 'timer');
+  // Moving background: per event; the try-out and any open venue screen follow it straight away
+  BGS.forEach(function (m) {
+    var b = el('button', 'opt'); b.dataset.v = m[0];
+    var th = el('span', 'bgt' + (m[0] === 'none' ? ' none' : ''));
+    if (m[0] !== 'none') th.innerHTML = '<video muted loop playsinline autoplay>' + bgSources(m[0]) + '</video>';
+    var tx = el('div'); tx.appendChild(el('div', 'nm', m[1])); tx.appendChild(el('div', 'use', m[2]));
+    b.appendChild(th); b.appendChild(tx);
+    b.onclick = function () { setEventBg(E.event, m[0]); paintOpts(); try { $('demoFrame').contentWindow.bgFx(); } catch (x) {} };
+    $('bgOpts').appendChild(b);
+  });
   var FEELS = [['unbounded', 'Bold'], ['poppins', 'Clean'], ['playfair', 'Elegant'], ['cinzel', 'Gala'], ['righteous', 'Fun']];
   FEELS.forEach(function (f) {
     var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0]; b.style.fontFamily = "'" + findF(f[0])[3] + "'";
@@ -297,6 +314,8 @@
     $('svTimer').textContent = TIMERS.filter(function (m) { return m[0] === tstyle; })[0][2];
     document.querySelectorAll('#motionOpts .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.v === motion); });
     document.querySelectorAll('#timerOpts .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.v === tstyle); });
+    var bgNow = eventBg(E.event); $('svBg').textContent = BGS.filter(function (m) { return m[0] === bgNow; })[0][1];
+    document.querySelectorAll('#bgOpts .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.v === bgNow); });
   }
 
   // ---------- Events ----------
