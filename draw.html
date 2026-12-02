@@ -300,7 +300,7 @@
       return ['✉️ Envelope wall', 'Pick an envelope']; }
   }
   function paint() {
-    $('hTitle').textContent = E.event; $('hSub').textContent = GAMES[GAME].name + ' · Lucky Draw' + (GAME === 'race' ? ' · work in progress' : '');
+    $('hTitle').textContent = E.event; $('hSub').textContent = GAMES[GAME].name + ' · Lucky Draw' + ' · work in progress';
     document.title = GAMES[GAME].name + ' · ' + E.event;
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); });
     document.querySelector('[data-view=winner]').disabled = !st.winner;

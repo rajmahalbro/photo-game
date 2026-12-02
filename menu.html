@@ -18,7 +18,7 @@
   .evcard small{color:#a9a6b2;font-size:13px}
   .evcard .sw{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
   .evcard .sw i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #fff3}
-  /* Game tiles: hover lifts the tile, the emoji bounces, the shape spins, the arrow slides */
+  /* Game tiles: hover lifts the tile, the shape spins, the arrow slides */
   .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
   .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:20px;background:var(--c);color:#131316;text-align:left;padding:20px 22px;min-height:170px;
@@ -118,7 +118,7 @@
       <svg viewBox="0 0 100 100"><g fill="#fff"><rect x="8" y="8" width="24" height="24" rx="4"/><rect x="38" y="8" width="24" height="24" rx="4"/><rect x="68" y="8" width="24" height="24" rx="4"/><rect x="8" y="38" width="24" height="24" rx="4"/><rect x="38" y="38" width="24" height="24" rx="4"/><rect x="68" y="38" width="24" height="24" rx="4"/><rect x="8" y="68" width="24" height="24" rx="4"/><rect x="38" y="68" width="24" height="24" rx="4"/><rect x="68" y="68" width="24" height="24" rx="4"/></g></svg></button>
     <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="wip"><span>WORK IN PROGRESS</span></span><b>Light Trail Race</b><span class="d">Lucky draw: the whole guest list races, one winner crosses first.</span>
       <svg viewBox="0 0 100 100"><path d="M6 70h56M18 48h70M6 26h50" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg></button>
-    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="go">OPEN <i>→</i></span><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span>
+    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="wip"><span>WORK IN PROGRESS</span></span><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span>
       <svg viewBox="0 0 100 100"><path d="M8 24h84v56H8zM8 24l42 32 42-32" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="foot"><button class="btn" id="openScreen">Open audience screen ↗</button></div>
