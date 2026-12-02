@@ -318,7 +318,7 @@
     $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
     if (on) { snap = { E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
-      $('demoFrame').src = 'screen.html?v=18&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+      $('demoFrame').src = 'screen.html?v=19&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   function discard() {
     if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle;
@@ -328,9 +328,18 @@
   }
   function pushLook() { paintOpts(); pushDemo(); }
   $('setBtn').onclick = function () { openSet(true); };
-  $('setClose').onclick = discard;
+  // Unsaved changes: ask before leaving Settings (back arrow, Escape, or leaving the page)
+  function dirty() { if (!snap) return false;
+    return snap.E !== JSON.stringify(E) || snap.img !== bgImg || snap.motion !== motion || snap.tstyle !== tstyle || snap.mode !== MODE ||
+      snap.bg !== lsGet('rm-bg:' + E.event) || snap.cust !== lsGet('rm-custom-' + E.event); }
+  function leaveSet() {
+    if (!dirty()) return discard();
+    ask2('Save your changes?', 'You changed the settings for ' + E.event + '. Save them before you go back?', 'Save', function () { $('setSave').click(); }, 'settings');
+    $('cNo').textContent = 'Don’t save'; onNo = discard; }
+  $('setClose').onclick = leaveSet;
+  window.addEventListener('beforeunload', function (e) { if ($('drawer').classList.contains('on') && dirty()) { e.preventDefault(); e.returnValue = ''; } });
   $('setSave').onclick = function () { setCurrentEvent(E); snap = null; paint(); openSet(false); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on')) discard(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on') && $('cModal').style.display !== 'flex') leaveSet(); });
   document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
     var sec = h.parentNode, open = !sec.classList.contains('open');
     document.querySelectorAll('.sec').forEach(function (x) { x.classList.remove('open'); }); if (open) sec.classList.add('open'); }; });
@@ -461,8 +470,9 @@
         $('evModal').style.display = 'none';
         E = { event: e.event, theme: cleanTheme(e.theme), font: cleanFont(e.font, e.theme), custom: e.custom || '' }; setCurrentEvent(E); loadImg(); paint(); });
   }
-  $('cNo').onclick = function () { $('cModal').style.display = 'none'; if (evBack) $('evModal').style.display = 'flex'; };
-  $('cYes').onclick = function () { $('cModal').style.display = 'none'; var f = onYes; onYes = null; if (f) f(); };
+  var onNo = null;
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; var f = onNo; onNo = null; $('cNo').textContent = 'Cancel'; if (f) return f(); if (evBack) $('evModal').style.display = 'flex'; };
+  $('cYes').onclick = function () { $('cModal').style.display = 'none'; onNo = null; $('cNo').textContent = 'Cancel'; var f = onYes; onYes = null; if (f) f(); };
   paint();
 </script>
 </body></html>

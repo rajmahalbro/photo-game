@@ -116,8 +116,7 @@
   body.p-glitz #topRow .frame{border:.4vh solid #e2b84a}
   /* Client theme: a soft blurred version of their holding screen sits behind every view (never shown raw) */
   .view{z-index:1}
-  /* The Top 3 photos are the star: the moving background fades away while they are up */
-  body.v-top #bgfx{opacity:0!important}
+  /* Top 3: the moving background keeps playing behind the photos (never over them) */
   #backdrop{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
   body.has-img #backdrop{display:block}
   #backdrop i{position:absolute;inset:-4vh;background:center/cover no-repeat;filter:blur(2.2vh) saturate(1.1);transition:filter .6s,inset .6s}
