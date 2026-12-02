@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Menu</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raj Mahal PartyBox</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck.css?v=6">
 <style>
   body{margin:0;min-height:100vh}
@@ -10,35 +10,44 @@
   .pin p{color:var(--sub);margin:0 0 16px}
   .pin input{width:100%;font-size:30px;text-align:center;margin:0 0 14px;box-sizing:border-box}
   .pin .btn{width:100%}
+  .pin .pinmark{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;display:grid}
+  .pbword{color:var(--red)}
+  .deck .top{margin-bottom:22px}
+  .deck .top h1 #hello{display:block;font:700 21px var(--display);letter-spacing:-.01em}
+  .deck .top h1 small{margin-top:2px}
+  .clock{text-align:right;font-family:var(--body)}
+  .clock b{display:block;font:700 26px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .clock small{display:block;margin-top:4px;color:var(--sub);font:600 13px var(--body)}
   .hide{display:none!important}
   .evcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:20px;padding:18px 20px 18px 24px;margin-bottom:22px}
   .evcard .lbl{font:600 11px var(--body);letter-spacing:.08em;color:var(--sub);display:block;margin-bottom:2px}
   .evcard .nm{flex:1;min-width:200px}
-  .evcard b{display:block;font:700 26px/1.2 var(--body);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .evcard b{display:block;font:700 24px/1.25 var(--display);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .deck .ibtn{display:inline-flex;align-items:center;gap:8px}
   .deck .ibtn .ic{width:19px;height:19px}
-  /* Game tiles: calm colour cards. Icon sits in its own badge inside the card; hover lifts gently and the icon turns. */
+  /* Game tiles: colour cards with a big line icon half-cropped on the right. Motion is one smooth ease (no bounce), so it glides instead of ticking. */
   .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
   @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
-  .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#131316;text-align:left;padding:22px 24px;min-height:184px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:pointer;font-family:var(--body);
-    transition:transform .45s var(--spring),filter .3s;animation:tileIn .7s var(--spring) both}
-  .game:nth-child(2){animation-delay:.08s}.game:nth-child(3){animation-delay:.16s}.game:nth-child(4){animation-delay:.24s}
-  @keyframes tileIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
-  .game:hover,.game:focus-visible{transform:translateY(-4px);filter:brightness(1.05);outline:none}
+  .game{--c:var(--red);--ease:cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#131316;text-align:left;padding:22px 24px;min-height:184px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:pointer;font-family:var(--body);isolation:isolate;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease);animation:tileIn .9s var(--ease) both}
+  .game:nth-child(2){animation-delay:.06s}.game:nth-child(3){animation-delay:.12s}.game:nth-child(4){animation-delay:.18s}
+  @keyframes tileIn{from{opacity:0;transform:translateY(14px)}}
+  .game:hover,.game:focus-visible{transform:translateY(-3px);box-shadow:0 14px 28px -18px #000;outline:none}
   .game:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
-  .game:active{transform:scale(.97)}
-  .game .topr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-  .game .badge{width:54px;height:54px;border-radius:16px;background:#ffffff40;display:grid;place-items:center;color:#131316;transition:transform .6s var(--spring)}
-  .game .badge .ic{width:28px;height:28px}
-  .game:hover .badge{transform:rotate(-10deg) scale(1.08)}
-  .game .txt{display:flex;flex-direction:column;gap:4px}
-  .game b{font:700 24px var(--body);letter-spacing:-.01em}
+  .game:active{transform:translateY(0) scale(.985);transition-duration:.15s}
+  .game .topr{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;position:relative;z-index:1}
+  .game .big{position:absolute;right:-30px;bottom:-46px;width:180px;height:180px;color:#131316;opacity:.16;z-index:0;pointer-events:none;
+    transition:transform .9s var(--ease),opacity .5s var(--ease)}
+  .game .big .ic{width:100%;height:100%;stroke-width:1.3}
+  .game:hover .big{transform:rotate(-8deg) scale(1.06);opacity:.24}
+  .game .txt{display:flex;flex-direction:column;gap:4px;position:relative;z-index:1}
+  .game b{font:700 22px/1.2 var(--display);letter-spacing:-.01em}
   .game span.d{font:600 14px/1.4 var(--body);opacity:.75;max-width:92%}
   .game .go{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--body);background:#131316;color:#fff;border-radius:999px;padding:6px 10px 6px 13px}
-  .game .go .ic{width:16px;height:16px;transition:transform .4s var(--spring)}
+  .game .go .ic{width:16px;height:16px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
   .game:hover .go .ic{transform:translateX(4px)}
-  .game .wip{font:800 11px var(--body);letter-spacing:.06em;color:#131316;border-radius:8px;padding:5px 8px;
+  .game .wip{font:700 11px var(--body);letter-spacing:.06em;color:#131316;border-radius:8px;padding:5px 8px;
     background:repeating-linear-gradient(-45deg,#131316 0 7px,#ffd23f 7px 14px);box-shadow:0 0 0 2px #131316}
   .game .wip span{background:#ffd23f;padding:2px 6px;border-radius:4px}
   @media (prefers-reduced-motion:reduce){.game,.game *{animation:none!important;transition:none!important}}
@@ -52,24 +61,37 @@
   .newev{display:flex;gap:8px}.newev input{flex:1;min-width:0}
   .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
   .modal .box{padding:24px;max-width:460px;width:100%}
-  .modal h3{margin:0 0 8px;font:700 20px var(--body);color:var(--ink)}
+  .modal h3{margin:0 0 8px;font:700 19px var(--display);color:var(--ink)}
   .modal p{color:var(--sub);margin:0 0 16px}
   .row{display:flex;gap:8px}.row .btn{flex:1}
   /* Settings drawer (moved here from the photo game so the look applies to every game) */
   .prev{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px}
   .prev iframe{position:absolute;top:0;left:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
-  .badge2{position:absolute;bottom:8px;left:8px;z-index:2;font:700 11px var(--body);padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
-  .scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
-  .scrim.on{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);z-index:21;display:flex;flex-direction:column;
-    transform:translateX(102%);transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:-24px 0 60px -20px #000a}
-  .drawer.on{transform:none}
-  .dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
-  .dhead h2{margin:0;font:700 20px var(--body);color:var(--ink)}
-  .dhead .btn{width:44px;padding:0}
-  .dprev{padding:8px 20px 12px;display:flex;flex-direction:column;gap:8px}
+  .badge2{position:absolute;bottom:10px;left:10px;z-index:2;font:700 11px var(--body);letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
+  .scrim{display:none}
+  /* Settings: a full-screen page. Left: the list of settings. Middle: a big live try-out. Right: the choices. Save to keep, back arrow to discard. */
+  .drawer{position:fixed;inset:0;z-index:21;background:var(--bg);display:grid;grid-template-columns:230px minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"head head head" "nav prev opts";opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
+  .drawer.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
+  @media (max-width:980px){.drawer{grid-template-columns:200px minmax(0,1fr);grid-template-areas:"head head" "nav opts"}.dprev{display:none!important}}
+  .dhead{grid-area:head;display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--edge)}
+  .dhead h2{flex:1;margin:0;font:700 18px var(--display);color:var(--ink)}
+  .dhead .back{width:44px;padding:0}
+  .snav{grid-area:nav;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-right:1px solid var(--edge)}
+  .snav button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--sub);font:700 15px var(--body);padding:12px 14px;border-radius:12px;cursor:pointer;text-align:left}
+  .snav button .ic{width:19px;height:19px}
+  .snav button small{display:block;font:400 13px var(--body);color:var(--sub);opacity:.8;margin-top:2px}
+  .snav button:hover{background:var(--panel)}
+  .snav button.on{background:var(--panel2);color:var(--ink)}
+  .dprev{grid-area:prev;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;justify-content:center;min-width:0}
   .dprev .btn{align-self:flex-end}
-  .dbody{flex:1;overflow:auto;padding:4px 20px 24px}
+  .prev{border-radius:16px;box-shadow:0 20px 50px -24px #000}
+  .dbody{grid-area:opts;overflow:auto;padding:24px 24px 32px;border-left:1px solid var(--edge)}
+  .drawer .sec{display:none;background:none}
+  .drawer .sec.open{display:block}
+  .drawer .sh{pointer-events:none;padding:0 0 16px;min-height:0}.drawer .sh .st{font:700 19px var(--display)}
+  .drawer .sh .chev,.drawer .sh>i:first-child{display:none}
+  .drawer .sb{padding:0}
   .sec{border-radius:14px;background:var(--panel2);margin-bottom:8px;overflow:hidden}
   .sh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;cursor:pointer;font:700 15px var(--body);text-align:left;min-height:52px}
   .sh .st{flex:none}
@@ -80,12 +102,26 @@
   .sb{display:none;padding:0 16px 16px}
   .sec.open .sb{display:block;animation:secIn .35s ease-out}
   @keyframes secIn{from{opacity:0;transform:translateY(-6px)}}
-  .thm{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .thumb{flex:none;width:150px;aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;box-shadow:0 0 0 2px var(--edge)}
+  /* Look: colourways as simple colour circles */
+  .cws{display:flex;flex-direction:column;gap:6px}
+  .cw{--row:var(--panel);display:flex;align-items:center;gap:14px;border:3px solid transparent;border-radius:14px;background:var(--row);color:var(--ink);text-align:left;cursor:pointer;padding:10px 12px;font-family:var(--body);transition:border-color .25s,background .25s}
+  .cw:hover{--row:var(--panel2)}
+  .cw.on{border-color:var(--red)}
+  .cw .dots{display:flex;flex:none;padding-left:2px}
+  .cw .dots i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--row),inset 0 0 0 1px #8886;margin-left:-7px}.cw .dots i:first-child{margin-left:0}
+  .cw .nm{flex:1;min-width:0}.cw .nm b{display:block;font:700 15px/1.3 var(--body)}.cw .nm small{display:block;color:var(--sub);font:400 13px/1.3 var(--body)}
+  .cw .tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:none;place-items:center}
+  .cw .tick .ic{width:14px;height:14px;stroke-width:2.4}
+  .cw.on .tick{display:grid}
+  .cli{display:flex;gap:14px;align-items:center;background:var(--panel);border:3px solid transparent;border-radius:14px;padding:10px 12px}
+  .cli.on{border-color:var(--red)}
+  .cli .ct{flex:1;min-width:0}.cli .ct b{display:block;font:700 15px/1.3 var(--body)}.cli .ct .muted{display:block;font:400 13px/1.3 var(--body)}
+  .cli #upBtn{width:44px;height:44px;padding:0;justify-content:center;flex:none}.cli #upBtn span{display:none}
+  .thumb{flex:none;width:93px;aspect-ratio:16/9;border-radius:8px;background:var(--panel2) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--edge)}
   .sw4{display:flex;gap:6px;margin-top:8px}
   .sw4 i{width:22px;height:22px;border-radius:8px;box-shadow:inset 0 0 0 1px #8885}
   .thbtns{display:flex;gap:8px;flex-wrap:wrap}
-  .lab{margin:16px 0 8px;font-weight:700;font-size:13px}
+  .lab{margin:20px 0 8px;font:600 13px var(--body);color:var(--sub)}
   #feelOpts .btn{font-size:16px}
   .dnote{margin:12px 2px 0}
   .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -99,8 +135,9 @@
 </style></head>
 <body class="deck ic-line">
 <div class="pin hide" id="pinBox">
-  <h1 class="display">Game Menu</h1>
-  <p>Raj Mahal games. Enter your PIN.</p>
+  <span class="mark pinmark">RM</span>
+  <h1 class="display">Raj Mahal <span class="pbword">PartyBox</span></h1>
+  <p>Enter your PIN</p>
   <input id="pin" type="password" inputmode="numeric" aria-label="PIN">
   <button class="btn primary" id="go">Open</button>
   <p id="pinMsg" style="margin-top:12px"></p>
@@ -108,23 +145,24 @@
 
 <div class="wrap hide" id="app">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev">Game Menu</span></h1>
+    <h1><span class="mark">RM</span><span class="ev"><span id="hello">Welcome, Admin</span><small id="helloSub">Raj Mahal PartyBox</small></span></h1>
+    <div class="clock"><b id="clk"></b><small id="clkDate"></small></div>
   </header>
 
   <div class="evcard">
-    <div class="nm"><span class="lbl">TONIGHT'S EVENT</span><b id="evName"></b></div>
+    <div class="nm"><span class="lbl" id="evLbl">TONIGHT'S EVENT</span><b id="evName"></b></div>
     <button class="btn ibtn" id="setBtn" aria-haspopup="dialog" aria-controls="drawer"><i data-ic="settings"></i>Settings</button>
     <button class="btn ibtn" id="evBtn"><i data-ic="calendar"></i>Change event</button>
   </div>
 
   <div class="games">
-    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="topr"><span class="badge"><i data-ic="camera"></i></span><span class="go">OPEN<i data-ic="arrow"></i></span></span>
+    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="big"><i data-ic="camera"></i></span><span class="topr"><span class="go">OPEN<i data-ic="arrow"></i></span></span>
       <span class="txt"><b>Table Photo Game</b><span class="d">QR, timer, then the Top 3 photos on screen.</span></span></button>
-    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="topr"><span class="badge"><i data-ic="grid"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="big"><i data-ic="grid"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>People Bingo</b><span class="d">Find a different person for each box. First full line of 5 wins.</span></span></button>
-    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="topr"><span class="badge"><i data-ic="race"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="big"><i data-ic="race"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>Light Trail Race</b><span class="d">Lucky draw: the whole guest list races, one winner crosses first.</span></span></button>
-    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="topr"><span class="badge"><i data-ic="envelope"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="big"><i data-ic="envelope"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span></span></button>
   </div>
   <div class="foot"><button class="btn ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button></div>
@@ -133,21 +171,26 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
   <div class="dhead">
+    <button class="btn ghost back" id="setClose" aria-label="Back without saving" title="Back without saving"><i data-ic="arrowl"></i></button>
     <h2>Settings · <span id="dEv"></span></h2>
-    <button class="btn sm ghost" id="setClose" aria-label="Close settings"><i data-ic="close"></i></button>
+    <button class="btn primary" id="setSave">Save</button>
   </div>
+  <nav class="snav" id="snav"></nav>
   <div class="dprev">
-    <div class="prev" id="demoPrev"><span class="badge2">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+    <div class="prev" id="demoPrev"><span class="badge2">PENDING CONFIRMATION</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
     <button class="btn sm ghost ibtn" id="demoAgain"><i data-ic="play"></i>Play again</button>
   </div>
   <div class="dbody">
     <section class="sec open">
       <button class="sh"><i data-ic="palette"></i><span class="st">Look</span><span class="sv" id="svLook"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb">
-        <div class="thm"><div class="thumb" id="thThumb"></div><div><b id="themeName"></b><div class="sw4" id="thDots"></div></div></div>
-        <div class="thbtns">
-          <button class="btn sm primary ibtn" id="upBtn"><i data-ic="upload"></i><span>Upload holding screen</span></button>
-          <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+        <p class="lab" style="margin-top:4px">Pick a colourway</p>
+        <div class="cws" id="cwGrid"></div>
+        <p class="lab">Or match the client</p>
+        <div class="cli" id="cliRow">
+          <div class="thumb" id="thThumb"></div>
+          <div class="ct"><b id="cliName">Client’s colours</b><span class="muted">From their artwork</span></div>
+          <button class="btn sm ibtn" id="upBtn" title="Upload their artwork" aria-label="Upload their artwork"><i data-ic="upload"></i><span>Upload</span></button>
         </div>
         <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
         <input type="file" id="upFile" accept="image/*" hidden>
@@ -161,8 +204,7 @@
       <button class="sh"><i data-ic="mode"></i><span class="st">Dashboard mode</span><span class="sv" id="svMode"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <button class="btn ibtn" data-mode="dark" style="justify-content:center"><i data-ic="moon"></i>Dark</button>
-        <button class="btn ibtn" data-mode="light" style="justify-content:center"><i data-ic="sun"></i>Light</button></div>
-        <p class="muted" style="margin:10px 0 0">Only changes this laptop's dashboards. The audience screen keeps the event look.</p></div>
+        <button class="btn ibtn" data-mode="light" style="justify-content:center"><i data-ic="sun"></i>Light</button></div></div>
     </section>
     <section class="sec">
       <button class="sh"><i data-ic="motion"></i><span class="st">Screen motion</span><span class="sv" id="svMotion"></span><i class="chev" data-ic="chev"></i></button>
@@ -176,7 +218,6 @@
       <button class="sh"><i data-ic="timer"></i><span class="st">Timer style</span><span class="sv" id="svTimer"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb"><div class="opts" id="timerOpts"></div></div>
     </section>
-    <p class="muted dnote">The look and moving background belong to this event and apply to every game's screen (the look also goes to guests' phones). Screen motion and timer style are saved on this laptop.</p>
   </div>
 </aside>
 
@@ -189,9 +230,9 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=14"></script>
-<script src="stage.js?v=6"></script>
-<script src="icons.js?v=2"></script>
+<script src="common.js?v=17"></script>
+<script src="stage.js?v=9"></script>
+<script src="icons.js?v=5"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -213,11 +254,20 @@
   if (getPin()) { showApp(true); start(getPin(), true); } else showApp(false);
 
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
-  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('svMode').textContent = MODE === 'light' ? 'Light' : 'Dark';
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('svMode').textContent = MODE === 'light' ? 'Light' : 'Dark'; if (window.navSubs) navSubs();
     document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === MODE); }); }
   document.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { MODE = b.dataset.mode; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); }; });
   paintMode();
 
+  // Welcome header: live clock, and the event label follows the time of day (Tonight's after 5 PM until 5 AM)
+  function tick() {
+    var d = new Date(), h = d.getHours(), night = h >= 17 || h < 5;
+    $('clk').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('clkDate').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+    $('helloSub').textContent = (h < 5 ? 'Late night show' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' · Raj Mahal PartyBox';
+    $('evLbl').textContent = night ? "TONIGHT'S EVENT" : "TODAY'S EVENT";
+  }
+  tick(); setInterval(tick, 10000);
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function swatches() { var v = E.theme === 'custom' ? customVars(E.custom) : null; return v ? [v['--bg'], v['--ink'], v['--accent'], v['--accent2']] : findP(E.theme)[3]; }
   function lookName() { return E.theme === 'custom' ? 'Client theme' : findP(E.theme)[1]; }
@@ -236,16 +286,37 @@
   try { motion = cleanMotion(localStorage.getItem('rm-motion')); tstyle = cleanTimer(localStorage.getItem('rm-timer')); } catch (x) {}
   function loadImg() { var o = loadJSON('rm-custom-' + E.event, null); bgImg = E.theme === 'custom' && o ? o.img || '' : ''; }
   loadImg();
+  // Changes show on the try-out straight away; Save keeps them for the event, the back arrow puts everything back as it was.
+  var snap = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) {} }
   function openSet(on) {
-    $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
-    if (on) { $('demoFrame').src = 'screen.html?v=15&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+    $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
+    document.body.style.overflow = on ? 'hidden' : '';
+    if (on) { snap = { E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
+      $('demoFrame').src = 'screen.html?v=16&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
+  function discard() {
+    if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle;
+      lsSet('rm-motion', motion); lsSet('rm-timer', tstyle); lsSet('rm-bg:' + E.event, snap.bg); lsSet('rm-custom-' + E.event, snap.cust);
+      MODE = snap.mode; lsSet('rm-deck-mode', MODE); paintMode(); setCurrentEvent(E); paint(); }
+    snap = null; openSet(false);
+  }
+  function pushLook() { paintOpts(); pushDemo(); }
   $('setBtn').onclick = function () { openSet(true); };
-  $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on')) openSet(false); });
+  $('setClose').onclick = discard;
+  $('setSave').onclick = function () { setCurrentEvent(E); snap = null; paint(); openSet(false); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on')) discard(); });
   document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
     var sec = h.parentNode, open = !sec.classList.contains('open');
     document.querySelectorAll('.sec').forEach(function (x) { x.classList.remove('open'); }); if (open) sec.classList.add('open'); }; });
+  document.querySelectorAll('.drawer .sec').forEach(function (sec, i) {
+    var h = sec.querySelector('.sh'), b = el('button'); b.innerHTML = h.querySelector('i').outerHTML;
+    var t = el('span'); t.appendChild(document.createTextNode(h.querySelector('.st').textContent)); var sm = el('small'); t.appendChild(sm); b.appendChild(t);
+    b.onclick = function () { document.querySelectorAll('.drawer .sec').forEach(function (x) { x.classList.toggle('open', x === sec); });
+      document.querySelectorAll('#snav button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+    sec._nav = sm; if (i === 0) b.classList.add('on'); $('snav').appendChild(b);
+  });
   // The try-out screen is driven directly (never broadcast), so a live venue screen is never touched
   $('demoFrame').onload = function () { pushDemo(); };
   function pushDemo(what) {
@@ -261,7 +332,7 @@
   function pickList(box, list, cur, store, what) {
     list.forEach(function (m) {
       var b = el('button', 'opt'); b.dataset.v = m[0];
-      var tx = el('div'); tx.appendChild(el('div', 'nm', m[2])); tx.appendChild(el('div', 'use', m[3]));
+      var tx = el('div'); tx.appendChild(el('div', 'nm', m[2]));
       b.appendChild(tx);
       b.onclick = function () { if (what === 'motion') motion = m[0]; else tstyle = m[0];
         try { localStorage.setItem(store, m[0]); } catch (x) {} lastDemo = what; paintOpts(); pushDemo(what); };
@@ -275,7 +346,7 @@
     var b = el('button', 'opt'); b.dataset.v = m[0];
     var th = el('span', 'bgt' + (m[0] === 'none' ? ' none' : ''));
     if (m[0] !== 'none') th.innerHTML = '<video muted loop playsinline autoplay>' + bgSources(m[0]) + '</video>';
-    var tx = el('div'); tx.appendChild(el('div', 'nm', m[1])); tx.appendChild(el('div', 'use', m[2]));
+    var tx = el('div'); tx.appendChild(el('div', 'nm', m[1]));
     b.appendChild(th); b.appendChild(tx);
     b.onclick = function () { setEventBg(E.event, m[0]); paintOpts(); try { $('demoFrame').contentWindow.bgFx(); } catch (x) {} };
     $('bgOpts').appendChild(b);
@@ -285,11 +356,17 @@
     var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0]; b.style.fontFamily = "'" + findF(f[0])[3] + "'";
     b.onclick = function () { E.font = f[0]; saveLook(); }; $('feelOpts').appendChild(b);
   });
-  $('themeReset').onclick = function () {
-    ask2('Switch back to the Raj Mahal theme?', 'Every game’s screen and guests’ phones for ' + E.event + ' will use the Raj Mahal theme.', 'Yes, switch', function () {
-      E.theme = 'raj'; E.font = 'unbounded'; E.custom = ''; bgImg = ''; $('upMsg').textContent = ''; saveLook(); }); };
+  COLOURWAYS.forEach(function (c) {
+    var P = findP(c[0]), b = el('button', 'cw'); b.dataset.cw = c[0];
+    var dots = el('span', 'dots'); [P[3][0], P[3][2], P[3][3], P[3][1]].forEach(function (x) { var i = el('i'); i.style.background = x; dots.appendChild(i); });
+    var nm = el('div', 'nm'); nm.appendChild(el('b', '', P[1])); nm.appendChild(el('small', '', c[1]));
+    var tk = el('span', 'tick'); tk.innerHTML = icon('check');
+    b.appendChild(dots); b.appendChild(nm); b.appendChild(tk);
+    b.onclick = function () { if (E.theme === c[0]) return; E.theme = c[0]; E.font = P[4]; E.custom = ''; bgImg = ''; $('upMsg').textContent = ''; pushLook(); };
+    $('cwGrid').appendChild(b);
+  });
   $('upBtn').onclick = function () {
-    if (E.theme === 'raj') return $('upFile').click();
+    if (E.theme !== 'custom') return $('upFile').click();
     ask2('Replace this theme?', 'Pick a new image and every game for ' + E.event + ' will change to its colours.', 'Pick an image', function () { $('upFile').click(); }); };
   $('upFile').onchange = function () {
     var f = this.files && this.files[0]; this.value = ''; if (!f) return;
@@ -309,15 +386,16 @@
     img.onerror = function () { URL.revokeObjectURL(url); $('upMsg').textContent = 'That file isn’t an image we can read. Try a PNG or JPG.'; };
     img.src = url;
   };
+  window.navSubs = navSubs;
+  function navSubs() { document.querySelectorAll('.drawer .sec').forEach(function (sec) { if (sec._nav) sec._nav.textContent = sec.querySelector('.sv').textContent; }); }
   function paintOpts() {
     var custom = E.theme === 'custom', sw = swatches();
-    $('themeName').textContent = custom ? 'Client theme (from your upload)' : findP(E.theme)[1] + (E.theme === 'raj' ? ' (default)' : '');
-    $('thDots').innerHTML = ''; sw.forEach(function (c) { var i = el('i'); i.style.background = c; $('thDots').appendChild(i); });
-    $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : ''; $('thThumb').style.backgroundColor = sw[0];
+    document.querySelectorAll('.cw').forEach(function (b) { b.classList.toggle('on', b.dataset.cw === E.theme); });
+    $('cliRow').classList.toggle('on', custom); $('cliName').textContent = custom ? 'Client’s colours (in use)' : 'Client’s colours';
+    $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : '';
     $('feelBox').style.display = custom ? '' : 'none';
     $('svLook').textContent = lookName();
-    $('upBtn').lastChild.textContent = custom ? 'Upload a different image' : 'Upload holding screen';
-    $('themeReset').style.display = E.theme === 'raj' ? 'none' : '';
+    $('upBtn').lastChild.textContent = custom ? 'Replace' : 'Upload';
     document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === E.font); });
     $('svMotion').textContent = MOTIONS.filter(function (m) { return m[0] === motion; })[0][2];
     $('svTimer').textContent = TIMERS.filter(function (m) { return m[0] === tstyle; })[0][2];
@@ -325,6 +403,7 @@
     document.querySelectorAll('#timerOpts .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.v === tstyle); });
     var bgNow = eventBg(E.event); $('svBg').textContent = BGS.filter(function (m) { return m[0] === bgNow; })[0][1];
     document.querySelectorAll('#bgOpts .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.v === bgNow); });
+    navSubs();
   }
 
   // ---------- Events ----------
