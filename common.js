@@ -203,3 +203,10 @@ function readLogoFile(file, cb) {
   img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
   img.src = url;
 }
+
+/* "Table 4 - 124303.jpg" -> "Table 4": photo labels without the upload stamp or file type */
+function tableLabel(t) {
+  var s = String(t == null ? '' : t).trim().replace(/\.(jpe?g|png|webp|heic|gif)$/i, '')
+    .replace(/\s+-\s+\d{4,}$/, '').replace(/^table(?![a-z])\s*/i, '').trim();
+  return 'Table ' + (s || '?');
+}

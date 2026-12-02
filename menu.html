@@ -264,7 +264,7 @@
 <div class="modal" id="cModal"><div class="box cbox" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><span class="cic"><i data-ic="calendar"></i></span><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=19"></script>
+<script src="common.js?v=20"></script>
 <script src="stage.js?v=10"></script>
 <script src="icons.js?v=6"></script>
 <script>
@@ -329,7 +329,7 @@
     $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
     if (on) { logoImg = eventLogo(E.event); paintLogo(); snap = { logo: logoImg, E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
-      $('demoFrame').src = 'screen.html?v=20&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+      $('demoFrame').src = 'screen.html?v=21&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   function discard() {
     if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle; logoImg = snap.logo;
