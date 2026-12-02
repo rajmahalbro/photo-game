@@ -13,7 +13,7 @@ var ICONS = {
   chev: '<path d="M9 6l6 6-6 6"/>',
   camera: '<path class="f" d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
   grid: '<rect class="f" x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect class="f" x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
-  race: '<path d="M5 21V4"/><path class="f" d="M5 4.5c3-1.5 5 1.5 8 0s4-1 6 0v8c-2-1-3-1.5-6 0s-5-1.5-8 0z"/>',
+  race: '<circle class="f" cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2.5V22M6.5 11.5l3-3.5h4l2.5 3.5 3 1M10.5 8.5L9 14.5l5 2.5M14 12l-1.5 3"/>',
   envelope: '<rect class="f" x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
   palette: '<path class="f" d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.5-2.2-.6-1.3.2-2.8 1.7-2.8H18a2.5 2.5 0 0 0 2.5-2.5c0-5.2-3.8-9.5-8.5-9.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.8" r="1"/>',
   motion: '<path d="M3 12h4M3 7h7M3 17h7"/><path class="f" d="M13 5.5l7.5 6.5-7.5 6.5z"/>',
@@ -38,11 +38,16 @@ var ICONS = {
   warn: '<path class="f" d="M12 3.8l9 15.7H3z"/><path d="M12 10v4M12 17h.01"/>',
   users: '<circle class="f" cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6"/>'
 };
+// Temporary PartyBox mark: an open box with confetti popping out (white on the red tile)
+var PB_LOGO = '<svg class="pbl" viewBox="0 0 40 40" aria-label="PartyBox"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M10 20h20v11a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z"/><path d="M8.5 20l3.5-4.5M31.5 20L28 15.5"/></g>' +
+  '<circle cx="15" cy="10" r="2" fill="#ffd23f"/><rect x="19" y="5" width="3.4" height="3.4" rx=".8" fill="#3be8ff" transform="rotate(20 20.7 6.7)"/><path d="M25 11.5l2.6-2.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function icon(name, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 }
 // Fill every <i data-ic="name"></i> placeholder
 function paintIcons(root) {
+  (root || document).querySelectorAll('.mark').forEach(function (m) { if (!m.querySelector('.pbl')) { m.textContent = ''; m.insertAdjacentHTML('afterbegin', PB_LOGO); } });
   (root || document).querySelectorAll('[data-ic]').forEach(function (e) { if (!e.firstChild || e.dataset.icDone !== e.dataset.ic) { e.innerHTML = icon(e.dataset.ic); e.dataset.icDone = e.dataset.ic; } });
 }
 (function () {
@@ -51,6 +56,7 @@ function paintIcons(root) {
     '.ic .f{fill:none}' +
     '.ic-bold .ic{stroke-width:2.4}' +
     '.ic-duo .ic{stroke-width:1.8}.ic-duo .ic .f{fill:currentColor;fill-opacity:.4}' +
+    '.mark .pbl{width:78%;height:78%}.deck .mark{font-size:0}' +
     'i[data-ic]{font-style:normal;display:inline-flex;align-items:center;justify-content:center}';
   document.head.appendChild(css);
   if (document.readyState !== 'loading') paintIcons(); else document.addEventListener('DOMContentLoaded', function () { paintIcons(); });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Menu</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raj Mahal PartyBox</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck.css?v=6">
 <style>
@@ -10,6 +10,14 @@
   .pin p{color:var(--sub);margin:0 0 16px}
   .pin input{width:100%;font-size:30px;text-align:center;margin:0 0 14px;box-sizing:border-box}
   .pin .btn{width:100%}
+  .pin .pinmark{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;display:grid}
+  .pbword{color:var(--red)}
+  .deck .top{margin-bottom:22px}
+  .deck .top h1 #hello{display:block;font:800 22px var(--body);letter-spacing:-.01em}
+  .deck .top h1 small{margin-top:2px}
+  .clock{text-align:right;font-family:var(--body)}
+  .clock b{display:block;font:700 28px/1 var(--body);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .clock small{display:block;margin-top:4px;color:var(--sub);font:600 13px var(--body)}
   .hide{display:none!important}
   .evcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:20px;padding:18px 20px 18px 24px;margin-bottom:22px}
   .evcard .lbl{font:600 11px var(--body);letter-spacing:.08em;color:var(--sub);display:block;margin-bottom:2px}
@@ -17,26 +25,27 @@
   .evcard b{display:block;font:700 26px/1.2 var(--body);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .deck .ibtn{display:inline-flex;align-items:center;gap:8px}
   .deck .ibtn .ic{width:19px;height:19px}
-  /* Game tiles: calm colour cards. Icon sits in its own badge inside the card; hover lifts gently and the icon turns. */
+  /* Game tiles: colour cards with a big line icon half-cropped on the right. Motion is one smooth ease (no bounce), so it glides instead of ticking. */
   .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
   @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
-  .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#131316;text-align:left;padding:22px 24px;min-height:184px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:pointer;font-family:var(--body);
-    transition:transform .45s var(--spring),filter .3s;animation:tileIn .7s var(--spring) both}
-  .game:nth-child(2){animation-delay:.08s}.game:nth-child(3){animation-delay:.16s}.game:nth-child(4){animation-delay:.24s}
-  @keyframes tileIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
-  .game:hover,.game:focus-visible{transform:translateY(-4px);filter:brightness(1.05);outline:none}
+  .game{--c:var(--red);--ease:cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#131316;text-align:left;padding:22px 24px;min-height:184px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:pointer;font-family:var(--body);isolation:isolate;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease);animation:tileIn .9s var(--ease) both}
+  .game:nth-child(2){animation-delay:.06s}.game:nth-child(3){animation-delay:.12s}.game:nth-child(4){animation-delay:.18s}
+  @keyframes tileIn{from{opacity:0;transform:translateY(14px)}}
+  .game:hover,.game:focus-visible{transform:translateY(-3px);box-shadow:0 14px 28px -18px #000;outline:none}
   .game:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
-  .game:active{transform:scale(.97)}
-  .game .topr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-  .game .badge{width:54px;height:54px;border-radius:16px;background:#ffffff40;display:grid;place-items:center;color:#131316;transition:transform .6s var(--spring)}
-  .game .badge .ic{width:28px;height:28px}
-  .game:hover .badge{transform:rotate(-10deg) scale(1.08)}
-  .game .txt{display:flex;flex-direction:column;gap:4px}
+  .game:active{transform:translateY(0) scale(.985);transition-duration:.15s}
+  .game .topr{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;position:relative;z-index:1}
+  .game .big{position:absolute;right:-30px;bottom:-46px;width:180px;height:180px;color:#131316;opacity:.16;z-index:0;pointer-events:none;
+    transition:transform .9s var(--ease),opacity .5s var(--ease)}
+  .game .big .ic{width:100%;height:100%;stroke-width:1.3}
+  .game:hover .big{transform:rotate(-8deg) scale(1.06);opacity:.24}
+  .game .txt{display:flex;flex-direction:column;gap:4px;position:relative;z-index:1}
   .game b{font:700 24px var(--body);letter-spacing:-.01em}
   .game span.d{font:600 14px/1.4 var(--body);opacity:.75;max-width:92%}
   .game .go{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--body);background:#131316;color:#fff;border-radius:999px;padding:6px 10px 6px 13px}
-  .game .go .ic{width:16px;height:16px;transition:transform .4s var(--spring)}
+  .game .go .ic{width:16px;height:16px;transition:transform .5s cubic-bezier(.22,1,.36,1)}
   .game:hover .go .ic{transform:translateX(4px)}
   .game .wip{font:800 11px var(--body);letter-spacing:.06em;color:#131316;border-radius:8px;padding:5px 8px;
     background:repeating-linear-gradient(-45deg,#131316 0 7px,#ffd23f 7px 14px);box-shadow:0 0 0 2px #131316}
@@ -99,8 +108,9 @@
 </style></head>
 <body class="deck ic-line">
 <div class="pin hide" id="pinBox">
-  <h1 class="display">Game Menu</h1>
-  <p>Raj Mahal games. Enter your PIN.</p>
+  <span class="mark pinmark">RM</span>
+  <h1 class="display">Raj Mahal <span class="pbword">PartyBox</span></h1>
+  <p>Enter your PIN</p>
   <input id="pin" type="password" inputmode="numeric" aria-label="PIN">
   <button class="btn primary" id="go">Open</button>
   <p id="pinMsg" style="margin-top:12px"></p>
@@ -108,23 +118,24 @@
 
 <div class="wrap hide" id="app">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev">Game Menu</span></h1>
+    <h1><span class="mark">RM</span><span class="ev"><span id="hello">Welcome, Admin</span><small id="helloSub">Raj Mahal PartyBox</small></span></h1>
+    <div class="clock"><b id="clk"></b><small id="clkDate"></small></div>
   </header>
 
   <div class="evcard">
-    <div class="nm"><span class="lbl">TONIGHT'S EVENT</span><b id="evName"></b></div>
+    <div class="nm"><span class="lbl" id="evLbl">TONIGHT'S EVENT</span><b id="evName"></b></div>
     <button class="btn ibtn" id="setBtn" aria-haspopup="dialog" aria-controls="drawer"><i data-ic="settings"></i>Settings</button>
     <button class="btn ibtn" id="evBtn"><i data-ic="calendar"></i>Change event</button>
   </div>
 
   <div class="games">
-    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="topr"><span class="badge"><i data-ic="camera"></i></span><span class="go">OPEN<i data-ic="arrow"></i></span></span>
+    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="big"><i data-ic="camera"></i></span><span class="topr"><span class="go">OPEN<i data-ic="arrow"></i></span></span>
       <span class="txt"><b>Table Photo Game</b><span class="d">QR, timer, then the Top 3 photos on screen.</span></span></button>
-    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="topr"><span class="badge"><i data-ic="grid"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="big"><i data-ic="grid"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>People Bingo</b><span class="d">Find a different person for each box. First full line of 5 wins.</span></span></button>
-    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="topr"><span class="badge"><i data-ic="race"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="big"><i data-ic="race"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>Light Trail Race</b><span class="d">Lucky draw: the whole guest list races, one winner crosses first.</span></span></button>
-    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="topr"><span class="badge"><i data-ic="envelope"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="big"><i data-ic="envelope"></i></span><span class="topr"><span class="wip"><span>WORK IN PROGRESS</span></span></span>
       <span class="txt"><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span></span></button>
   </div>
   <div class="foot"><button class="btn ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button></div>
@@ -191,7 +202,7 @@
 
 <script src="common.js?v=14"></script>
 <script src="stage.js?v=6"></script>
-<script src="icons.js?v=2"></script>
+<script src="icons.js?v=3"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -218,6 +229,15 @@
   document.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { MODE = b.dataset.mode; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); }; });
   paintMode();
 
+  // Welcome header: live clock, and the event label follows the time of day (Tonight's after 5 PM until 5 AM)
+  function tick() {
+    var d = new Date(), h = d.getHours(), night = h >= 17 || h < 5;
+    $('clk').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('clkDate').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+    $('helloSub').textContent = (h < 5 ? 'Late night show' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' · Raj Mahal PartyBox';
+    $('evLbl').textContent = night ? "TONIGHT'S EVENT" : "TODAY'S EVENT";
+  }
+  tick(); setInterval(tick, 10000);
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function swatches() { var v = E.theme === 'custom' ? customVars(E.custom) : null; return v ? [v['--bg'], v['--ink'], v['--accent'], v['--accent2']] : findP(E.theme)[3]; }
   function lookName() { return E.theme === 'custom' ? 'Client theme' : findP(E.theme)[1]; }

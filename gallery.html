@@ -287,7 +287,7 @@
 <script src="qrcode.js?v=8"></script>
 <script src="common.js?v=14"></script>
 <script src="stage.js?v=6"></script>
-<script src="icons.js?v=2"></script>
+<script src="icons.js?v=3"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -312,8 +312,8 @@
   function send() { ch.postMessage({ type: 'state', state: st }); }
 
   function applyEvent() {
-    document.body.className = 'deck' + (MODE === 'light' ? ' light' : '');
-    $('title').innerHTML = '<span class="mark">RM</span><span class="ev"></span>';
+    document.body.className = 'deck ic-line' + (MODE === 'light' ? ' light' : '');
+    $('title').innerHTML = '<span class="mark">' + PB_LOGO + '</span><span class="ev"></span>';
     $('title').querySelector('.ev').innerHTML = '<small>Table Photo Game</small>';
     $('title').querySelector('.ev').insertBefore(document.createTextNode(st.event), $('title').querySelector('small'));
     document.title = st.event + ' · Dashboard';
