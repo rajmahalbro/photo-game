@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Lucky Draw</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=11">
+<script src="common.js?v=20"></script>
+<script src="icons.js?v=6"></script>
+<style>
+  /* Lucky Draw Race sign-up: name + a selfie inside a circle. One phone screen, no scrolling. */
+  html,body{height:100%}
+  body{min-height:100%;overflow:hidden}
+  .wrap{max-width:440px;margin:0 auto;text-align:center}
+  #form{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;
+    padding:max(18px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
+  .head{flex:none}
+  .event{color:var(--muted);font:700 11px var(--body);text-transform:uppercase;letter-spacing:2px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:clamp(24px,7.4vw,30px);line-height:1.1;margin:0;color:var(--ink)}
+  .clogo{display:block;max-height:52px;max-width:60%;object-fit:contain;margin:0 auto 12px}
+  .fld{flex:none;display:block;text-align:left;background:var(--card);border-radius:16px;padding:10px 14px 8px;border:2px solid transparent;transition:border-color .2s}
+  .fld:focus-within{border-color:var(--accent)}
+  .fld span{display:block;font:600 12px var(--body);color:var(--muted);margin-bottom:2px}
+  .fld input{width:100%;border:0;background:transparent;color:var(--ink);font:700 19px var(--body);padding:2px 0;outline:none}
+  /* Selfie */
+  .shot{flex:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
+  .ring{--d:min(62vw,36dvh,260px);position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;background:var(--card);
+    box-shadow:0 0 0 4px var(--accent),0 0 0 10px color-mix(in srgb,var(--accent) 22%,transparent);display:grid;place-items:center;cursor:pointer}
+  .ring video,.ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ring video{transform:scaleX(-1)}
+  .ring .ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font:700 15px var(--body);padding:0 18px}
+  .ring .ph i{width:40px;height:40px}
+  .ring .ph i svg{width:40px;height:40px}
+  .ring .guide{position:absolute;inset:14% 22% 8%;border:2px dashed #ffffff80;border-radius:50% 50% 46% 46%;pointer-events:none;display:none}
+  .ring.live .guide{display:block}
+  .tip{margin:0;font:500 13px var(--body);color:var(--muted);min-height:18px}
+  .snap{width:68px;height:68px;border-radius:50%;border:4px solid var(--ink);background:transparent;padding:5px;cursor:pointer;display:none}
+  .snap::after{content:'';display:block;width:100%;height:100%;border-radius:50%;background:var(--ink);transition:transform .15s}
+  .snap:active::after{transform:scale(.85)}
+  .snap.on{display:block}
+  .redo{display:none;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 16px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+  .redo.on{display:inline-flex}
+  .redo i,.redo svg{width:18px;height:18px}
+  #file{display:none}
+  #send{flex:none;padding:16px;font-size:18px;border-radius:16px}
+  #send:disabled{opacity:.45;cursor:default}
+  .msg{flex:none;min-height:18px;margin:-4px 0 0;color:var(--muted);font-size:14px}
+  .done{display:none;height:100%;height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:10px}
+  .done .face{width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--accent);margin-bottom:10px;animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}
+  .done p{margin:0;color:var(--muted);font:500 16px/1.4 var(--body)}
+  .done .who{color:var(--ink);font:700 18px var(--body)}
+  .done button{margin-top:18px;border:0;background:none;color:var(--muted);font:600 14px var(--body);text-decoration:underline;cursor:pointer}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+</style></head>
+<body class="p-raj f-unbounded ic-line">
+<div class="wrap" id="form">
+  <div class="head"><img class="clogo" id="clogo" alt="" hidden><p class="event"><span class="ev"></span></p><h1>Lucky Draw</h1></div>
+  <label class="fld"><span>Full name</span><input id="name" autocomplete="name" maxlength="60" enterkeyhint="done"></label>
+  <label class="fld" id="deptRow" hidden><span>Department</span><input id="dept" maxlength="40" enterkeyhint="done"></label>
+  <div class="shot">
+    <div class="ring" id="ring"><div class="ph" id="ph"><i data-ic="camera"></i>Tap for your selfie</div><div class="guide"></div></div>
+    <p class="tip" id="tip">Your face goes on a racer</p>
+    <button class="snap" id="snap" type="button" aria-label="Take selfie"></button>
+    <button class="redo" id="redo" type="button"><i data-ic="reset"></i>Retake</button>
+  </div>
+  <input id="file" type="file" accept="image/*" capture="user">
+  <button class="btn" id="send" disabled>Enter the draw</button>
+  <p class="msg" id="msg"></p>
+</div>
+<div class="wrap done" id="done">
+  <img class="face" id="doneFace" alt="">
+  <h1>You're in!</h1>
+  <p class="who" id="doneName"></p>
+  <p>Watch the big screen for the race.</p>
+  <button id="again" type="button">Not right? Update my entry</button>
+</div>
+<script>
+  var Q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  var EVENT = cleanEvent(Q.get('event'));
+  var THEME = cleanTheme(Q.get('theme')), FONT = cleanFont(Q.get('font'), THEME);
+  document.body.className = themeClass(THEME, FONT) + ' ic-line';
+  var CV = THEME === 'custom' ? applyCustom(document.body, Q.get('c')) : null;
+  document.documentElement.style.background = CV ? CV['--bg'] : findP(THEME)[3][0];
+  document.title = EVENT + ' · Lucky Draw';
+  document.querySelectorAll('.ev').forEach(function (n) { n.textContent = EVENT; });
+  if (Q.get('dept') === '1') $('deptRow').hidden = false;
+
+  // One id per phone per event: signing up again replaces the old entry instead of adding a second one.
+  var K = 'rm-race-' + EVENT;
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
+  var ID = read(K + ':id');
+  if (!ID) { var a = new Uint32Array(3); crypto.getRandomValues(a); ID = [].map.call(a, function (x) { return x.toString(36); }).join('').slice(0, 20); store(K + ':id', ID); }
+
+  var selfie = null, stream = null;
+  function ready() { $('send').disabled = !(selfie && $('name').value.trim().length > 1); }
+  $('name').addEventListener('input', ready);
+  function stopCam() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $('ring').classList.remove('live'); $('snap').classList.remove('on'); }
+  function showSelfie(url) {
+    selfie = url; stopCam();
+    $('ring').innerHTML = '<img alt="Your selfie"><div class="guide"></div>'; $('ring').querySelector('img').src = url;
+    $('redo').classList.add('on'); $('tip').textContent = 'Looking good!'; ready();
+  }
+  // Crop the middle square, shrink to 320 px: small enough to send quickly, sharp enough for a racer's head.
+  function crop(src, w, h, mirror) {
+    var s = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 320;
+    var g = c.getContext('2d'); if (mirror) { g.translate(320, 0); g.scale(-1, 1); }
+    g.drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 320, 320);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('file').click(); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+      stream = s; selfie = null; ready();
+      $('ring').innerHTML = '<video playsinline muted autoplay></video><div class="guide"></div>';
+      var v = $('ring').querySelector('video'); v.srcObject = s; v.play().catch(function () {});
+      $('ring').classList.add('live'); $('snap').classList.add('on'); $('redo').classList.remove('on');
+      $('tip').textContent = 'Fit your face inside the circle';
+    }).catch(function () { $('file').click(); });
+  }
+  $('ring').addEventListener('click', function () { if (!stream) startCam(); });
+  $('redo').addEventListener('click', startCam);
+  $('snap').addEventListener('click', function () {
+    var v = $('ring').querySelector('video'); if (!v || !v.videoWidth) return;
+    showSelfie(crop(v, v.videoWidth, v.videoHeight, true));
+  });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () { showSelfie(crop(img, img.width, img.height, false)); URL.revokeObjectURL(url); };
+    img.onerror = function () { $('msg').textContent = 'Could not read that photo. Try again.'; };
+    img.src = url;
+  });
+  $('send').addEventListener('click', function () {
+    var name = $('name').value.trim().replace(/\s+/g, ' '), dept = $('dept').value.trim();
+    $('send').disabled = true; $('msg').textContent = 'Sending…';
+    api({}, { action: 'join', event: EVENT, id: ID, name: name, dept: dept, image: selfie }).then(function () {
+      store(K + ':me', JSON.stringify({ n: name, d: dept, f: selfie })); showDone();
+    }).catch(function (err) { $('msg').textContent = (err && err.message) || 'Something went wrong. Please try again.'; $('send').disabled = false; });
+  });
+  function showDone() {
+    var me = {}; try { me = JSON.parse(read(K + ':me') || '{}'); } catch (x) {}
+    if (!me.n) return false;
+    $('doneName').textContent = me.n + (me.d ? ' · ' + me.d : ''); $('doneFace').src = me.f || '';
+    $('form').style.display = 'none'; $('done').style.display = 'flex'; $('msg').textContent = ''; return true;
+  }
+  $('again').addEventListener('click', function () {
+    var me = {}; try { me = JSON.parse(read(K + ':me') || '{}'); } catch (x) {}
+    $('name').value = me.n || ''; $('dept').value = me.d || ''; if (me.f) showSelfie(me.f);
+    $('done').style.display = 'none'; $('form').style.display = 'flex'; ready();
+  });
+  showDone();
+  (function () { var el = $('clogo');
+    fetchLogo(Q.get('event')).then(function (img) { if (img) { el.src = img; el.alt = EVENT + ' logo'; el.hidden = false; } }).catch(function () {}); })();
+</script>
+</body></html>

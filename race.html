@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw Race Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css?v=8">
+<style>
+  body{margin:0;min-height:100vh}
+  .wrap{max-width:1320px;margin:0 auto}
+  .prev{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+  .prev iframe{position:absolute;top:0;left:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+  .badge2{position:absolute;bottom:8px;left:8px;z-index:2;padding:4px 10px;border-radius:999px;background:#0009;color:#ddd}
+  .prev.live .badge2{background:var(--red);color:#fff}
+  .hide{display:none!important}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pad[disabled]{opacity:.35;cursor:not-allowed}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{border:3px solid transparent;border-radius:14px;background:var(--panel2);color:var(--ink);font:600 15px var(--body);padding:12px;cursor:pointer;text-align:center}
+  .opt.on{border-color:var(--red)}
+  .step{display:flex;align-items:center;gap:10px}
+  .step button{width:44px;height:44px;border-radius:12px;border:0;background:var(--panel2);color:var(--ink);font:700 22px var(--body);cursor:pointer}
+  .step b{font:700 30px var(--display);min-width:48px;text-align:center}
+  .step span{color:var(--sub);font:500 15px var(--body)}
+  .plist{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+  .plist li{display:flex;gap:10px;font:500 14px var(--body);color:var(--ink)}
+  .plist li b{flex:none;width:38px;color:var(--sub);font-weight:600}
+  .plist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .big2 .btn{padding:18px 12px;font-size:18px}
+  .status{margin:10px 0 0;color:var(--sub);font:500 14px var(--body);min-height:20px}
+  .list{display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:14px;padding:8px 10px}
+  .li .nm{flex:1;min-width:0}
+  .li b{display:block;font:600 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li small{color:var(--sub);font-size:13px}
+  .li .av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--panel) center/cover no-repeat;display:grid;place-items:center;font:700 13px var(--body);color:var(--sub)}
+  .li .ord{flex:none;width:36px;font:700 14px var(--body);color:var(--sub);text-align:center}
+  .li .ib{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+  .li .ib svg{width:18px;height:18px}
+  .li .ib:disabled{opacity:.3;cursor:default}
+  .li.given{opacity:.5}
+  .li.gone b{text-decoration:line-through}
+  .li .chip{font:700 12px var(--body);border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--panel);color:var(--ink)}
+  .li[draggable=true]{cursor:grab}
+  .li.drag{opacity:.4}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+  .add{display:flex;gap:8px;flex:1;min-width:260px}
+  .add input{flex:1;min-width:0;font:500 15px var(--body);background:var(--panel2);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:10px 12px}
+  .add input:focus{outline:none;border-color:var(--red)}
+  .sw{display:flex;align-items:center;gap:10px;font:500 15px var(--body);cursor:pointer;color:var(--ink)}
+  .sw input{width:20px;height:20px;accent-color:var(--red)}
+  .note{background:var(--panel2);border-radius:14px;padding:12px 14px;margin:0 0 14px;font:500 14px var(--body);color:var(--ink)}
+  .link{font:600 13px var(--body);color:var(--sub);word-break:break-all;margin:8px 0 0}
+  .btn.danger{background:#e5484d;color:#fff}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.sm{padding:9px 14px;font-size:15px}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:50;background:#0008}
+  .modal .box{padding:22px;max-width:440px;width:100%}
+  .modal h3{margin:0 0 6px;font:700 20px var(--body);color:var(--ink)}
+  .modal p{color:var(--sub);margin:0 0 14px}
+  .modal .row .btn{flex:1}
+  #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-160%);z-index:60;background:var(--panel2);color:var(--ink);border-radius:14px;padding:12px 18px;
+    font:600 15px var(--body);box-shadow:0 10px 30px #0006;transition:transform .4s var(--spring)}
+  #toast.on{transform:translate(-50%,0)}
+</style></head>
+<body class="deck ic-line">
+<div id="toast"></div>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small>Lucky Draw Race</small></span></h1>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" data-tab="Game"><i data-ic="game"></i>Game</button>
+    <button class="tab" data-tab="Entries"><i data-ic="users"></i>Entries <span id="tabE"></span></button>
+    <button class="tab" data-tab="Prizes"><i data-ic="trophy"></i>Prizes <span id="tabP"></span></button>
+    <button class="tab" data-tab="Winners"><i data-ic="star"></i>Winners <span id="tabW"></span></button>
+  </nav>
+
+  <div id="tabGame">
+    <div class="air" id="air">
+      <i class="dot"></i>
+      <div><span class="lbl">ON AIR NOW</span><div class="now" id="airNow"><span></span></div></div>
+      <div class="next"><span class="lbl">NEXT CUE</span><b id="airNext"></b></div>
+    </div>
+    <div class="main">
+      <section class="card">
+        <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
+        <button class="btn wide ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button>
+      </section>
+      <section class="card ctl">
+        <h3>Show on screen</h3>
+        <div class="pads">
+          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k"><i data-ic="title"></i></span><span class="tag">ON AIR</span><span class="nm">Title</span><svg class="deco" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+          <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k"><i data-ic="qr"></i></span><span class="tag">ON AIR</span><span class="nm">QR sign-up</span><svg class="deco" viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="race" style="--c:var(--green)"><span class="k"><i data-ic="race"></i></span><span class="tag">ON AIR</span><span class="nm">Race</span><svg class="deco" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#fff"/></svg></button>
+          <button class="pad" data-view="win" style="--c:var(--yel)"><span class="k"><i data-ic="trophy"></i></span><span class="tag">ON AIR</span><span class="nm">Winners</span><svg class="deco" viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+        </div>
+        <h3>Race theme</h3>
+        <div class="opts" id="looks"><button class="opt" data-look="xmas">Christmas KL</button><button class="opt" data-look="track">Athletics</button></div>
+        <h3 id="rHead">Round 1</h3>
+        <div class="step"><button id="perMinus" aria-label="Fewer winners">−</button><b id="per">3</b><button id="perPlus" aria-label="More winners">+</button><span>winners this round</span></div>
+        <ul class="plist" id="plist"></ul>
+        <div class="big2"><button class="btn" id="lineUp">Line up racers</button><button class="btn primary" id="goBtn">Go!</button></div>
+        <p class="status" id="status"></p>
+        <h3>Guest link (same as the QR)</h3>
+        <button class="btn sm ghost" id="copyLink">Copy guest link</button>
+        <p class="link" id="link"></p>
+      </section>
+    </div>
+  </div>
+
+  <div id="tabEntries" class="hide">
+    <section class="card">
+      <h3 id="eHead">No entries yet</h3>
+      <p class="note hide" id="eNote"></p>
+      <div class="tools">
+        <button class="btn sm ibtn" id="upNames"><i data-ic="upload"></i>Upload names</button>
+        <div class="add"><input id="addName" aria-label="Full name" maxlength="60"><input id="addDept" aria-label="Department" maxlength="40" style="max-width:180px"><button class="btn sm" id="addBtn">Add name</button></div>
+      </div>
+      <label class="sw"><input type="checkbox" id="askDept">Ask guests for their department when they sign up</label>
+      <input type="file" id="nameFile" accept=".xlsx,.csv,.txt" class="hide">
+      <div class="list" id="elist" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:16px"><button class="btn sm ghost" id="clrList">Clear uploaded names</button><button class="btn sm danger" id="clrJoin">Delete all sign-ups</button></div>
+    </section>
+  </div>
+
+  <div id="tabPrizes" class="hide">
+    <section class="card">
+      <h3 id="pHead">No prizes yet</h3>
+      <div class="tools">
+        <button class="btn sm ibtn" id="upPrizes"><i data-ic="upload"></i>Upload prizes</button>
+        <div class="add"><input id="addPrize" aria-label="Prize" maxlength="80"><button class="btn sm" id="addPBtn">Add prize</button></div>
+      </div>
+      <input type="file" id="prizeFile" accept=".xlsx,.csv,.txt" class="hide">
+      <div class="list" id="prlist"></div>
+      <div class="row" style="margin-top:16px"><button class="btn sm danger" id="clrPrizes">Clear prizes</button></div>
+    </section>
+  </div>
+
+  <div id="tabWinners" class="hide">
+    <section class="card">
+      <h3 id="wHead">No winners yet</h3>
+      <div class="list" id="wlist"></div>
+      <div class="row" style="margin-top:16px"><button class="btn sm ghost" id="csv">Download winners (CSV)</button><button class="btn sm danger" id="clrWin">Clear winners</button></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="cModal"><div class="box card" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
+  <div class="row" id="cRow"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
+
+<script src="common.js?v=20"></script>
+<script src="stage.js?v=10"></script>
+<script src="icons.js?v=6"></script>
+<script src="draw.js?v=3"></script>
+<script src="race.js?v=3"></script>
+<script>
+  var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
+  var KEY = 'rm-race:' + E.event;
+  var S = loadJSON(KEY, null) || {};
+  S.look = cleanLook(S.look); S.per = S.per || 3; S.list = S.list || []; S.prizes = S.prizes || []; S.log = S.log || []; S.rounds = S.rounds || 0; S.view = S.view || 'title';
+  var JOINED = [], FACES = {}, joinErr = '', ch = new BroadcastChannel(RACE_CH), script = null;
+  function save() { saveJSON(KEY, S); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { $('toast').classList.remove('on'); }, 2600); }
+  $('hTitle').textContent = E.event; document.title = 'Lucky Draw Race · ' + E.event;
+  var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
+  document.body.classList.toggle('light', MODE === 'light');
+
+  // ---------- Tabs ----------
+  function showTab(t) { ['Game', 'Entries', 'Prizes', 'Winners'].forEach(function (x) { $('tab' + x).classList.toggle('hide', x !== t); });
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
+  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+
+  // ---------- Confirm ----------
+  var onYes = null, onNo = null;
+  function ask(t, x, yes, fn, no, fnNo) { $('cTitle').textContent = t; $('cText').textContent = x; $('cYes').textContent = yes; $('cNo').textContent = no || 'Cancel';
+    onYes = fn; onNo = fnNo || null; $('cModal').style.display = 'flex'; }
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; var f = onNo; onNo = null; if (f) f(); };
+  $('cYes').onclick = function () { $('cModal').style.display = 'none'; var f = onYes; onYes = null; if (f) f(); };
+  function ask2(t, x, yes, fn) { ask(t, x, yes, function () { ask('Are you sure?', 'This cannot be undone from here.', yes, fn); }); }
+
+  // ---------- Entries ----------
+  function guestLink() {
+    var base = location.href.split('?')[0].replace(/[^\/]*$/, ''), p = themeParams(E.event, E.theme, E.font, E.custom);
+    if (S.dept) p.dept = '1'; return base + 'race-join.html?' + new URLSearchParams(p).toString();
+  }
+  function entries() {   // everyone in the draw: QR sign-ins + uploaded / added names
+    var seen = {}, out = [];
+    JOINED.forEach(function (j) { var k = 'q:' + j.id; if (!seen[k]) { seen[k] = 1; out.push({ k: k, n: j.n, d: j.d, id: j.id, src: 'qr' }); } });
+    S.list.forEach(function (x) { if (!seen[x.k]) { seen[x.k] = 1; out.push({ k: x.k, n: x.n, d: x.d, src: 'list' }); } });
+    return out;
+  }
+  function wonKeys() { var w = {}; S.log.forEach(function (l) { w[l.k] = 1; }); return w; }
+  function eligible() { var w = wonKeys(); return entries().filter(function (e) { return !w[e.k]; }); }
+  function refresh() {
+    api({ action: 'entries', event: E.event, pin: PIN }).then(function (list) { joinErr = ''; JOINED = list || []; paint(); })
+      .catch(function (e) { joinErr = /unknown action/i.test(String(e && e.message)) ? 'old' : 'net'; paint(); });
+  }
+  function listKey(n, d) { return 'u:' + hashStr((n + '|' + d).toLowerCase()).toString(36); }
+  function addNames(rows) { var have = {}, added = 0; S.list.forEach(function (x) { have[x.k] = 1; });
+    rows.forEach(function (r) { var k = listKey(r.n, r.d); if (!have[k]) { have[k] = 1; S.list.push({ k: k, n: r.n, d: r.d }); added++; } }); save(); paint(); return added; }
+  // Name files: find the name and department columns by their headers; otherwise column A = name, B = department.
+  function pickNames(rows) {
+    rows = rows.map(function (r) { return r.map(function (c) { return String(c == null ? '' : c).trim(); }); }).filter(function (r) { return r.some(String); });
+    var h = rows[0] || [], ni = -1, di = -1;
+    h.forEach(function (c, i) { if (ni < 0 && /^(full\s*)?name|^nama|participant|staff\s*name|employee\s*name/i.test(c)) ni = i;
+      else if (di < 0 && /dep(t|artment)|jabatan|division|team|unit|company|syarikat/i.test(c)) di = i; });
+    if (ni >= 0) rows.shift(); else { ni = 0; di = di >= 0 ? di : 1; }
+    return rows.map(function (r) { return { n: (r[ni] || '').replace(/\s+/g, ' ').slice(0, 60), d: di >= 0 ? (r[di] || '').slice(0, 40) : '' }; }).filter(function (r) { return r.n && !/^\d+$/.test(r.n); });
+  }
+  // Prize files: prize name + optional quantity (Qty column, or "x 10" in the name) + optional note (e.g. sponsor).
+  function pickPrizes(rows) {
+    rows = rows.map(function (r) { return r.map(function (c) { return String(c == null ? '' : c).trim(); }); }).filter(function (r) { return r.some(String); });
+    var h = rows[0] || [], pi = -1, qi = -1, si = -1;
+    h.forEach(function (c, i) { if (pi < 0 && /prize|hadiah|item|description|gift/i.test(c)) pi = i; else if (qi < 0 && /^(qty|quantity|units?|pcs|no\.?\s*of|bil|jumlah|count)/i.test(c)) qi = i;
+      else if (si < 0 && /sponsor|penaja|by|from|note/i.test(c)) si = i; });
+    if (pi >= 0) rows.shift(); else pi = 0;
+    var out = [];
+    rows.forEach(function (r) { var n = (r[pi] || '').replace(/\s+/g, ' '), q = qi >= 0 ? parseInt(r[qi], 10) : 0, m = /\s*[x×]\s*(\d{1,3})\s*$/i.exec(n);
+      if (!n || /^\d+$/.test(n)) return; if (!q && m) { q = +m[1]; n = n.slice(0, m.index); }
+      for (var i = 0; i < Math.min(200, Math.max(1, q || 1)); i++) out.push({ id: 'p' + Date.now().toString(36) + out.length, n: n.slice(0, 80), note: si >= 0 ? (r[si] || '').slice(0, 40) : '' }); });
+    return out;
+  }
+  function readRows(f) { return /\.xlsx$/i.test(f.name) ? f.arrayBuffer().then(readXlsxRows) : f.text().then(function (t) {
+    return t.replace(/\r/g, '').split('\n').map(function (l) { return l.indexOf('\t') >= 0 ? l.split('\t') : csvLine(l); }); }); }
+  $('upNames').onclick = function () { $('nameFile').click(); };
+  $('nameFile').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return;
+    readRows(f).then(pickNames).then(function (rows) { if (!rows.length) throw 0; var n = addNames(rows); toast(n + ' names added from ' + f.name); })
+      .catch(function () { ask('Could not read that file', 'Save it as .xlsx or .csv with the names in one column, then try again.', 'OK', null); }); };
+  $('addBtn').onclick = function () { var n = $('addName').value.trim().replace(/\s+/g, ' '); if (!n) return; addNames([{ n: n, d: $('addDept').value.trim() }]); $('addName').value = $('addDept').value = ''; $('addName').focus(); };
+  $('addName').onkeydown = $('addDept').onkeydown = function (e) { if (e.key === 'Enter') $('addBtn').click(); };
+  $('askDept').onchange = function () { S.dept = this.checked; save(); send(); paint(); };
+  $('clrList').onclick = function () { if (!S.list.length) return; ask2('Clear the uploaded names?', S.list.length + ' names leave the draw. QR sign-ups stay.', 'Clear', function () { S.list = []; save(); paint(); }); };
+  $('clrJoin').onclick = function () { if (!JOINED.length) return; ask2('Delete all sign-ups?', JOINED.length + ' QR entries and selfies move to the Google Drive bin.', 'Delete', function () {
+    api({}, { action: 'clear', event: E.event.slice(0, 54) + ' Race', pin: PIN }).then(function () { JOINED = []; paint(); toast('Sign-ups deleted'); }).catch(function (e) { toast(e.message); }); }); };
+
+  // ---------- Prizes ----------
+  function givenPids() { var g = {}; S.log.forEach(function (l) { if (l.pid && !l.gone) g[l.pid] = l; }); return g; }
+  function nextPrizes(n) { var g = givenPids(), taken = {}; (S.round && !S.round.done ? S.round.pids : []).forEach(function (p) { taken[p] = 1; });
+    return S.prizes.filter(function (p) { return !g[p.id] && !taken[p.id]; }).slice(0, n); }
+  $('upPrizes').onclick = function () { $('prizeFile').click(); };
+  $('prizeFile').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return;
+    readRows(f).then(pickPrizes).then(function (rows) { if (!rows.length) throw 0; S.prizes = S.prizes.concat(rows); save(); paint(); toast(rows.length + ' prizes added from ' + f.name); })
+      .catch(function () { ask('Could not read that file', 'Save it as .xlsx or .csv with one prize per row, then try again.', 'OK', null); }); };
+  $('addPBtn').onclick = function () { var n = $('addPrize').value.trim(); if (!n) return; S.prizes.push({ id: 'p' + Date.now().toString(36), n: n.slice(0, 80), note: '' }); $('addPrize').value = ''; save(); paint(); };
+  $('addPrize').onkeydown = function (e) { if (e.key === 'Enter') $('addPBtn').click(); };
+  $('clrPrizes').onclick = function () { if (!S.prizes.length) return; ask2('Clear all prizes?', 'The prize list empties. Winners keep the prizes they won.', 'Clear', function () { S.prizes = []; save(); paint(); }); };
+  function movePrize(i, j) { if (j < 0 || j >= S.prizes.length) return; var p = S.prizes.splice(i, 1)[0]; S.prizes.splice(j, 0, p); save(); paint(); }
+
+  // ---------- Rounds ----------
+  function setPer(n) { S.per = Math.max(1, Math.min(RACE_MAX, n)); save(); paint(); }
+  $('perMinus').onclick = function () { setPer(S.per - 1); };
+  $('perPlus').onclick = function () { setPer(S.per + 1); };
+  document.querySelectorAll('#looks .opt').forEach(function (b) { b.onclick = function () { S.look = b.dataset.look; if (S.round && !S.round.startAt) S.round.look = S.look; save(); send(); paint(); }; });
+  function raceState() { var r = S.round; if (!r) return 'none'; if (!r.startAt) return 'lined'; if (Date.now() < r.startAt + script.Tend * 1000) return 'running'; return 'done'; }
+  // Line up: winners are drawn right now (fair, crypto random), then the rest of the field is filled at random.
+  function lineUp(opts) {
+    opts = opts || {};
+    var pool = eligible(); if (!pool.length) return ask('Nobody left in the draw', 'Add names, or get guests to scan the QR first.', 'OK', null);
+    var prizes = opts.prizes || nextPrizes(S.per), n = opts.n || S.per;
+    if (S.prizes.length && !opts.prizes) { if (!prizes.length) return ask('All prizes are given out', 'Add more prizes in the Prizes tab to run another round.', 'OK', null); n = Math.min(n, prizes.length); }
+    n = Math.min(n, pool.length);
+    var mix = fairShuffle(pool), win = mix.slice(0, n), rest = mix.slice(n, Math.max(n, RACE_MAX));
+    var racers = fairShuffle(win.concat(rest)).map(function (e) { var w = win.indexOf(e); return { k: e.k, n: e.n, d: e.d || '', w: w >= 0 ? w + 1 : 0 }; });
+    var label = opts.label || 'Round ' + (S.rounds + 1);
+    S.round = { id: 'r' + Date.now().toString(36), seed: newSeed(), look: S.look, dur: 18, label: label, racers: racers,
+      prizes: prizes.slice(0, n).map(function (p) { return p.n; }), pids: prizes.slice(0, n).map(function (p) { return p.id; }), startAt: 0, done: false };
+    script = raceScript(S.round); S.view = 'race'; save(); send(); paint(); loadFaces(racers.map(function (r) { return r.k; }));
+  }
+  $('lineUp').onclick = function () {
+    var s = raceState();
+    if (s === 'running') return;
+    if (s === 'lined') return ask('Line up a new field?', 'These racers are lined up but have not raced. A new line-up draws new winners.', 'Line up again', function () { lineUp(); });
+    lineUp();
+  };
+  $('goBtn').onclick = function () { if (raceState() !== 'lined') return; S.round.startAt = Date.now() + 3200; S.view = 'race'; save(); send(); paint(); };
+  // Race over: log the winners once, then show them.
+  setInterval(function () {
+    var r = S.round; if (!r || !r.startAt || r.done || Date.now() < r.startAt + script.Tend * 1000) { paintStatus(); return; }
+    r.done = true; S.rounds++;
+    r.racers.filter(function (x) { return x.w; }).sort(function (a, b) { return a.w - b.w; }).forEach(function (x) {
+      S.log.push({ k: x.k, n: x.n, d: x.d, prize: r.prizes[x.w - 1] || '', pid: r.pids[x.w - 1] || '', place: x.w, round: r.label, rid: r.id, at: Date.now() }); });
+    save(); paint();
+    setTimeout(function () { if (S.round === r) { S.view = 'win'; send(); paint(); } }, 2500);
+  }, 300);
+  function roundWinners(rid) { return S.log.filter(function (l) { return l.rid === rid; }).map(function (l) { return { k: l.k, n: l.n, d: l.d, prize: l.prize, place: l.place, gone: !!l.gone }; }); }
+
+  // ---------- No-show ----------
+  function noShow(i) {
+    var l = S.log[i];
+    ask(l.n + ' is not here?', 'Pick a new winner for ' + (l.prize || 'this prize') + '. ' + l.n + ' leaves the draw.', 'Race again', function () { drop(i, 'race'); }, 'Quick re-roll', function () { drop(i, 'roll'); });
+  }
+  function drop(i, how) {
+    var l = S.log[i]; l.gone = true; save();
+    if (how === 'race') { lineUp({ n: 1, prizes: l.pid ? S.prizes.filter(function (p) { return p.id === l.pid; }) : [{ id: '', n: l.prize }], label: 'Re-run: ' + (l.prize || 'prize') });
+      if (S.round && S.round.label.indexOf('Re-run') === 0) { S.round.rerunOf = l.rid; save(); } showTab('Game'); return; }
+    var pool = eligible(); if (!pool.length) { toast('Nobody left in the draw'); paint(); return; }
+    var e = pool[fairInt(pool.length)];
+    S.log.push({ k: e.k, n: e.n, d: e.d || '', prize: l.prize, pid: l.pid, place: l.place, round: l.round, rid: l.rid, at: Date.now(), reroll: true });
+    S.view = 'win'; S.showRid = l.rid; save(); loadFaces([e.k]); send(); paint(); toast(e.n + ' wins ' + (l.prize || 'the prize') + '!');
+  }
+
+  // ---------- Faces ----------
+  function loadFaces(keys) {
+    var want = entries().filter(function (e) { return e.id && keys.indexOf(e.k) >= 0 && !FACES[e.k]; });
+    if (!want.length) { pushFaces(); return; }
+    api({ action: 'faces', event: E.event, pin: PIN, ids: want.map(function (e) { return e.id; }).join(',') }).then(function (m) {
+      want.forEach(function (e) { if (m && m[e.id]) FACES[e.k] = m[e.id]; }); pushFaces(); paint(); }).catch(function () {});
+  }
+  function pushFaces() { var keys = {}; if (S.round) S.round.racers.forEach(function (r) { keys[r.k] = 1; }); S.log.forEach(function (l) { keys[l.k] = 1; });
+    var m = {}; for (var k in keys) if (FACES[k]) m[k] = FACES[k]; ch.postMessage({ type: 'faces', faces: m }); }
+
+  // ---------- Screen ----------
+  function shownWinners() { var rid = S.showRid || (S.round && S.round.done ? S.round.id : null);
+    if (S.round && S.round.done && S.round.rerunOf) { var base = roundWinners(S.round.rerunOf).filter(function (w) { return !w.gone; }); return base.concat(roundWinners(S.round.id).map(function (w) { var g = S.log.filter(function (l) { return l.rid === S.round.rerunOf && l.gone && l.prize === w.prize; })[0]; if (g) w.place = g.place; return w; })).sort(function (a, b) { return a.place - b.place; }); }
+    return rid ? roundWinners(rid).filter(function (w, i, a) { return !w.gone || !a.some(function (x) { return !x.gone && x.place === w.place; }); }).sort(function (a, b) { return a.place - b.place; }) : []; }
+  function send() {
+    if (S.view !== 'win') S.showRid = null;
+    var st = { event: E.event, theme: E.theme, font: E.font, custom: E.custom, logo: eventLogo(E.event), view: S.view, link: guestLink(), count: entries().length,
+      round: S.view === 'race' ? S.round : null, winners: shownWinners() };
+    ch.postMessage({ type: 'state', state: st });
+  }
+  ch.onmessage = function (e) { var m = e.data || {}; if (m.type === 'hello') { send(); pushFaces(); } if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; };
+  document.querySelectorAll('.pad').forEach(function (b) { b.onclick = function () { if (b.disabled) return; S.view = b.dataset.view; save(); send(); paint(); }; });
+  var screenWin = null, lastLive = 0;
+  function screenSrc() { return 'race-screen.html?v=1&' + eventQuery(E); }
+  $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(function () { send(); pushFaces(); }, 900); };
+  stageShow(screenSrc());
+  $('prevFrame').src = 'race-screen.html?v=1&preview=1&' + eventQuery(E);
+  function fitPrev() { var w = $('prev').clientWidth; $('prevFrame').style.transform = 'scale(' + (w / 1280) + ')'; }
+  window.addEventListener('resize', fitPrev);
+  setInterval(function () { fitPrev(); var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
+    $('prev').classList.toggle('live', live); $('air').classList.toggle('live', live); $('liveBadge').textContent = live ? 'AUDIENCE SCREEN LIVE' : 'PREVIEW · SCREEN NOT OPEN'; }, 500);
+  $('copyLink').onclick = function () { navigator.clipboard.writeText(guestLink()).then(function () { toast('Guest link copied'); }); };
+  fetchLogo(E.event).then(function () { send(); }).catch(function () {});
+
+  // ---------- Paint ----------
+  var VIEWN = { title: 'Title', qr: 'QR sign-up', race: 'Race', win: 'Winners' };
+  function paintStatus() {
+    var s = raceState(), r = S.round, txt = '';
+    if (s === 'lined') txt = r.racers.length + ' racers lined up. Press Go! when the room is ready.';
+    else if (s === 'running') { var t = (Date.now() - r.startAt) / 1000; txt = t < 0 ? 'Countdown…' : 'Racing… ' + Math.max(0, Math.ceil(script.Tend - t)) + ' s'; }
+    else if (s === 'done') txt = r.label + ' finished. Winners are in the Winners tab.';
+    else txt = eligible().length + ' people in the draw.';
+    if ($('status').textContent !== txt) $('status').textContent = txt;
+    $('goBtn').disabled = s !== 'lined'; $('lineUp').disabled = s === 'running';
+    $('airNext').textContent = s === 'lined' ? 'Press Go!' : s === 'running' ? 'Race on' : s === 'done' ? 'Line up the next round' : 'Line up racers';
+  }
+  function paint() {
+    var all = entries(), el2 = eligible(), g = givenPids();
+    $('tabE').textContent = all.length ? '· ' + all.length : ''; $('tabP').textContent = S.prizes.length ? '· ' + S.prizes.length : '';
+    var nw = S.log.filter(function (l) { return !l.gone; }).length; $('tabW').textContent = nw ? '· ' + nw : '';
+    document.querySelectorAll('.pad').forEach(function (b) { b.classList.toggle('on', b.dataset.view === S.view);
+      b.disabled = (b.dataset.view === 'race' && !S.round) || (b.dataset.view === 'win' && !shownWinners().length); });
+    $('airNow').firstChild.textContent = VIEWN[S.view];
+    document.querySelectorAll('#looks .opt').forEach(function (b) { b.classList.toggle('on', b.dataset.look === S.look); });
+    $('per').textContent = S.per; $('rHead').textContent = 'Round ' + (S.rounds + 1);
+    var pl = S.round && !S.round.done ? S.round.prizes.map(function (n) { return { n: n }; }) : nextPrizes(S.per);
+    $('plist').innerHTML = ''; pl.forEach(function (p, i) { var li = el('li'); li.appendChild(el('b', '', placeWord(i + 1))); li.appendChild(el('span', '', p.n)); $('plist').appendChild(li); });
+    if (!S.prizes.length) $('plist').appendChild(el('li', '', 'No prize list. Winners are announced without prizes.'));
+    $('link').textContent = guestLink(); $('askDept').checked = !!S.dept;
+    paintStatus();
+    // entries
+    $('eHead').textContent = all.length ? all.length + ' in the draw · ' + el2.length + ' still to win' : 'No entries yet';
+    $('eNote').classList.toggle('hide', !joinErr);
+    $('eNote').textContent = joinErr === 'old' ? 'QR sign-ups need the new Apps Script version. Uploaded and added names work now.' : 'Could not reach Google Drive. Retrying…';
+    var w = wonKeys(); $('elist').innerHTML = '';
+    all.slice().reverse().forEach(function (e) { var row = el('div', 'li'), av = el('div', 'av'), nm = el('div', 'nm');
+      if (FACES[e.k]) av.style.backgroundImage = 'url(' + FACES[e.k] + ')'; else av.textContent = e.src === 'qr' ? '' : 'XL';
+      nm.appendChild(el('b', '', e.n)); nm.appendChild(el('small', '', [e.d, e.src === 'qr' ? 'QR sign-up' : 'Uploaded'].filter(Boolean).join(' · ')));
+      row.appendChild(av); row.appendChild(nm); if (w[e.k]) row.appendChild(el('span', 'chip', 'Won'));
+      var x = el('button', 'ib'); x.innerHTML = icon('trash'); x.title = 'Remove'; x.onclick = function () { removeEntry(e); }; row.appendChild(x);
+      $('elist').appendChild(row); });
+    // prizes
+    $('pHead').textContent = S.prizes.length ? S.prizes.length + ' prizes · in draw order' : 'No prizes yet';
+    $('prlist').innerHTML = '';
+    S.prizes.forEach(function (p, i) { var row = el('div', 'li' + (g[p.id] ? ' given' : '')), nm = el('div', 'nm');
+      row.draggable = true; row.dataset.i = i;
+      row.appendChild(el('span', 'ord', String(i + 1))); nm.appendChild(el('b', '', p.n)); if (p.note || g[p.id]) nm.appendChild(el('small', '', [p.note, g[p.id] ? 'Won by ' + g[p.id].n : ''].filter(Boolean).join(' · '))); row.appendChild(nm);
+      [['arrowl', -1, 'Move up'], ['arrow', 1, 'Move down']].forEach(function (q) { var b = el('button', 'ib'); b.innerHTML = icon(q[0]); b.title = q[2]; b.style.transform = 'rotate(90deg)';
+        b.disabled = i + q[1] < 0 || i + q[1] >= S.prizes.length; b.onclick = function () { movePrize(i, i + q[1]); }; row.appendChild(b); });
+      var x = el('button', 'ib'); x.innerHTML = icon('trash'); x.title = 'Remove'; x.disabled = !!g[p.id]; x.onclick = function () { S.prizes.splice(i, 1); save(); paint(); }; row.appendChild(x);
+      row.ondragstart = function (ev) { ev.dataTransfer.setData('text/plain', i); row.classList.add('drag'); }; row.ondragend = function () { row.classList.remove('drag'); };
+      row.ondragover = function (ev) { ev.preventDefault(); }; row.ondrop = function (ev) { ev.preventDefault(); movePrize(+ev.dataTransfer.getData('text/plain'), i); };
+      $('prlist').appendChild(row); });
+    // winners
+    $('wHead').textContent = nw ? nw + ' winners' : 'No winners yet'; $('wlist').innerHTML = '';
+    S.log.map(function (l, i) { return [l, i]; }).reverse().forEach(function (q) { var l = q[0], i = q[1], row = el('div', 'li' + (l.gone ? ' gone' : '')), av = el('div', 'av'), nm = el('div', 'nm');
+      if (FACES[l.k]) av.style.backgroundImage = 'url(' + FACES[l.k] + ')'; else av.textContent = (l.n || '').split(/\s+/).map(function (p) { return p[0]; }).slice(0, 2).join('');
+      nm.appendChild(el('b', '', l.n)); nm.appendChild(el('small', '', [l.d, l.prize, l.round + (l.place ? ' · ' + placeWord(l.place) : ''), l.gone ? 'No-show' : l.reroll ? 'Re-roll' : ''].filter(Boolean).join(' · ')));
+      row.appendChild(av); row.appendChild(nm);
+      if (!l.gone) { var b = el('button', 'btn sm ghost', 'No-show'); b.onclick = function () { noShow(i); }; row.appendChild(b); }
+      $('wlist').appendChild(row); });
+    paintIcons();
+  }
+  function removeEntry(e) {
+    if (e.src === 'list') { S.list = S.list.filter(function (x) { return x.k !== e.k; }); save(); paint(); return; }
+    ask('Remove ' + e.n + '?', 'Their sign-up and selfie move to the Google Drive bin.', 'Remove', function () {
+      api({}, { action: 'drop', event: E.event, pin: PIN, id: e.id }).then(function () { JOINED = JOINED.filter(function (j) { return j.id !== e.id; }); paint(); }).catch(function (x) { toast(x.message); }); });
+  }
+  $('csv').onclick = function () {
+    var rows = [['Round', 'Place', 'Name', 'Department', 'Prize', 'Status', 'Time']].concat(S.log.map(function (l) {
+      return [l.round, l.place || '', l.n, l.d || '', l.prize || '', l.gone ? 'No-show' : l.reroll ? 'Re-roll' : 'Won', new Date(l.at).toLocaleTimeString()]; }));
+    var esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(function (r) { return r.map(esc).join(','); }).join('\n')], { type: 'text/csv' }));
+    a.download = E.event + ' lucky draw winners.csv'; a.click(); };
+  $('clrWin').onclick = function () { if (!S.log.length) return; ask2('Clear all winners?', 'Everyone goes back into the draw and every prize is up for grabs again.', 'Clear', function () {
+    S.log = []; S.rounds = 0; S.round = null; S.view = 'title'; save(); send(); paint(); }); };
+
+  if (S.round) { script = raceScript(S.round); if (S.round.startAt && !S.round.done && Date.now() > S.round.startAt + script.Tend * 1000 + 60000) S.round.done = true; }
+  paint(); fitPrev(); send(); refresh(); setInterval(refresh, 8000);
+</script>
+</body></html>

@@ -58,7 +58,8 @@ function csvLine(l) {
   out.push(cur); return out;
 }
 // Tiny .xlsx reader (no library, works offline): unzip with the browser's DecompressionStream, read sheet 1.
-function readXlsx(buf) {
+function readXlsx(buf) { return readXlsxRows(buf).then(parseRows); }
+function readXlsxRows(buf) {
   var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
   for (var i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) return Promise.reject(new Error('Not an Excel file'));
@@ -94,9 +95,10 @@ function readXlsx(buf) {
         else if (v) val = v.textContent;
         r[ci - 1] = val;
       });
+      for (var q = 0; q < r.length; q++) if (r[q] == null) r[q] = '';
       rows.push(r);
     });
-    return parseRows(rows);
+    return rows;
   });
 }
 var SAMPLE_NAMES = ['Aisyah Rahman', 'Daniel Lim', 'Priya Nair', 'Hafiz Ismail', 'Mei Ling Tan', 'Arjun Kumar', 'Nurul Huda', 'Jason Wong',
