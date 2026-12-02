@@ -32,9 +32,10 @@
   .modal .box.big{max-width:980px}
   .modal h3{margin:0 0 6px;font:700 20px var(--body);color:var(--ink)}
   .modal p{color:var(--sub);margin:0 0 14px}
-  .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+  .rc.free .im{background:var(--yel);color:#131316;font:800 18px var(--body)}
   .rc{background:var(--panel2);border-radius:14px;overflow:hidden}
-  .rc .im{height:min(19vh,180px);background:#000 center/contain no-repeat;display:grid;place-items:center;color:#666;font-size:13px}
+  .rc .im{height:min(26vh,220px);background:#000 center/contain no-repeat;display:grid;place-items:center;color:#666;font-size:13px}
   .rc .t{padding:8px 10px;font-size:13px;line-height:1.3}
   .rc .t b{display:block;font-size:15px}
   .rc .lvd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
@@ -44,17 +45,26 @@
   textarea:focus{outline:none;border-color:var(--red)}
   .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   @media (max-width:900px){.three{grid-template-columns:minmax(0,1fr)}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .rc .t{word-break:break-word}
   .bank{font-size:13px;color:var(--sub);margin:8px 0 0;padding-left:18px}
   .lvh{display:flex;align-items:center;gap:8px;font:700 15px var(--body);margin:0 0 8px}
   .lvh i{width:10px;height:10px;border-radius:50%}
+  .btn.hold{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+  .btn.ic{display:flex;align-items:center;justify-content:center}
+  .btn.ic svg.i{width:22px;height:22px;position:relative}
+  .btn.hold svg:not(.i){position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .btn.hold rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:11px;fill:none;stroke:var(--red);stroke-width:3;
+    stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s ease-out}
+  .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+  .btn.hold.done{background:var(--red);color:#fff!important}
   .link{font:600 13px var(--body);color:var(--sub);word-break:break-all;margin:8px 0 0}
 </style></head>
 <body class="deck">
 <div id="toast"><span id="toastTxt"></span><button class="btn sm" id="toastGo">Check photos</button></div>
 <div class="wrap">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small>🧩 People Bingo</small></span></h1>
-    <div class="evbar"><a class="btn sm ghost" href="menu.html" style="text-decoration:none">☰ Menu</a><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+    <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small>People Bingo</small></span></h1>
+    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
   </header>
   <nav class="tabs">
     <button class="tab on" data-tab="Game">🎮 Game</button>
@@ -75,7 +85,7 @@
           <button class="btn wide" id="openScreen">Open audience screen ↗</button>
         </div>
         <div class="card" style="margin-top:16px">
-          <h3>🔔 Finished cards, in order <span class="muted" style="font-weight:400">· check their 9 photos, then approve or reject</span></h3>
+          <h3>🔔 Bingo! Full lines, in order <span class="muted" style="font-weight:400">· check their 9 photos, then approve or reject</span></h3>
           <div class="list" id="fin"></div>
         </div>
       </section>
@@ -91,15 +101,14 @@
         <div id="clock">10:00</div>
         <div class="seg four">
           <button class="btn sm ghost" data-min="5">5 min</button>
-          <button class="btn sm ghost" data-min="10">10 min</button>
-          <button class="btn sm ghost" data-min="15">15 min</button>
           <label class="custom"><input id="mins" type="number" min="1" step="1" aria-label="Custom minutes"><span>min</span></label>
         </div>
         <div class="seg">
-          <button class="btn sm primary" id="tStart">Start</button>
-          <button class="btn sm ghost" id="tPause">Pause</button>
-          <button class="btn sm ghost" id="tReset">Reset</button>
+          <button class="btn sm primary ic" id="tStart" aria-label="Start timer" title="Start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
+          <button class="btn sm ghost ic" id="tPause" aria-label="Pause timer" title="Pause"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg></button>
+          <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 1 second to reset the timer" title="Hold 1 second to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
+        <p class="muted" style="margin:4px 0 0">Hold ↺ for 1 second to reset.</p>
         <h3>Guest link (same as the QR)</h3>
         <button class="btn sm ghost" id="copyLink">Copy guest link</button>
         <p class="link" id="link"></p>
@@ -114,7 +123,7 @@
   <div id="tabPrompts" class="hide">
     <section class="card">
       <h3>Your own prompts for this event</h3>
-      <p class="muted" style="margin:0 0 16px">One per line, written to follow "Find someone who…". Each card gets up to 2 of yours per level, and the starter bank fills the rest. Keep them general enough for any guest. Guests who already have a card keep it.</p>
+      <p class="muted" style="margin:0 0 16px">One per line, written to follow "Find someone who…". Each card gets up to 3 of yours per level, and the starter bank fills the rest. Keep them general enough for any guest. Guests who already have a card keep it.</p>
       <div class="three" id="custom"></div>
     </section>
     <section class="card" style="margin-top:16px">
@@ -133,14 +142,14 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=11"></script>
-<script src="stage.js?v=1"></script>
-<script src="bingo.js?v=1"></script>
+<script src="common.js?v=13"></script>
+<script src="stage.js?v=5"></script>
+<script src="bingo.js?v=2"></script>
 <script>
   var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
   var K = ':' + E.event;
   var REVIEW = loadJSON('rm-pb-review' + K, {}), CUSTOM = loadJSON('rm-pb-custom' + K, { e: [], m: [], h: [] });
-  var st = loadJSON('rm-pb-state' + K, null) || { view: 'title', timer: { total: 600000, endAt: 0, left: 600000, running: false } };
+  var st = loadJSON('rm-pb-state' + K, null) || { view: 'title', timer: { total: 300000, endAt: 0, left: 300000, running: false } };
   st.event = E.event; st.theme = E.theme; st.font = E.font; st.custom = E.custom; st.leaders = st.leaders || []; st.podium = []; st.players = 0;
   var PLAYERS = [], FIN = [], seenFin = null, ch = new BroadcastChannel(BINGO_CH);
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -183,7 +192,14 @@
   $('mins').onchange = function () { setTotal(parseFloat($('mins').value)); };
   $('tStart').onclick = function () { var t = st.timer; if (t.running) return; if (t.left <= 0) t.left = t.total; t.endAt = Date.now() + t.left; t.running = true; if (st.view === 'title') st.view = 'hunt'; send(); };
   $('tPause').onclick = function () { var t = st.timer; if (!t.running) return; t.left = Math.max(0, t.endAt - Date.now()); t.running = false; send(); };
-  $('tReset').onclick = function () { setTotal(st.timer.total / 60000); };
+  // Reset needs a 1-second press and hold (no accidental resets)
+  var holdT = null;
+  $('tReset').addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); var b = $('tReset');
+    b.classList.remove('done'); b.classList.add('holding'); clearTimeout(holdT);
+    holdT = setTimeout(function () { b.classList.remove('holding'); b.classList.add('done'); setTotal(st.timer.total / 60000);
+      setTimeout(function () { b.classList.remove('done'); }, 700); }, 1000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { $('tReset').addEventListener(ev, function () { clearTimeout(holdT); $('tReset').classList.remove('holding'); }); });
+  $('tReset').addEventListener('contextmenu', function (e) { e.preventDefault(); });
   function paintClock() { var t = st.timer, left = t.running ? t.endAt - Date.now() : t.left;
     $('clock').textContent = left <= 0 ? "Time's up" : fmtTime(left);
     if (t.running && left <= 0) { t.running = false; t.left = 0; send(); } }
@@ -213,7 +229,7 @@
   }
   function ping(p) {
     var n = FIN.indexOf(p);
-    $('toastTxt').textContent = '🔔 ' + p.name + ' just filled their card! (' + pbPlace(n) + ' to finish)';
+    $('toastTxt').textContent = '🔔 ' + p.name + ' got BINGO, 5 in a row! (' + pbPlace(n) + ' to finish)';
     $('toastGo').onclick = function () { $('toast').classList.remove('on'); openReview(p.pid); };
     $('toast').classList.add('on'); clearTimeout(ping.t); ping.t = setTimeout(function () { $('toast').classList.remove('on'); }, 9000);
     try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
@@ -227,7 +243,7 @@
   function paintLists(fresh) {
     var isNew = {}; (fresh || []).forEach(function (p) { isNew[p.pid] = 1; });
     $('fin').innerHTML = '';
-    if (!FIN.length) $('fin').appendChild(el('p', 'muted', 'Nobody has filled all 9 yet. You’ll hear a ding and see a banner when someone does.'));
+    if (!FIN.length) $('fin').appendChild(el('p', 'muted', 'Nobody has a full line of 5 yet. You’ll hear a ding and see a banner when someone does.'));
     FIN.forEach(function (p, i) {
       var r = el('div', 'li' + (isNew[p.pid] ? ' new' : '')), nm = el('div', 'nm');
       r.appendChild(el('span', 'ord', pbPlace(i)));
@@ -242,8 +258,8 @@
     $('pHead').textContent = PLAYERS.length ? PLAYERS.length + ' players' : 'No players yet';
     $('plist').innerHTML = '';
     PLAYERS.slice().sort(function (a, b) { return b.count - a.count || a.last - b.last; }).forEach(function (p) {
-      var r = el('div', 'li'), nm = el('div', 'nm'); r.appendChild(el('span', 'ord', p.count + '/9'));
-      nm.appendChild(el('b', '', p.name)); nm.appendChild(el('small', '', 'Last photo ' + new Date(p.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+      var r = el('div', 'li'), nm = el('div', 'nm'); r.appendChild(el('span', 'ord', p.count + '/5'));
+      nm.appendChild(el('b', '', p.name)); nm.appendChild(el('small', '', p.sent + ' photos · last ' + new Date(p.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
       r.appendChild(nm); if (p.done) r.appendChild(status(p));
       var b = el('button', 'btn sm ghost', 'Photos'); b.onclick = function () { openReview(p.pid); }; r.appendChild(b); $('plist').appendChild(r);
     });
@@ -254,11 +270,15 @@
   function openReview(pid) {
     var p = PLAYERS.filter(function (x) { return x.pid === pid; })[0]; if (!p) return; revPid = pid;
     var n = FIN.indexOf(p);
-    $('rTitle').textContent = p.name + (n >= 0 ? ' · ' + pbPlace(n) + ' to finish' : ' · ' + p.count + '/9');
-    $('rSub').textContent = 'Does each photo show ' + p.name + ' with the person named, and does the person fit the box? 9 different people.' + (p.dupes ? ' ⚠️ Same name used twice.' : '');
+    $('rTitle').textContent = p.name + (n >= 0 ? ' · ' + pbPlace(n) + ' to finish' : ' · best line ' + p.count + '/5');
+    var L = p.line || p.lineNow || LINES[0], extra = p.sent - L.filter(function (i) { return p.boxes[i]; }).length;
+    $('rSub').textContent = (p.line ? 'Their winning line. ' : 'Their best line so far. ') + 'Does each photo show ' + p.name +
+      ' with the person named, and does the person fit the box? Every box a different person.' + (p.dupes ? ' ⚠️ Same name used twice on this card.' : '') +
+      (extra > 0 ? ' (' + extra + ' more photos elsewhere on the card.)' : '');
     var names = {}; Object.keys(p.boxes).forEach(function (b) { var k = normName(p.boxes[b].person); names[k] = (names[k] || 0) + 1; });
     $('rGrid').innerHTML = '';
-    for (var i = 0; i < 9; i++) (function (i) {
+    L.forEach(function (i) {
+      if (i === FREE) { var f = el('div', 'rc free'); f.appendChild(el('div', 'im', '⭐ FREE')); f.appendChild(el('div', 't', 'Centre square')); $('rGrid').appendChild(f); return; }
       var bx = p.boxes[i], c = el('div', 'rc' + (bx ? (names[normName(bx.person)] > 1 ? ' dupe' : '') : ' miss')), im = el('div', 'im', bx ? 'Loading…' : 'Not done');
       c.appendChild(im); var t = el('div', 't');
       if (bx) { t.appendChild(el('b', '', 'with ' + bx.person)); var d = el('i', 'lvd'); d.style.background = lvInfo(bx.lv)[2]; t.appendChild(d);
@@ -267,7 +287,7 @@
         if (PHOTO[bx.id]) show(PHOTO[bx.id]);
         else api({ action: 'photo', event: bingoEvent(E.event), pin: PIN, id: bx.id }).then(function (src) { PHOTO[bx.id] = src; show(src); }).catch(function () { im.textContent = 'Could not load'; }); }
       c.appendChild(t); $('rGrid').appendChild(c);
-    })(i);
+    });
     $('rOk').style.display = $('rNo').style.display = p.done ? '' : 'none';
     var okN = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok' && q.pid !== pid && q.done < p.done; }).length;
     $('rOk').textContent = REVIEW[pid] === 'ok' ? '✅ Approved' : '✅ Approve as ' + pbPlace(okN) + ' place';
@@ -311,11 +331,11 @@
 
   // Screen window + preview
   var screenWin = null, lastLive = 0;
-  function screenSrc() { return 'bingo-screen.html?v=1&' + eventQuery(E); }
+  function screenSrc() { return 'bingo-screen.html?v=4&' + eventQuery(E); }
   $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(send, 900); };
   stageShow(screenSrc());
   ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
-  $('prevFrame').src = 'bingo-screen.html?v=1&preview=1&' + eventQuery(E);
+  $('prevFrame').src = 'bingo-screen.html?v=4&preview=1&' + eventQuery(E);
   function fitPrev() { $('prevFrame').style.transform = 'scale(' + ($('prev').clientWidth / 1280) + ')'; }
   window.addEventListener('resize', fitPrev);
   setInterval(function () { fitPrev(); var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;

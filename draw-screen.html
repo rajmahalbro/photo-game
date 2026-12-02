@@ -85,7 +85,7 @@
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default;z-index:40}
 </style></head>
 <body class="p-raj f-unbounded">
-<div class="view" id="titleView"><p class="kicker" id="tEv"></p><div class="emo" id="tEmo">🎁</div><h2 id="tGame">Lucky Draw</h2><p class="sub" id="tPrize"></p></div>
+<div class="view" id="titleView"><p class="kicker" id="tEv"></p><h2 id="tGame">Lucky Draw</h2><p class="sub" id="tPrize"></p></div>
 <div class="view" id="playView">
   <canvas id="raceCv"></canvas>
   <div class="phead"><h3 id="pGame"></h3><div class="pz" id="pPrize"></div></div>
@@ -96,7 +96,7 @@
 <div id="envBig"><div class="card"><small id="ebNo"></small><b id="ebText"></b><i id="ebD"></i></div></div>
 <canvas id="conf"></canvas>
 <div id="hint">Click anywhere for full screen · controlled from the Lucky Draw dashboard</div>
-<script src="common.js?v=11"></script>
+<script src="common.js?v=13"></script>
 <script src="draw.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
@@ -119,10 +119,11 @@
   function render() {
     document.body.className = themeClass(st.theme, st.font);
     applyCustom(document.body, cleanTheme(st.theme) === 'custom' ? st.custom : '');
+    bgFx(st.event);
     ['title', 'play', 'win'].forEach(function (v) { $(v + 'View').classList.toggle('on', v === (st.view === 'winner' ? 'win' : st.view)); });
     var g = GAMES[st.game] || GAMES.race;
-    $('tEv').textContent = st.title || 'Lucky Draw'; $('tEmo').textContent = g.emo; $('tGame').textContent = g.name; setPrize($('tPrize'), st.prize);
-    $('pGame').textContent = g.emo + ' ' + g.name; setPrize($('pPrize'), st.prize);
+    $('tEv').textContent = st.title || 'Lucky Draw'; $('tGame').textContent = g.name; setPrize($('tPrize'), st.prize);
+    $('pGame').textContent = g.name; setPrize($('pPrize'), st.prize);
     var w = st.winner || {};
     $('wName').textContent = w.n || ''; $('wD').textContent = w.d || ''; $('wPrize').textContent = w.prize || ''; $('wPrize').style.display = w.prize ? '' : 'none';
     if (st.view === 'winner' && lastKey.win !== (w.n || '') + w.at) { lastKey.win = (w.n || '') + w.at; confetti(); }

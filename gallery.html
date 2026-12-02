@@ -86,7 +86,7 @@
   .btn.hold svg:not(.i){position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .btn.hold rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:11px;fill:none;stroke:var(--red);stroke-width:3;
     stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .25s ease-out}
-  .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 2s linear}
+  .btn.hold.holding rect{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
   .btn.hold.done{background:var(--red);color:#fff!important}
   /* Settings drawer: slides over the dashboard, one section open at a time */
   .scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
@@ -162,10 +162,9 @@
   <header class="top">
     <h1 id="title"></h1>
     <div class="evbar">
-      <a class="btn sm ghost" id="menuBtn" href="menu.html" style="text-decoration:none">☰ Menu</a>
       <button class="btn sm ghost" id="evBtn" style="display:none">📂 Events</button>
       <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
-      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer">⚙️ Settings</button>
+      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer" hidden>⚙️ Settings</button>
     </div>
   </header>
 
@@ -199,7 +198,7 @@
       <div class="seg">
         <button class="btn sm primary ic" id="tStart" aria-label="Start timer" title="Start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
         <button class="btn sm ghost ic" id="tPause" aria-label="Pause timer" title="Pause"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg></button>
-        <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 2 seconds to reset the timer" title="Hold 2 seconds to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 1 second to reset the timer" title="Hold 1 second to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
   </div>
@@ -287,8 +286,8 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=11"></script>
-<script src="stage.js?v=1"></script>
+<script src="common.js?v=13"></script>
+<script src="stage.js?v=5"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -398,7 +397,7 @@
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     if (on) {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=11&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=14&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
       setTimeout(fitDemo, 60); $('setClose').focus();
     } else $('setBtn').focus();
   }
@@ -511,7 +510,7 @@
 
   // Screen window
   var screenWin = null;
-  function stageSrc() { return 'screen.html?v=11&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
+  function stageSrc() { return 'screen.html?v=14&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
   $('openScreen').onclick = function () {
     screenWin = openStage(stageSrc());
     setTimeout(send, 800);
@@ -551,13 +550,13 @@
   $('tStart').onclick = function () { var t = st.timer; if (t.running) return; if (t.left <= 0) t.left = t.total;
     t.endAt = Date.now() + t.left; t.running = true; send(); };
   $('tPause').onclick = function () { var t = st.timer; if (!t.running) return; t.left = Math.max(0, t.endAt - Date.now()); t.running = false; send(); };
-  // Reset needs a 2-second press and hold (no accidental resets)
+  // Reset needs a 1-second press and hold (no accidental resets)
   var holdT = null;
   function holdStart(e) { if (e.button > 0) return; e.preventDefault(); var b = $('tReset');
     b.classList.remove('done'); b.classList.add('holding');
     clearTimeout(holdT); holdT = setTimeout(function () {
       b.classList.remove('holding'); b.classList.add('done'); setTotal(st.timer.total / 60000);
-      setTimeout(function () { b.classList.remove('done'); }, 700); }, 2000); }
+      setTimeout(function () { b.classList.remove('done'); }, 700); }, 1000); }
   function holdEnd() { clearTimeout(holdT); $('tReset').classList.remove('holding'); }
   $('tReset').addEventListener('pointerdown', holdStart);
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { $('tReset').addEventListener(ev, holdEnd); });
@@ -620,7 +619,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=11&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=14&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

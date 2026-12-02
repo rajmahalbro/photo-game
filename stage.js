@@ -30,3 +30,29 @@ function openStage(src) {
   try { if (w && (!w.location.href || w.location.href === 'about:blank')) w.location.href = 'stage.html?v=1'; } catch (x) {}
   return w;
 }
+function holdingSrc() { return 'holding.html?v=3&' + eventQuery(currentEvent()); }
+// RM logo on every game dashboard: press and hold 1 second (a line draws around it) to go back to the Game Menu.
+(function () {
+  if (/(menu|stage|holding)\.html$/.test(location.pathname) || typeof document === 'undefined') return;
+  var css = document.createElement('style');
+  css.textContent = '.deck .mark{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}' +
+    '.deck .mark .ring{position:absolute;left:-6px;top:-6px;pointer-events:none;overflow:visible}' +
+    '.deck .mark .ring rect{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}' +
+    '.deck .mark.holding .ring rect{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}';
+  document.head.appendChild(css);
+  var t = 0, on = null;
+  function stop() { clearTimeout(t); if (on) { on.classList.remove('holding'); var r = on.querySelector('.ring'); if (r) r.remove(); } on = null; }
+  document.addEventListener('pointerdown', function (e) {
+    var m = e.target.closest && e.target.closest('.mark'); if (!m) return; e.preventDefault(); stop(); on = m;
+    var w = m.offsetWidth + 12, h = m.offsetHeight + 12, rx = parseFloat(getComputedStyle(m).borderTopLeftRadius) + 6 || 14;
+    m.insertAdjacentHTML('beforeend', '<svg class="ring" width="' + w + '" height="' + h + '"><rect x="1.5" y="1.5" width="' + (w - 3) +
+      '" height="' + (h - 3) + '" rx="' + rx + '" pathLength="1"/></svg>');
+    m.getBoundingClientRect(); requestAnimationFrame(function () { if (on === m) m.classList.add('holding'); });
+    t = setTimeout(function () { location.href = 'menu.html'; }, 1000);
+  });
+  ['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { window.addEventListener(ev, stop); });
+  document.addEventListener('pointerleave', stop);
+  document.addEventListener('pointerout', function (e) { if (on && !on.contains(e.relatedTarget)) stop(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.deck .mark').forEach(function (m) { m.title = 'Hold 1 second for the Game Menu'; }); });
+})();
