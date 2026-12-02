@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Table Photo</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=11">
-<script src="common.js?v=18"></script>
+<script src="common.js?v=20"></script>
 
 <style>
   /* Guest page: everything fits one phone screen, no scrolling. The photo box takes whatever space is left. */
@@ -46,10 +46,11 @@
   .done .big{font-size:72px}
   .done p{margin:8px 0 0;color:var(--muted)}
   body.p-glitz .pick{border-color:#e2b84a80}
+  .clogo{display:block;max-height:52px;max-width:60%;object-fit:contain;margin:0 auto 12px}
 </style></head>
 <body class="p-raj f-unbounded">
 <div class="wrap" id="form">
-  <div class="head"><p class="event"><span class="ev"></span></p><h1>Table Photo</h1></div>
+  <div class="head"><img class="clogo" id="clogo" alt="" hidden><p class="event"><span class="ev"></span></p><h1>Table Photo</h1></div>
   <div class="tbl"><label for="table">Your table number</label>
     <input id="table" type="number" inputmode="numeric" min="1" max="999" placeholder=""></div>
   <div class="idea" id="idea"><div class="ih"><small id="ideaFor"></small><button id="ideaNext" type="button" aria-label="Another idea" title="Another idea">🎲</button></div><p id="ideaText"></p></div>
@@ -127,5 +128,10 @@
         $('send').disabled = false;
       });
   });
+</script>
+<script>
+  // Client logo (set on the dashboard) shows above the event name
+  (function () { var ev = new URLSearchParams(location.search).get('event'), el = document.getElementById('clogo');
+    fetchLogo(ev).then(function (img) { if (img) { el.src = img; el.alt = cleanEvent(ev) + ' logo'; el.hidden = false; } }).catch(function () {}); })();
 </script>
 </body></html>

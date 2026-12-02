@@ -135,7 +135,10 @@
   .cli{display:flex;gap:14px;align-items:center;background:var(--panel);border:3px solid transparent;border-radius:14px;padding:10px 12px}
   .cli.on{border-color:var(--red)}
   .cli .ct{flex:1;min-width:0}.cli .ct b{display:block;font:700 15px/1.3 var(--body)}.cli .ct .muted{display:block;font:400 13px/1.3 var(--body)}
-  .cli #upBtn{width:44px;height:44px;padding:0;justify-content:center;flex:none}.cli #upBtn span{display:none}
+  .cli #upBtn,.cli #logoBtn,.cli #logoDel{width:44px;height:44px;padding:0;justify-content:center;flex:none}.cli #upBtn span{display:none}
+  .lthumb{background-color:#2a2a33;background-image:linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%),linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%);background-size:12px 12px;background-position:0 0,6px 6px;display:grid;place-items:center;overflow:hidden}
+  .lthumb img{max-width:86%;max-height:80%;object-fit:contain}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--ink);color:var(--bg);font:600 14px var(--body);padding:12px 18px;border-radius:12px;transition:opacity .3s,transform .3s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
   .thumb{flex:none;width:93px;aspect-ratio:16/9;border-radius:8px;background:var(--panel2) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--edge)}
   .sw4{display:flex;gap:6px;margin-top:8px}
   .sw4 i{width:22px;height:22px;border-radius:8px;box-shadow:inset 0 0 0 1px #8885}
@@ -200,7 +203,7 @@
   </div>
   <nav class="snav" id="snav"></nav>
   <div class="dprev">
-    <div class="prev" id="demoPrev"><span class="badge2">THIS IS A TEST SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+    <div class="prev" id="demoPrev"><span class="badge2">PREVIEW</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
     <button class="btn ghost ibtn" id="demoAgain" aria-label="Play again" title="Play again"><i data-ic="play"></i></button>
   </div>
   <div class="dbody">
@@ -217,6 +220,14 @@
         </div>
         <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
         <input type="file" id="upFile" accept="image/*" hidden>
+        <p class="lab">Client logo</p>
+        <div class="cli" id="logoRow">
+          <div class="thumb lthumb" id="logoThumb"></div>
+          <div class="ct"><b>Client logo</b><span class="muted" id="logoSub">Not added</span></div>
+          <button class="btn sm ibtn" id="logoDel" title="Remove logo" aria-label="Remove logo"><i data-ic="trash"></i></button>
+          <button class="btn sm ibtn" id="logoBtn" title="Upload logo" aria-label="Upload logo"><i data-ic="upload"></i></button>
+        </div>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
         <div id="feelBox">
           <p class="lab">Font</p>
           <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
@@ -253,7 +264,7 @@
 <div class="modal" id="cModal"><div class="box cbox" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><span class="cic"><i data-ic="calendar"></i></span><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=18"></script>
+<script src="common.js?v=20"></script>
 <script src="stage.js?v=10"></script>
 <script src="icons.js?v=6"></script>
 <script>
@@ -317,11 +328,11 @@
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
-    if (on) { snap = { E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
-      $('demoFrame').src = 'screen.html?v=19&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+    if (on) { logoImg = eventLogo(E.event); paintLogo(); snap = { logo: logoImg, E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
+      $('demoFrame').src = 'screen.html?v=21&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   function discard() {
-    if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle;
+    if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle; logoImg = snap.logo;
       lsSet('rm-motion', motion); lsSet('rm-timer', tstyle); lsSet('rm-bg:' + E.event, snap.bg); lsSet('rm-custom-' + E.event, snap.cust);
       MODE = snap.mode; lsSet('rm-deck-mode', MODE); paintMode(); setCurrentEvent(E); paint(); }
     snap = null; openSet(false);
@@ -330,7 +341,7 @@
   $('setBtn').onclick = function () { openSet(true); };
   // Unsaved changes: ask before leaving Settings (back arrow, Escape, or leaving the page)
   function dirty() { if (!snap) return false;
-    return snap.E !== JSON.stringify(E) || snap.img !== bgImg || snap.motion !== motion || snap.tstyle !== tstyle || snap.mode !== MODE ||
+    return snap.logo !== logoImg || snap.E !== JSON.stringify(E) || snap.img !== bgImg || snap.motion !== motion || snap.tstyle !== tstyle || snap.mode !== MODE ||
       snap.bg !== lsGet('rm-bg:' + E.event) || snap.cust !== lsGet('rm-custom-' + E.event); }
   function leaveSet() {
     if (!dirty()) return discard();
@@ -338,7 +349,24 @@
     $('cNo').textContent = 'Don’t save'; onNo = discard; }
   $('setClose').onclick = leaveSet;
   window.addEventListener('beforeunload', function (e) { if ($('drawer').classList.contains('on') && dirty()) { e.preventDefault(); e.returnValue = ''; } });
-  $('setSave').onclick = function () { setCurrentEvent(E); snap = null; paint(); openSet(false); };
+  $('setSave').onclick = function () {
+    var newLogo = snap && snap.logo !== logoImg;
+    setCurrentEvent(E); snap = null; paint(); openSet(false);
+    if (newLogo) { keepLogo(E.event, logoImg);
+      saveLogo(E.event, getPin(), logoImg).then(function () { toast(logoImg ? 'Logo saved. Guests will see it on their phones.' : 'Logo removed.'); })
+        .catch(function () { toast('Saved on this laptop, but the logo could not go online. Check the internet and save again.'); }); }
+  };
+  function toast(t) { var el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 4000); }
+  // Client logo: shows above the event name on guests' phones and on the title slide
+  var logoImg = '';
+  function paintLogo() {
+    var th = $('logoThumb'); th.innerHTML = ''; if (logoImg) { var i = document.createElement('img'); i.src = logoImg; i.alt = ''; th.appendChild(i); }
+    $('logoSub').textContent = logoImg ? 'Added' : 'Not added'; $('logoDel').style.display = logoImg ? '' : 'none'; }
+  $('logoBtn').onclick = function () { $('logoFile').click(); };
+  $('logoDel').onclick = function () { logoImg = ''; paintLogo(); pushDemo('logo'); };
+  $('logoFile').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    readLogoFile(f, function (img) { if (!img) return toast('That file isn’t an image we can read. Try a PNG or JPG.'); logoImg = img; paintLogo(); pushDemo('logo'); }); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on') && $('cModal').style.display !== 'flex') leaveSet(); });
   document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
     var sec = h.parentNode, open = !sec.classList.contains('open');
@@ -354,7 +382,7 @@
   $('demoFrame').onload = function () { pushDemo(); };
   function pushDemo(what) {
     try { var w = $('demoFrame').contentWindow; if (!w.st) return;
-      Object.assign(w.st, { event: E.event, theme: E.theme, font: E.font, custom: E.custom, bgImg: bgImg, motion: motion, timerStyle: tstyle });
+      Object.assign(w.st, { logo: logoImg, event: E.event, theme: E.theme, font: E.font, custom: E.custom, bgImg: bgImg, motion: motion, timerStyle: tstyle });
       if (what) w.ch.onmessage({ data: { type: 'demo', what: what } }); else w.render(); } catch (x) {}
   }
   var lastDemo = 'motion';
