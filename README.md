@@ -1,7 +1,16 @@
-# Raj Mahal Table Photo Game
+# Raj Mahal Game Box
 
-Guest page: `https://rajmahalbro.github.io/photo-game/?event=Renesas%20PZ3&theme=retro`
+Start here (PIN): `https://rajmahalbro.github.io/photo-game/menu.html`
 
-Gallery (PIN): `https://rajmahalbro.github.io/photo-game/gallery.html?event=Renesas%20PZ3&theme=retro`
+The Game Menu holds tonight's event and four games. Every dashboard has a ☰ Menu button to get back.
 
-Themes: retro, glitz, noir, clean. Photos are saved to Google Drive by the Apps Script backend.
+| Game | Dashboard | Guests use |
+|---|---|---|
+| 📸 Table Photo Game | `gallery.html` | `index.html` (QR) |
+| 🧩 People Bingo | `bingo.html` | `bingo-play.html` (QR) |
+| 🏁 Light Trail Race | `draw.html?game=race` | none (lucky draw from an Excel/CSV list) |
+| ✉️ Envelope Wall | `draw.html?game=env` | none |
+
+**One audience screen:** `stage.html` opens from any dashboard. Drag it to the projector once; it switches to whichever game's dashboard you open.
+
+Photos (photo game + bingo) are saved to Google Drive by the Apps Script backend. People Bingo needs the Dec 2026 `Code.gs` (longer photo labels).

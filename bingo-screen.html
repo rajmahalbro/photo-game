@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>People Bingo · Screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=9">
+<style>
+  html,body{height:100%;overflow:hidden;cursor:none;margin:0}
+  body{color:var(--ink);font-family:var(--body);--gold:#ffd23f}
+  .view{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw}
+  .view.on{display:flex}
+  h2{font-family:var(--display);font-weight:var(--dw);margin:0;text-align:center;line-height:1.05;color:var(--accent)}
+  .kicker{font:700 2.6vh var(--body);letter-spacing:.6vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh;text-align:center}
+  /* Title */
+  #titleView .tiles{display:grid;grid-template-columns:repeat(3,7vh);gap:1vh;margin-bottom:4vh}
+  #titleView .tiles i{width:7vh;height:7vh;border-radius:1.4vh;background:var(--card);animation:tile 2.4s ease-in-out infinite}
+  #titleView .tiles i:nth-child(odd){background:var(--accent)}
+  #titleView h2{font-size:11vh}
+  #titleView .sub{font:600 3.8vh var(--body);margin-top:3vh}
+  @keyframes tile{50%{transform:scale(.82) rotate(8deg)}}
+  /* Hunt */
+  #huntView{flex-direction:row;gap:5vw;align-items:center}
+  .qrcol{display:flex;flex-direction:column;align-items:center}
+  .qrcol h2{font-size:5.4vh;margin-bottom:2.5vh}
+  #qrBox{background:#fff;padding:2.2vh;border-radius:2vh}
+  #qrBox svg{width:46vh;height:46vh;display:block}
+  .qrcol p{font:600 2.8vh var(--body);margin:2.4vh 0 0;text-align:center}
+  .side{flex:1;max-width:72vh;display:flex;flex-direction:column;gap:3vh}
+  #timer{font:var(--dw) 15vh/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+  #timer.up{color:var(--accent)}
+  .lb h3{font:800 2.6vh var(--body);letter-spacing:.3vh;text-transform:uppercase;color:var(--muted);margin:0 0 1.4vh}
+  .lbrow{display:grid;grid-template-columns:4vh minmax(0,1fr) auto;gap:1.6vh;align-items:center;background:var(--card);border-radius:1.6vh;padding:1.3vh 2vh;margin-bottom:1vh;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .lbrow .r{font:800 2.8vh var(--display);color:var(--muted)}
+  .lbrow b{font:800 3.2vh var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .lbrow .dots{display:flex;gap:.5vh;margin-top:.8vh}
+  .lbrow .dots i{width:2.2vh;height:1vh;border-radius:1vh;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .lbrow .dots i.on{background:var(--accent)}
+  .lbrow .n{font:var(--dw) 4vh var(--display);color:var(--ink)}
+  .lbrow.full{box-shadow:0 0 0 .4vh var(--gold)}
+  .lbrow.full .n{color:var(--gold)}
+  .empty{color:var(--muted);font:600 2.6vh var(--body)}
+  /* Winners */
+  #winView h2{font-size:8vh;margin-bottom:6vh}
+  .podium{display:flex;align-items:flex-end;gap:3vw}
+  .pod{display:flex;flex-direction:column;align-items:center;width:28vw;animation:rise .9s cubic-bezier(.34,1.56,.64,1) both}
+  .pod .m{font-size:9vh;line-height:1}
+  .pod b{font:var(--dw) 4.6vh/1.1 var(--display);color:var(--ink);text-align:center;margin:1.5vh 0 2vh;max-width:100%;overflow-wrap:anywhere}
+  .pod .blk{width:100%;border-radius:2vh 2vh 0 0;background:var(--card);display:grid;place-items:center;font:var(--dw) 7vh var(--display);color:var(--muted)}
+  .pod.p1 .blk{height:30vh;background:var(--accent);color:var(--btnInk)}
+  .pod.p2 .blk{height:21vh}.pod.p3 .blk{height:15vh}
+  .pod.p1{order:2;animation-delay:.9s}.pod.p2{order:1;animation-delay:.45s}.pod.p3{order:3}
+  @keyframes rise{0%{transform:translateY(40vh);opacity:0}100%{transform:none;opacity:1}}
+  #conf{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+  #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
+</style></head>
+<body class="p-raj f-unbounded">
+<div class="view" id="titleView"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="kicker" id="tEv"></p><h2>People Bingo</h2><p class="sub">Find 9 different people. Snap a photo with each.</p></div>
+<div class="view" id="huntView">
+  <div class="qrcol"><h2>Scan for your card</h2><div id="qrBox"></div><p>Find 9 different people · photo with each · fill your card</p></div>
+  <div class="side"><div id="timer"></div><div class="lb"><h3 id="lbHead">Closest to bingo</h3><div id="lb"></div></div></div>
+</div>
+<div class="view" id="winView"><p class="kicker">🎉 People Bingo 🎉</p><h2>Our Bingo Champions</h2><div class="podium" id="podium"></div></div>
+<canvas id="conf"></canvas>
+<div id="hint">Click anywhere for full screen · controlled from the People Bingo dashboard</div>
+<script src="qrcode.js?v=8"></script>
+<script src="common.js?v=11"></script>
+<script src="bingo.js?v=1"></script>
+<script>
+  var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { view: 'title', event: cleanEvent(Q.get('event')), theme: Q.get('theme'), font: Q.get('font'), custom: Q.get('c') || '', link: '',
+             timer: { total: 600000, endAt: 0, left: 600000, running: false }, leaders: [], players: 0, podium: [] };
+  var ch = new BroadcastChannel(BINGO_CH);
+  ch.onmessage = function (e) { var m = e.data || {}; if (m.type === 'state') { st = m.state; render(); } };
+  ch.postMessage({ type: 'hello' });
+  if (PREVIEW) { $('hint').style.display = 'none'; document.body.style.cursor = 'default'; }
+  else setInterval(function () { ch.postMessage({ type: 'live' }); }, 1000);
+  window.addEventListener('pagehide', function () { if (!PREVIEW) ch.postMessage({ type: 'closed' }); });
+  document.body.onclick = function () { if (PREVIEW) return;
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    $('hint').style.display = 'none'; };
+  var lastQr = '', lastPod = '';
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function render() {
+    document.body.className = themeClass(st.theme, st.font);
+    applyCustom(document.body, cleanTheme(st.theme) === 'custom' ? st.custom : '');
+    ['title', 'hunt', 'win'].forEach(function (v) { $(v + 'View').classList.toggle('on', v === st.view); });
+    $('tEv').textContent = st.event;
+    if (st.link && st.link !== lastQr) { $('qrBox').innerHTML = qrSvg(st.link); lastQr = st.link; }
+    $('lb').innerHTML = '';
+    $('lbHead').textContent = st.players ? 'Closest to bingo · ' + st.players + ' playing' : 'Closest to bingo';
+    if (!st.leaders.length) $('lb').appendChild(el('p', 'empty', 'Be the first to fill a box!'));
+    st.leaders.forEach(function (p, i) {
+      var r = el('div', 'lbrow' + (p.ok ? ' full' : '')), mid = el('div');
+      r.appendChild(el('span', 'r', i + 1)); mid.appendChild(el('b', '', p.name));
+      var d = el('div', 'dots'); for (var k = 0; k < 9; k++) d.appendChild(el('i', k < p.count ? 'on' : '')); mid.appendChild(d);
+      r.appendChild(mid); r.appendChild(el('span', 'n', p.ok ? 'BINGO' : p.count + '/9')); $('lb').appendChild(r);
+    });
+    var pk = st.podium.join('|');
+    if (pk !== lastPod) { lastPod = pk; $('podium').innerHTML = '';
+      st.podium.slice(0, 3).forEach(function (n, i) { var p = el('div', 'pod p' + (i + 1));
+        p.appendChild(el('span', 'm', ['🥇', '🥈', '🥉'][i])); p.appendChild(el('b', '', n)); p.appendChild(el('div', 'blk', i + 1)); $('podium').appendChild(p); });
+      if (st.view === 'win' && st.podium.length) setTimeout(confetti, 1500); }
+    if (st.view === 'win' && !render.wasWin && st.podium.length) setTimeout(confetti, 1500);
+    render.wasWin = st.view === 'win';
+    tick();
+  }
+  function tick() { var t = st.timer, left = t.running ? t.endAt - Date.now() : t.left;
+    $('timer').textContent = left <= 0 ? "Time's up!" : fmtTime(left); $('timer').classList.toggle('up', left <= 0); }
+  setInterval(tick, 250);
+  var cc = $('conf'), cg = cc.getContext('2d'), bits = [];
+  function confetti() {
+    cc.width = innerWidth; cc.height = innerHeight; var s = getComputedStyle(document.body);
+    var cols = [s.getPropertyValue('--accent'), s.getPropertyValue('--accent2'), '#ffd23f', '#ffffff', '#ff3da5'];
+    var start = !bits.length;
+    for (var i = 0; i < 220; i++) bits.push({ x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.4, y: innerHeight * 0.4, vx: (Math.random() - 0.5) * 26,
+      vy: -Math.random() * 24 - 6, s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length], life: 0 });
+    if (start) requestAnimationFrame(step);
+  }
+  function step() { cg.clearRect(0, 0, cc.width, cc.height);
+    bits = bits.filter(function (b) { return b.y < cc.height + 40 && b.life < 400; });
+    bits.forEach(function (b) { b.vy += 0.55; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life++;
+      cg.save(); cg.translate(b.x, b.y); cg.rotate(b.r); cg.fillStyle = b.c; cg.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); cg.restore(); });
+    if (bits.length) requestAnimationFrame(step); else cg.clearRect(0, 0, cc.width, cc.height); }
+  render();
+</script>
+</body></html>

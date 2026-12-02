@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css?v=4">
+<style>
+  body{margin:0;min-height:100vh}
+  .wrap{max-width:1100px;margin:0 auto}
+  .pin{max-width:340px;margin:18vh auto;text-align:center;padding:0 18px}
+  .pin h1{margin:0 0 6px}
+  .pin p{color:var(--sub);margin:0 0 16px}
+  .pin input{width:100%;font-size:30px;text-align:center;margin:0 0 14px;box-sizing:border-box}
+  .pin .btn{width:100%}
+  .evcard{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--screen);color:#f6f4ef;border-radius:18px;padding:18px 22px;margin-bottom:16px}
+  .evcard .lbl{font:600 11px var(--body);letter-spacing:.06em;color:#a9a6b2;display:block}
+  .evcard .nm{flex:1;min-width:200px}
+  .evcard b{display:block;font:700 26px/1.2 var(--body);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .evcard small{color:#a9a6b2;font-size:13px}
+  .evcard .sw{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
+  .evcard .sw i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #fff3}
+  .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
+  .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:20px;background:var(--c);color:#131316;text-align:left;padding:20px 22px;min-height:170px;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:4px;cursor:pointer;font-family:var(--body);box-shadow:inset 0 -6px 0 #00000030;transition:transform .35s var(--spring)}
+  .game:active{transform:scale(.96)}
+  .game .e{position:absolute;top:16px;left:20px;font-size:34px}
+  .game b{font:700 24px var(--body);letter-spacing:-.01em}
+  .game span{font:600 14px/1.35 var(--body);opacity:.78;max-width:80%}
+  .game .go{position:absolute;top:18px;right:18px;font:700 13px var(--body);background:#131316;color:#fff;border-radius:999px;padding:5px 11px}
+  .game svg{position:absolute;right:-18px;bottom:-18px;width:150px;opacity:.28}
+  .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .foot .btn{flex:1}
+  .evlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:0 0 16px;text-align:left}
+  .evrow{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px}
+  .evrow .nm{flex:1;min-width:0}
+  .evrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .evrow small{color:var(--sub)}
+  .evrow .cur{font:700 12px var(--body);letter-spacing:.04em}
+  .newev{display:flex;gap:8px}.newev input{flex:1;min-width:0}
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal .box{padding:24px;max-width:460px;width:100%}
+  .modal h3{margin:0 0 8px;font:700 20px var(--body);color:var(--ink)}
+  .modal p{color:var(--sub);margin:0 0 16px}
+  .row{display:flex;gap:8px}.row .btn{flex:1}
+</style></head>
+<body class="deck">
+<div class="pin" id="pinBox">
+  <h1 class="display">Game Menu</h1>
+  <p>Raj Mahal games. Enter your PIN.</p>
+  <input id="pin" type="password" inputmode="numeric" aria-label="PIN">
+  <button class="btn primary" id="go">Open</button>
+  <p id="pinMsg" style="margin-top:12px"></p>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <header class="top">
+    <h1><span class="mark">RM</span><span class="ev">Game Menu<small>Pick tonight's event, then a game</small></span></h1>
+    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+  </header>
+
+  <div class="evcard">
+    <div class="nm"><span class="lbl">TONIGHT'S EVENT</span><b id="evName"></b><small><span class="sw" id="evSw"></span><span id="evLook"></span></small></div>
+    <button class="btn" id="evBtn">📂 Change event</button>
+  </div>
+
+  <div class="games">
+    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="e">📸</span><span class="go">OPEN →</span><b>Table Photo Game</b><span>QR, timer, then the Top 3 photos on screen.</span>
+      <svg viewBox="0 0 100 100"><rect x="10" y="26" width="80" height="58" rx="10" fill="#fff"/><circle cx="50" cy="55" r="17" fill="#131316"/></svg></button>
+    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="e">🧩</span><span class="go">OPEN →</span><b>People Bingo</b><span>Find 9 different people, snap a photo with each. First full card wins.</span>
+      <svg viewBox="0 0 100 100"><g fill="#fff"><rect x="8" y="8" width="24" height="24" rx="4"/><rect x="38" y="8" width="24" height="24" rx="4"/><rect x="68" y="8" width="24" height="24" rx="4"/><rect x="8" y="38" width="24" height="24" rx="4"/><rect x="38" y="38" width="24" height="24" rx="4"/><rect x="68" y="38" width="24" height="24" rx="4"/><rect x="8" y="68" width="24" height="24" rx="4"/><rect x="38" y="68" width="24" height="24" rx="4"/><rect x="68" y="68" width="24" height="24" rx="4"/></g></svg></button>
+    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="e">🏁</span><span class="go">OPEN →</span><b>Light Trail Race</b><span>Lucky draw: the whole guest list races, one winner crosses first.</span>
+      <svg viewBox="0 0 100 100"><path d="M6 70h56M18 48h70M6 26h50" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg></button>
+    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="e">✉️</span><span class="go">OPEN →</span><b>Envelope Wall</b><span>Lucky draw: pick a numbered envelope, open it on screen.</span>
+      <svg viewBox="0 0 100 100"><path d="M8 24h84v56H8zM8 24l42 32 42-32" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="foot">
+    <button class="btn" id="openScreen">Open audience screen ↗</button>
+  </div>
+  <p class="muted" style="margin-top:10px">One audience screen for every game. Drag it to the projector once; it follows whichever game you open.</p>
+</div>
+
+<div class="modal" id="evModal"><div class="box">
+  <h3>Events</h3><p>Events used on this laptop. Opening one changes every game to it.</p>
+  <div class="evlist" id="evList"></div>
+  <div class="newev"><input id="newEv" maxlength="60" aria-label="New event name"><button class="btn primary" id="createEv">Create</button></div>
+  <button class="btn wide" id="evClose">Close</button>
+</div></div>
+<div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
+  <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
+
+<script src="common.js?v=11"></script>
+<script src="stage.js?v=1"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var E = currentEvent();
+  // PIN (checked against the photo backend, then kept for this browser tab so every game opens straight in)
+  function start(pin) {
+    api({ action: 'list', event: E.event, pin: pin }).then(function () {
+      try { sessionStorage.setItem('rm-pin', pin); } catch (x) {}
+      $('pinBox').style.display = 'none'; $('app').style.display = 'block'; paint();
+    }).catch(function () { $('pinBox').style.display = 'block'; $('pinMsg').textContent = pin ? 'Wrong PIN, try again.' : ''; });
+  }
+  $('go').onclick = function () { start($('pin').value.trim()); };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+  if (getPin()) start(getPin());
+
+  var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
+  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  paintMode();
+
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function paint() {
+    $('evName').textContent = E.event;
+    var p = findP(E.theme), f = findF(E.font);
+    $('evSw').innerHTML = ''; p[3].forEach(function (c) { var i = el('i'); i.style.background = c; $('evSw').appendChild(i); });
+    $('evLook').textContent = p[1] + ' · ' + f[1];
+    document.title = E.event + ' · Game Menu';
+    history.replaceState(null, '', '?' + eventQuery(E));
+  }
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () {
+    setCurrentEvent(E); var u = b.dataset.go; location.href = u + (u.indexOf('?') < 0 ? '?' : '&') + eventQuery(E); }; });
+  $('openScreen').onclick = function () { openStage(); };
+
+  // Events
+  function paintEvents() {
+    $('evList').innerHTML = '';
+    var list = eventList(); if (!list.some(function (e) { return e.event === E.event; })) list.unshift({ event: E.event, theme: E.theme, font: E.font, used: Date.now() });
+    list.forEach(function (e) {
+      var row = el('div', 'evrow opt'), nm = el('div', 'nm');
+      nm.appendChild(el('b', '', e.event));
+      nm.appendChild(el('small', '', findP(cleanTheme(e.theme))[1] + ' · ' + new Date(e.used || Date.now()).toLocaleDateString()));
+      row.appendChild(nm);
+      if (e.event === E.event) row.appendChild(el('span', 'cur', 'CURRENT'));
+      else { var b = el('button', 'btn sm', 'Open'); b.onclick = function () { ask(e); }; row.appendChild(b); }
+      $('evList').appendChild(row);
+    });
+  }
+  $('evBtn').onclick = function () { paintEvents(); $('newEv').value = ''; $('evModal').style.display = 'flex'; };
+  $('evClose').onclick = function () { $('evModal').style.display = 'none'; };
+  $('createEv').onclick = function () { var n = $('newEv').value.trim(); if (!n) return $('newEv').focus();
+    var ex = eventInfo(cleanEvent(n)); ask(ex || { event: cleanEvent(n), theme: 'raj', font: 'unbounded', custom: '' }, !ex); };
+  $('newEv').onkeydown = function (e) { if (e.key === 'Enter') $('createEv').click(); };
+  var pending = null;
+  function ask(e, isNew) {
+    if (e.event === E.event) { $('evModal').style.display = 'none'; return; }
+    pending = e;
+    $('cTitle').textContent = (isNew ? 'Create and switch to ' : 'Switch to ') + e.event + '?';
+    $('cText').textContent = 'Every game (photos, bingo, lucky draw lists and winners) will use ' + e.event + '. ' + E.event + ' stays saved; come back any time.';
+    $('cModal').style.display = 'flex';
+  }
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; };
+  $('cYes').onclick = function () {
+    var e = pending; $('cModal').style.display = 'none'; $('evModal').style.display = 'none';
+    E = { event: e.event, theme: cleanTheme(e.theme), font: cleanFont(e.font, e.theme), custom: e.custom || '' }; setCurrentEvent(E); paint(); };
+</script>
+</body></html>

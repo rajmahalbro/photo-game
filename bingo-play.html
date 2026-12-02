@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>People Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=9">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{min-height:100vh}
+  body{color:var(--ink);font:16px/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+  .ev{font:700 12px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;margin:4px 0 6px}
+  h1{font-family:var(--display);font-weight:var(--dw);color:var(--accent);text-align:center;margin:0 0 6px;font-size:34px;line-height:1.05}
+  .lead{text-align:center;color:var(--muted);margin:0 0 18px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:var(--btnInk);font:800 18px var(--body);padding:15px;cursor:pointer}
+  .btn[disabled]{opacity:.45}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--muted)}
+  label{display:block;font-weight:700;margin:0 0 6px}
+  input[type=text]{width:100%;font:600 18px var(--body);padding:13px 14px;border-radius:12px;border:2px solid var(--muted);background:var(--card);color:var(--ink);margin-bottom:14px}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .rules{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 18px}
+  .rules p{margin:6px 0}
+  .hi{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+  .hi b{font-size:18px}
+  .count{font:800 16px var(--body);background:var(--card);border-radius:999px;padding:6px 12px}
+  .bar{height:8px;background:var(--card);border-radius:9px;overflow:hidden;margin:0 0 14px}
+  .bar i{display:block;height:100%;background:var(--accent);transition:width .5s}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cell{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:22px 7px 7px;text-align:center;
+    font:600 12.5px/1.25 var(--body);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+  .cell .lv{position:absolute;top:6px;left:0;right:0;font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase}
+  .cell .lv::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:1px}
+  .cell.done{color:#fff;padding:7px}
+  .cell.done img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+  .cell.done .who{position:relative;font:800 13px/1.15 var(--body)}
+  .cell.done .who::before{content:'✅';display:block;font-size:20px;margin-bottom:2px}
+  .sheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet.on{display:flex}
+  .sheet .box{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:94vh;overflow:auto}
+  .sheet .tag{display:inline-block;font:800 11px var(--body);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#131316}
+  .sheet h2{font:800 22px/1.2 var(--body);margin:10px 0 14px}
+  .pick{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;aspect-ratio:16/10;border-radius:16px;border:2px dashed var(--muted);
+    background:var(--card);color:var(--ink);font:700 16px var(--body);margin:0 0 14px;cursor:pointer;overflow:hidden;position:relative}
+  .pick .big{font-size:40px}
+  .pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .msg{min-height:22px;text-align:center;font-weight:700;margin:10px 0 0;color:var(--accent)}
+  .row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}
+  #doneView{text-align:center;padding-top:6vh}
+  #doneView .big{font-size:72px;line-height:1}
+  #doneView h1{font-size:42px;margin:14px 0 8px}
+  .hide{display:none!important}
+</style></head>
+<body class="p-raj f-unbounded">
+<div class="wrap">
+  <p class="ev" id="evName"></p>
+  <!-- Join -->
+  <div id="joinView" class="hide">
+    <h1>People Bingo 🧩</h1>
+    <p class="lead">Your own card of 9 people to find.</p>
+    <div class="rules">
+      <p>🔎 Each box describes a person. Find someone who fits.</p>
+      <p>🤳 Take a photo with them and type their name.</p>
+      <p>👥 9 boxes, <b>9 different people</b>.</p>
+      <p>🏁 Fill all 9, then run to the stage!</p>
+    </div>
+    <label for="me">Your name</label>
+    <input type="text" id="me" maxlength="30" autocomplete="name">
+    <button class="btn" id="join">Get my card</button>
+  </div>
+  <!-- Card -->
+  <div id="cardView" class="hide">
+    <div class="hi"><b id="hiName"></b><span class="count" id="count"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="grid" id="grid"></div>
+    <p class="lead" style="margin-top:14px;font-size:14px">Tap a box to add the photo. 9 different people.</p>
+  </div>
+  <!-- Done -->
+  <div id="doneView" class="hide">
+    <div class="big">🎉</div>
+    <h1>FULL CARD!</h1>
+    <p class="lead" style="font-size:19px;color:var(--ink)">Run to the stage now and show the MC your phone.</p>
+    <p class="lead" id="doneAt"></p>
+    <button class="btn ghost" id="seeCard">See my card</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet"><div class="box">
+  <span class="tag" id="sTag"></span>
+  <h2 id="sPrompt"></h2>
+  <input type="file" id="file" accept="image/*" capture="environment" class="hide">
+  <button class="pick" id="pick"><span class="big">📸</span><span>Take the photo together</span></button>
+  <label for="who">Their name</label>
+  <input type="text" id="who" maxlength="30">
+  <p class="msg" id="msg" style="margin:0 0 10px"></p>
+  <button class="btn" id="send" disabled>Send</button>
+  <button class="btn ghost" id="cancel" style="margin-top:8px">Back to my card</button>
+</div></div>
+
+<script src="common.js?v=11"></script>
+<script src="bingo.js?v=1"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var Q = new URLSearchParams(location.search);
+  var EVENT = cleanEvent(Q.get('event')), THEME = cleanTheme(Q.get('theme')), CUSTOM = customFrom(Q);
+  document.body.className = themeClass(THEME, Q.get('font'));
+  if (THEME === 'custom') applyCustom(document.body, Q.get('c'));
+  $('evName').textContent = EVENT;
+  var KEY = 'rm-pb:' + EVENT, me = null;
+  try { me = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
+  function saveMe() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (x) {} }
+  function show(v) { ['joinView', 'cardView', 'doneView'].forEach(function (x) { $(x).classList.toggle('hide', x !== v); }); }
+
+  // Join
+  $('join').onclick = function () {
+    var n = $('me').value.replace(/[|<>]/g, ' ').trim(); if (!n) return $('me').focus();
+    var a = new Uint32Array(2); crypto.getRandomValues(a);
+    var pid = a[0].toString(36).slice(0, 6);
+    me = { pid: pid, name: n, card: makeCard(a[1], CUSTOM), done: {} }; saveMe(); paint();
+  };
+  $('me').onkeydown = function (e) { if (e.key === 'Enter') $('join').click(); };
+
+  // Card
+  function count() { return Object.keys(me.done).length; }
+  function paint() {
+    if (!me) return show('joinView');
+    if (count() >= 9 && !me.seeCard) { $('doneAt').textContent = me.finishedAt ? 'Finished at ' + new Date(me.finishedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; return show('doneView'); }
+    show('cardView');
+    $('hiName').textContent = 'Hi ' + me.name + ' 👋'; $('count').textContent = count() + ' / 9';
+    $('barFill').style.width = (count() / 9 * 100) + '%';
+    $('grid').innerHTML = '';
+    me.card.forEach(function (c, i) {
+      var b = document.createElement('button'), d = me.done[i], l = lvInfo(c.lv);
+      b.className = 'cell' + (d ? ' done' : ''); b.style.setProperty('--c', l[2]);
+      if (d) { if (d.thumb) { var im = document.createElement('img'); im.src = d.thumb; im.alt = ''; b.appendChild(im); }
+        var w = document.createElement('span'); w.className = 'who'; w.textContent = d.person; b.appendChild(w); }
+      else { var lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = l[1]; b.appendChild(lv);
+        b.appendChild(document.createTextNode('Find someone who ' + c.t)); }
+      b.onclick = function () { open(i); }; $('grid').appendChild(b);
+    });
+  }
+  $('seeCard').onclick = function () { me.seeCard = true; saveMe(); paint(); };
+
+  // Add a photo to a box
+  var box = -1, photo = null, thumb = null;
+  function open(i) {
+    box = i; photo = thumb = null; var c = me.card[i], l = lvInfo(c.lv), d = me.done[i];
+    $('sTag').textContent = l[1]; $('sTag').style.background = l[2];
+    $('sPrompt').textContent = 'Find someone who ' + c.t;
+    $('who').value = d ? d.person : ''; $('msg').textContent = d ? 'Already sent. Send again to replace it.' : '';
+    $('pick').innerHTML = '<span class="big">📸</span><span>Take the photo together</span>';
+    $('sheet').classList.add('on'); ready();
+  }
+  $('cancel').onclick = function () { $('sheet').classList.remove('on'); };
+  $('pick').onclick = function () { $('file').click(); };
+  function dupe() { var n = normName($('who').value); if (!n) return false;
+    return Object.keys(me.done).some(function (k) { return +k !== box && normName(me.done[k].person) === n; }); }
+  function ready() { var bad = dupe(); $('msg').textContent = bad ? 'You already have ' + $('who').value.trim() + ' on your card. Find someone new!' : ($('msg').textContent.indexOf('already have') >= 0 ? '' : $('msg').textContent);
+    $('send').disabled = !(photo && $('who').value.trim() && !bad); }
+  $('who').oninput = ready;
+  $('file').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1400, s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      photo = c; var t = document.createElement('canvas'), ts = 240 / Math.max(c.width, c.height);
+      t.width = Math.round(c.width * ts); t.height = Math.round(c.height * ts); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+      thumb = t.toDataURL('image/jpeg', 0.6); URL.revokeObjectURL(url);
+      $('pick').innerHTML = '<img alt="Your photo" src="' + thumb + '">'; ready();
+    };
+    img.src = url;
+  };
+  // The caption is printed on the photo too, so the Drive folder makes sense on its own
+  function stamped(person) {
+    var c = document.createElement('canvas'), w = photo.width, h = photo.height, bh = Math.round(Math.max(56, w * 0.085));
+    c.width = w; c.height = h + bh; var g = c.getContext('2d');
+    g.drawImage(photo, 0, 0); g.fillStyle = '#131316'; g.fillRect(0, h, w, bh);
+    g.fillStyle = '#fff'; g.font = '700 ' + Math.round(bh * 0.34) + 'px sans-serif'; g.textBaseline = 'middle';
+    var txt = me.name + ' + ' + person + ' · someone who ' + me.card[box].t;
+    while (g.measureText(txt).width > w - bh * 0.6 && txt.length > 10) txt = txt.slice(0, -2);
+    g.fillText(txt, bh * 0.3, h + bh / 2);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+  $('send').onclick = function () {
+    var person = $('who').value.replace(/[|<>]/g, ' ').trim(), i = box; if (!person || dupe()) return;
+    $('send').disabled = true; $('msg').textContent = 'Sending…';
+    api({}, { action: 'submit', event: bingoEvent(EVENT), table: pbMeta(me.pid, me.name, i, me.card[i].lv, person, me.card[i].t), image: stamped(person) })
+      .then(function () {
+        me.done[i] = { person: person, thumb: thumb }; if (count() >= 9 && !me.finishedAt) me.finishedAt = Date.now();
+        saveMe(); $('sheet').classList.remove('on'); paint();
+      }).catch(function () { $('msg').textContent = 'Did not send. Check your signal and try again.'; $('send').disabled = false; });
+  };
+  paint();
+</script>
+</body></html>
