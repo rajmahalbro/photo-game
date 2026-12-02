@@ -14,7 +14,7 @@ var ICONS = {
   chev: '<path d="M9 6l6 6-6 6"/>',
   camera: '<path class="f" d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
   grid: '<rect class="f" x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect class="f" x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
-  race: '<circle class="f" cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2.5V22M6.5 11.5l3-3.5h4l2.5 3.5 3 1M10.5 8.5L9 14.5l5 2.5M14 12l-1.5 3"/>',
+  race: '<path d="M5 21.5V3.5"/><path class="f" d="M5 4.5c2.6-1.6 5.2 1.6 7.8 0s4.6-1.6 6.7 0v9c-2.1-1.6-4.1-1.6-6.7 0S7.6 15 5 13.5z"/><path d="M9 4.6v9.4M13 4.2v9.2M16.7 3.6v9M5 9c2.6-1.6 5.2 1.6 7.8 0s4.6-1.6 6.7 0"/>',
   envelope: '<rect class="f" x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
   palette: '<path class="f" d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.5-2.2-.6-1.3.2-2.8 1.7-2.8H18a2.5 2.5 0 0 0 2.5-2.5c0-5.2-3.8-9.5-8.5-9.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.8" r="1"/>',
   motion: '<path d="M3 12h4M3 7h7M3 17h7"/><path class="f" d="M13 5.5l7.5 6.5-7.5 6.5z"/>',
@@ -39,10 +39,13 @@ var ICONS = {
   warn: '<path class="f" d="M12 3.8l9 15.7H3z"/><path d="M12 10v4M12 17h.01"/>',
   users: '<circle class="f" cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6"/>'
 };
-// PartyBox mark (temporary, Raj picked the Disco Box): a cube with a starburst, white on the red tile
-var PB_LOGO = '<svg class="pbl" viewBox="0 0 40 40" aria-label="PartyBox"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">' +
-  '<path d="M20 12l9 4.5v10L20 31l-9-4.5v-10z"/><path d="M11 16.5l9 4.5 9-4.5M20 21v10"/></g>' +
-  '<path d="M30 6v5M27.5 8.5h5" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="8" r="1.6" fill="#3be8ff"/></svg>';
+// PartyBox logo "Lid Pop" (Raj picked it 2026-12-02): a thin-line box, no tile. On the menu and PIN screen it loops:
+// the lid flips open and the plus shoots out with a boom. On game pages it stays still and plays once on hover.
+var PB_LOGO = '<svg class="pbl" viewBox="5 -1 56 54" aria-label="PartyBox" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+  '<g class="pb-cube"><path d="M16 22v18l16 8 16-8V22M32 30v18"/><g class="pb-lid"><path d="M32 14l16 8-16 8-16-8z"/></g></g>' +
+  '<g class="pb-spark" stroke="#ffd23f" stroke-width="2"><path d="M51 1v-3M59 10h3M57 4l2-2M44 3l-2-2"/></g>' +
+  '<path class="pb-plus" d="M51 5v10M46 10h10" stroke="#ff2d3d" stroke-width="3.2"/>' +
+  '<circle class="pb-dot" cx="11" cy="11" r="2.4" fill="#3be8ff" stroke="none"/></svg>';
 function icon(name, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 }
@@ -57,14 +60,22 @@ function paintIcons(root) {
     '.ic .f{fill:none}' +
     '.ic-bold .ic{stroke-width:2.4}' +
     '.ic-duo .ic{stroke-width:1.8}.ic-duo .ic .f{fill:currentColor;fill-opacity:.4}' +
-    '.mark .pbl{width:78%;height:78%}.deck .mark{font-size:0}' +
+    '.mark .pbl{width:100%;height:100%;overflow:visible}.deck .mark{font-size:0}' +
+    '.pb-lid{transform-box:view-box;transform-origin:16px 22px}.pb-plus,.pb-spark{transform-box:fill-box;transform-origin:center}.pb-spark{opacity:0}' +
+    '.mark.live .pb-lid,.mark:hover .pb-lid{animation:pbLid 2.8s cubic-bezier(.3,0,.3,1) infinite}.mark.live .pb-plus,.mark:hover .pb-plus{animation:pbShoot 2.8s cubic-bezier(.3,0,.3,1) infinite}' +
+    '.mark.live .pb-spark,.mark:hover .pb-spark{animation:pbSpark 2.8s infinite .05s}.mark.live .pb-cube,.mark:hover .pb-cube{animation:pbThud 2.8s infinite}' +
+    '@keyframes pbLid{0%,20%,62%,100%{transform:none}32%,48%{transform:translateY(-9px) rotate(-16deg)}}' +
+    '@keyframes pbShoot{0%,24%{transform:translate(-14px,14px) scale(.4);opacity:0}34%{opacity:1}42%{transform:translate(0,-2px) scale(1.8) rotate(90deg)}56%,100%{transform:rotate(90deg);opacity:1}}' +
+    '@keyframes pbSpark{0%,40%{opacity:0;transform:scale(.3)}46%{opacity:1}62%{opacity:0;transform:scale(1.6)}100%{opacity:0}}' +
+    '@keyframes pbThud{0%,58%,70%,100%{transform:none}63%{transform:scale(1.05,.94)}}' +
+    '@media (prefers-reduced-motion:reduce){.mark *{animation:none!important}}' +
     'i[data-ic]{font-style:normal;display:inline-flex;align-items:center;justify-content:center}';
   document.head.appendChild(css);
   // Small legal line at the foot of every PartyBox dashboard
   function legal() {
     if (!document.body.classList.contains('deck') || document.querySelector('.legal')) return;
     var f = document.createElement('footer'); f.className = 'legal';
-    f.textContent = '\u00a9 ' + new Date().getFullYear() + ' Raj Mahal. All rights reserved. Raj Mahal PartyBox, its games, designs and content belong to Raj Mahal. For authorised event use only. Guest photos are used only for the event they were taken at.';
+    f.textContent = '\u00a9 ' + new Date().getFullYear() + ' Raj Mahal. All rights reserved. Raj Mahal PartyBox, its games, designs and content belong to Chameleon Global. For authorised event use only.';
     document.body.appendChild(f);
   }
   css.textContent += '.legal{max-width:1100px;margin:28px auto 18px;padding:14px 0 0;border-top:1px solid var(--edge);text-align:center;font:500 11.5px/1.5 var(--body);color:var(--sub);opacity:.75}';

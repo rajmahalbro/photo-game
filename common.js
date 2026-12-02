@@ -13,8 +13,10 @@ var PALETTES = [
   ['neon', 'Neon Night', 'Parties, Y2K, music', ['#0a0614', '#ffffff', '#ff2fa8', '#21e6ff'], 'bungee', '🪩'],
   ['retronights', 'Retro Nights', 'Neon 70s–90s, disco, arcade', ['#0b0a36', '#ffffff', '#f7e06a', '#2ee6ff'], 'pacifico', '🪩'],
   ['noir', 'Hollywood Noir', 'Gatsby, movie night', ['#0a0a0a', '#ffffff', '#ffffff', '#9e9e9e'], 'playfair', '🎬'],
-  ['xmas', 'Christmas', 'Christmas parties, December', ['#0f2b1e', '#fff8ec', '#e63946', '#f2c14e'], 'playfair', ''],
-  ['cola', 'Cola Blue', 'Bold blue, red and white (Pepsi-inspired)', ['#00205b', '#ffffff', '#e32934', '#4aa3ff'], 'bebas', ''],
+  ['xmas', 'Christmas', 'Christmas parties, December', ['#0f2b1e', '#ffffff', '#e63946', '#f2c14e'], 'unbounded', ''],
+  ['cola', 'Cola Blue', 'Bold blue, red and white (Pepsi-inspired)', ['#00205b', '#ffffff', '#e32934', '#4aa3ff'], 'unbounded', ''],
+  ['go', 'Go Green', 'Fresh green and white (Grab-inspired)', ['#00a650', '#ffffff', '#04613a', '#c8f7dc'], 'unbounded', ''],
+  ['blackgold', 'Black Gold', 'Black, gold and white: premium nights', ['#0a0a0a', '#ffffff', '#d4af37', '#f3e3b0'], 'unbounded', ''],
   ['custom', 'Client theme', 'From the client\u2019s holding screen', ['#0b0b0e', '#f6f4ef', '#ff2d3d', '#3be8ff'], 'unbounded', '✨']
 ];
 // Font pairings: id, name, good for, title font, title weight
@@ -30,7 +32,7 @@ var FONTS = [
   ['poppins', 'Poppins', 'Friendly, family day', 'Poppins', 700]
 ];
 // The colourways offered in the Game Menu (others stay available by link for older events)
-var COLOURWAYS = [['raj', 'Any party'], ['xmas', 'December parties'], ['cola', 'Bold blue and red']];
+var COLOURWAYS = ['raj', 'xmas', 'cola', 'go', 'blackgold'];
 function findP(id) { for (var i = 0; i < PALETTES.length; i++) if (PALETTES[i][0] === id) return PALETTES[i]; return null; }
 function findF(id) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === id) return FONTS[i]; return null; }
 function cleanEvent(s) { return (String(s || '').replace(/[^\w &'().-]/g, '').trim().slice(0, 60)) || 'My Event'; }
@@ -134,15 +136,13 @@ function customVars(c) {
   // Headings and accents must stand out on the background too
   for (var n = 0; n < 8 && contrast(a, bg) < 4.5; n++) a = mixHex(a, ink, 0.18);
   for (n = 0; n < 8 && contrast(a2, bg) < 3; n++) a2 = mixHex(a2, ink, 0.18);
-  return { '--bg': bg, '--card': mixHex(bg, ink, 0.08), '--ink': ink, '--muted': mixHex(bg, ink, 0.62),
+  return { '--bg': bg, '--card': mixHex(bg, ink, 0.08), '--ink': ink, '--muted': ink + 'b3',
            '--accent': a, '--accent2': a2, '--btnInk': lum(a) > 0.4 ? '#111111' : '#ffffff' };
 }
-// Raj's rule: dark background -> white text; bright background -> a dark text colour taken from the theme
+// Raj's rule: text is white on a dark background and near-black on a bright one, never a brand colour
 function isDarkBg(bg) { return contrast('#ffffff', bg) >= contrast('#000000', bg); }
 function inkFor(bg) {
-  if (isDarkBg(bg)) return '#ffffff';
-  var ink = mixHex(bg, '#000000', 0.86);
-  return contrast(ink, bg) >= 7 ? ink : '#141414';
+  return isDarkBg(bg) ? '#ffffff' : '#141414';   // text is only ever a shade of white or black
 }
 function applyCustom(el, c) {
   var v = customVars(c);

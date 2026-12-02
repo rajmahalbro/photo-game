@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audience Screen</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=10">
+<link rel="stylesheet" href="theme.css?v=11">
 <style>
   html,body{height:100%;overflow:hidden;cursor:none}
   .view{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 3vw}
   .view.on{display:flex}
-  h2{font-family:var(--display);color:var(--accent);margin:0;text-align:center}
+  h2{font-family:var(--display);color:var(--ink);margin:0;text-align:center}
   #qrView h2{font-size:6vh;margin-bottom:3vh}
   #qrView .row{display:flex;align-items:center;gap:6vw}
   #qrBox{background:#fff;padding:2.5vh;border-radius:20px}
@@ -14,7 +14,7 @@
   #timer{font-family:var(--display);font-weight:var(--dw);line-height:1;color:var(--ink);text-align:center;display:flex;justify-content:center;align-items:center;flex:none}
   /* Each style has a fixed width, so the QR code never shifts while digits change */
   #timer.ts-flip{width:74vh}#timer.ts-led{width:86vh}#timer.ts-fuse{width:64vh;display:block}
-  #timer .num.msg{font-size:9vh;color:var(--accent);white-space:nowrap}
+  #timer .num.msg{font-size:9vh;color:var(--ink);white-space:nowrap}
   /* Timer A: flip clock */
   .ts-flip .num{display:flex;gap:1.4vh;align-items:center}
   .ts-flip i{position:relative;display:block;width:19vh;height:28vh;border-radius:2.4vh;background:color-mix(in srgb,var(--ink) 10%,var(--bg));
@@ -24,8 +24,8 @@
   .ts-flip i span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   .ts-flip i.f span{animation:flipIn .45s cubic-bezier(.4,0,.2,1)}
   @keyframes flipIn{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
-  .ts-flip .col{font-size:13vh;color:var(--accent);font-variant-numeric:lining-nums}
-  .ts-flip.hot i{color:var(--urgent)}
+  .ts-flip .col{font-size:13vh;color:var(--ink);font-variant-numeric:lining-nums}
+  .ts-flip.hot i{color:var(--ink)}
   /* Timer B: shrinking ring */
   .ts-ring{position:relative;width:55vh;height:55vh}
   .ts-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -34,12 +34,12 @@
   .ts-ring.hot .arc{stroke:var(--urgent)}
   .ts-ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:12vh}
   .ts-ring .num.msg{font-size:5.5vh}
-  .ts-ring.hot .num{color:var(--urgent);animation:beat 1s infinite}
+  .ts-ring.hot .num{color:var(--ink);animation:beat 1s infinite}
   @keyframes beat{15%{transform:scale(1.1)}}
   /* Timer C: burning fuse */
   .ts-fuse{width:64vh;text-align:left}
   .ts-fuse .num{font-size:18vh;margin-bottom:5vh}
-  .ts-fuse.hot .num{color:var(--urgent)}
+  .ts-fuse.hot .num{color:var(--ink)}
   .ts-fuse .bar{position:relative;height:2.4vh;border-radius:2vh;background:color-mix(in srgb,var(--ink) 14%,transparent)}
   .ts-fuse .lit{position:absolute;left:0;top:0;bottom:0;border-radius:2vh;background:linear-gradient(90deg,#ffd23f,#ff7a1a,#ff2d3d);transition:width .25s linear}
   .ts-fuse .fire{position:absolute;top:50%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;border-radius:50%;transition:left .25s linear;
@@ -47,9 +47,9 @@
   @keyframes spark{to{transform:scale(1.35) rotate(40deg)}}
   .ts-fuse.up .fire{display:none}
   /* Timer D: game-show LED */
-  .ts-led .num{font-size:20vh;color:var(--accent);transition:color .3s;letter-spacing:.03em;font-variant-numeric:tabular-nums;
-    text-shadow:0 0 2vh color-mix(in srgb,var(--accent) 80%,transparent),0 0 6vh color-mix(in srgb,var(--accent) 45%,transparent)}
-  .ts-led.hot .num{color:var(--urgent);text-shadow:0 0 2vh color-mix(in srgb,var(--urgent) 80%,transparent),0 0 6vh color-mix(in srgb,var(--urgent) 45%,transparent)}
+  .ts-led .num{font-size:20vh;color:var(--ink);transition:color .3s;letter-spacing:.03em;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 2vh color-mix(in srgb,var(--ink) 55%,transparent),0 0 6vh color-mix(in srgb,var(--ink) 25%,transparent)}
+  .ts-led.hot .num{color:var(--ink);text-shadow:0 0 2.5vh color-mix(in srgb,var(--ink) 80%,transparent),0 0 8vh color-mix(in srgb,var(--ink) 45%,transparent)}
   .ts-led.up .num{animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:.35}}
   /* Screen transitions: the old view always finishes leaving before (or exactly as) the new one arrives, never on top of it */
@@ -112,7 +112,7 @@
   body.p-glitz #blankView .ev,body.p-glitz #qrView p{color:var(--muted)}
   body.p-glitz #blankView h2::after,body.p-glitz #topView h2::after,body.p-glitz #qrView h2::after{content:'';display:block;width:28vh;height:2px;margin:2vh auto 0;background:linear-gradient(90deg,transparent,#e2b84a,transparent)}
   body.p-glitz #qrBox{box-shadow:0 0 0 .6vh #e2b84a,0 0 6vh #e2b84a55}
-  body.p-glitz #timer{color:#f7e3a1}
+  body.p-glitz #timer{color:var(--ink)}
   body.p-glitz #topRow .frame{border:.4vh solid #e2b84a}
   /* Client theme: a soft blurred version of their holding screen sits behind every view (never shown raw) */
   .view{z-index:1}
@@ -135,7 +135,7 @@
 <div id="curtain"></div><div id="cover"></div>
 <div id="hint">Click anywhere for full screen · controlled from the dashboard</div>
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script>
   var Q = new URLSearchParams(location.search);
   var PREVIEW = Q.get('preview') === '1', DEMO = Q.get('demo') === '1', demo = {};

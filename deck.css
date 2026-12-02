@@ -18,7 +18,7 @@ html:has(body.deck.light){background:#efeeeb}
 .deck .wrap{max-width:1320px;padding:16px 20px 40px}
 .deck .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .deck .top h1{display:flex;align-items:center;gap:12px;margin:0;font:800 20px var(--display);color:var(--ink);flex:1;min-width:0}
-.deck .mark{flex:none;width:40px;height:40px;border-radius:12px;background:var(--red);color:#fff;display:grid;place-items:center;font:900 14px var(--display)}
+.deck .mark{flex:none;width:44px;height:44px;color:var(--ink);display:grid;place-items:center;font:700 14px var(--display)}
 .deck .top h1 .ev{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .deck .top h1 small{display:block;font:600 13px var(--body);color:var(--sub)}
 .deck .evbar{display:flex;gap:8px;align-items:center}
@@ -30,7 +30,7 @@ html:has(body.deck.light){background:#efeeeb}
 .deck .btn.ghost{background:var(--panel2);color:var(--ink)!important;border:0}
 .deck .btn.primary{background:var(--red);color:#fff}
 .deck .btn.on{background:var(--ink);color:var(--bg)!important;outline:none}
-.deck .btn.danger{background:transparent;color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red)}
+.deck .btn.danger{background:transparent;color:var(--ink)!important;box-shadow:inset 0 0 0 2px var(--red)}
 .deck .btn.wide{display:block;width:100%;text-align:center;margin-top:12px}
 .deck .btn.sm{padding:9px 13px;font-size:14px}
 .deck .modebtn{width:44px;padding:0;font-size:18px}
@@ -53,7 +53,7 @@ html:has(body.deck.light){background:#efeeeb}
 .deck .air .now span.out{transform:translateY(-110%);opacity:0}
 .deck .air .now span.in{transform:translateY(110%);opacity:0}
 .deck .air .next{text-align:right;font-size:14px;color:#a9a6b2}
-.deck .air .next b{display:block;font:800 18px var(--display);color:var(--yel)}
+.deck .air .next b{display:block;font:800 18px var(--display);color:var(--ink)}
 .deck .air .scr{grid-column:2/-1;font-size:13px;color:#a9a6b2}
 
 /* Panels */
@@ -116,10 +116,9 @@ html:has(body.deck.light){background:#efeeeb}
 .deck .opt{background:var(--panel2);border:3px solid transparent}
 .deck .opt.on{border-color:var(--red);box-shadow:none}
 .deck .evrow{background:var(--panel2)}
-.deck .evrow .cur{color:var(--red)}
+.deck .evrow .cur{color:var(--ink)}
 
 /* PIN screen */
-.deck .pin h1{font:800 30px var(--display);color:var(--ink)}
 .deck .pin input{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){.deck *{animation:none!important;transition:none!important}}
 
@@ -145,7 +144,7 @@ body.deck{--gap:16px}
 .deck #clock{margin:0 0 12px}
 .deck .top h1{font-size:17px}
 .deck .top h1 small{font-size:12px}
-.deck .mark{width:36px;height:36px;border-radius:10px;font-size:12px}
+.deck .mark{width:42px;height:42px;font-size:12px}
 .deck .muted{font-size:13px}
 .deck .top h1,.deck .air .next b{font-family:var(--body);font-weight:700;letter-spacing:-.01em}
 .deck .air .now span{font-size:24px;font-weight:700}
