@@ -24,15 +24,18 @@
   .count{font:800 16px var(--body);background:var(--card);border-radius:999px;padding:6px 12px}
   .bar{height:8px;background:var(--card);border-radius:9px;overflow:hidden;margin:0 0 14px}
   .bar i{display:block;height:100%;background:var(--accent);transition:width .5s}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .cell{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:22px 7px 7px;text-align:center;
-    font:600 12.5px/1.25 var(--body);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
-  .cell .lv{position:absolute;top:6px;left:0;right:0;font:800 9px var(--body);letter-spacing:.12em;text-transform:uppercase}
-  .cell .lv::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:1px}
-  .cell.done{color:#fff;padding:7px}
-  .cell.done img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
-  .cell.done .who{position:relative;font:800 13px/1.15 var(--body)}
-  .cell.done .who::before{content:'✅';display:block;font-size:20px;margin-bottom:2px}
+  .fsw{text-align:center;font:800 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .cell{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:3px;text-align:center;
+    font:600 10.5px/1.15 var(--body);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;word-break:break-word;hyphens:auto}
+  .cell.free{background:var(--accent);color:var(--btnInk);font:800 12px/1.1 var(--body);cursor:default}
+  .cell.free b{display:block;font-size:20px}
+  .cell.done{color:#fff}
+  .cell.done img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5)}
+  .cell.done .who{position:relative;font:800 10.5px/1.1 var(--body)}
+  .cell.done .who::before{content:'✅';display:block;font-size:15px;margin-bottom:1px}
+  .cell.win{box-shadow:0 0 0 3px var(--accent)}
+  @media (min-width:420px){.cell{font-size:11.5px}}
   .sheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:20}
   .sheet.on{display:flex}
   .sheet .box{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:94vh;overflow:auto}
@@ -55,12 +58,12 @@
   <!-- Join -->
   <div id="joinView" class="hide">
     <h1>People Bingo 🧩</h1>
-    <p class="lead">Your own card of 9 people to find.</p>
+    <p class="lead">Your own card of people to find. 5 in a row wins.</p>
     <div class="rules">
       <p>🔎 Each box describes a person. Find someone who fits.</p>
       <p>🤳 Take a photo with them and type their name.</p>
-      <p>👥 9 boxes, <b>9 different people</b>.</p>
-      <p>🏁 Fill all 9, then run to the stage!</p>
+      <p>👥 A <b>different person</b> for every box.</p>
+      <p>🏁 Fill a <b>full line of 5</b> (across, down or diagonal), then run to the stage!</p>
     </div>
     <label for="me">Your name</label>
     <input type="text" id="me" maxlength="30" autocomplete="name">
@@ -70,13 +73,14 @@
   <div id="cardView" class="hide">
     <div class="hi"><b id="hiName"></b><span class="count" id="count"></span></div>
     <div class="bar"><i id="barFill"></i></div>
+    <p class="fsw">Find someone who…</p>
     <div class="grid" id="grid"></div>
-    <p class="lead" style="margin-top:14px;font-size:14px">Tap a box to add the photo. 9 different people.</p>
+    <p class="lead" style="margin-top:14px;font-size:14px">Tap a box to add the photo. Get 5 in a row to win.</p>
   </div>
   <!-- Done -->
   <div id="doneView" class="hide">
     <div class="big">🎉</div>
-    <h1>FULL CARD!</h1>
+    <h1>BINGO!</h1>
     <p class="lead" style="font-size:19px;color:var(--ink)">Run to the stage now and show the MC your phone.</p>
     <p class="lead" id="doneAt"></p>
     <button class="btn ghost" id="seeCard">See my card</button>
@@ -84,7 +88,6 @@
 </div>
 
 <div class="sheet" id="sheet"><div class="box">
-  <span class="tag" id="sTag"></span>
   <h2 id="sPrompt"></h2>
   <input type="file" id="file" accept="image/*" capture="environment" class="hide">
   <button class="pick" id="pick"><span class="big">📸</span><span>Take the photo together</span></button>
@@ -96,7 +99,7 @@
 </div></div>
 
 <script src="common.js?v=11"></script>
-<script src="bingo.js?v=1"></script>
+<script src="bingo.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -106,6 +109,7 @@
   $('evName').textContent = EVENT;
   var KEY = 'rm-pb:' + EVENT, me = null;
   try { me = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
+  if (me && (!me.card || me.card.length !== 25)) me = null;     // old 3x3 card from a test: start a fresh 5x5
   function saveMe() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (x) {} }
   function show(v) { ['joinView', 'cardView', 'doneView'].forEach(function (x) { $(x).classList.toggle('hide', x !== v); }); }
 
@@ -120,20 +124,23 @@
 
   // Card
   function count() { return Object.keys(me.done).length; }
+  function line() { return bestLine(me.done); }
   function paint() {
     if (!me) return show('joinView');
-    if (count() >= 9 && !me.seeCard) { $('doneAt').textContent = me.finishedAt ? 'Finished at ' + new Date(me.finishedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; return show('doneView'); }
+    var L = line();
+    if (L.n >= 5 && !me.seeCard) { $('doneAt').textContent = me.finishedAt ? 'Finished at ' + new Date(me.finishedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; return show('doneView'); }
     show('cardView');
-    $('hiName').textContent = 'Hi ' + me.name + ' 👋'; $('count').textContent = count() + ' / 9';
-    $('barFill').style.width = (count() / 9 * 100) + '%';
+    $('hiName').textContent = 'Hi ' + me.name + ' 👋'; $('count').textContent = 'Best line ' + L.n + ' / 5';
+    $('barFill').style.width = (L.n / 5 * 100) + '%';
+    var win = L.n >= 5 ? L.line : [];
     $('grid').innerHTML = '';
     me.card.forEach(function (c, i) {
-      var b = document.createElement('button'), d = me.done[i], l = lvInfo(c.lv);
-      b.className = 'cell' + (d ? ' done' : ''); b.style.setProperty('--c', l[2]);
+      var b = document.createElement('button'), d = me.done[i];
+      if (c.free) { b.className = 'cell free' + (win.indexOf(i) >= 0 ? ' win' : ''); b.innerHTML = '<span><b>⭐</b>FREE</span>'; $('grid').appendChild(b); return; }
+      b.className = 'cell' + (d ? ' done' : '') + (win.indexOf(i) >= 0 ? ' win' : '');
       if (d) { if (d.thumb) { var im = document.createElement('img'); im.src = d.thumb; im.alt = ''; b.appendChild(im); }
         var w = document.createElement('span'); w.className = 'who'; w.textContent = d.person; b.appendChild(w); }
-      else { var lv = document.createElement('span'); lv.className = 'lv'; lv.textContent = l[1]; b.appendChild(lv);
-        b.appendChild(document.createTextNode('Find someone who ' + c.t)); }
+      else b.appendChild(document.createTextNode(c.t));
       b.onclick = function () { open(i); }; $('grid').appendChild(b);
     });
   }
@@ -142,8 +149,7 @@
   // Add a photo to a box
   var box = -1, photo = null, thumb = null;
   function open(i) {
-    box = i; photo = thumb = null; var c = me.card[i], l = lvInfo(c.lv), d = me.done[i];
-    $('sTag').textContent = l[1]; $('sTag').style.background = l[2];
+    box = i; photo = thumb = null; var c = me.card[i], d = me.done[i];
     $('sPrompt').textContent = 'Find someone who ' + c.t;
     $('who').value = d ? d.person : ''; $('msg').textContent = d ? 'Already sent. Send again to replace it.' : '';
     $('pick').innerHTML = '<span class="big">📸</span><span>Take the photo together</span>';
@@ -185,7 +191,7 @@
     $('send').disabled = true; $('msg').textContent = 'Sending…';
     api({}, { action: 'submit', event: bingoEvent(EVENT), table: pbMeta(me.pid, me.name, i, me.card[i].lv, person, me.card[i].t), image: stamped(person) })
       .then(function () {
-        me.done[i] = { person: person, thumb: thumb }; if (count() >= 9 && !me.finishedAt) me.finishedAt = Date.now();
+        me.done[i] = { person: person, thumb: thumb }; if (line().n >= 5 && !me.finishedAt) me.finishedAt = Date.now();
         saveMe(); $('sheet').classList.remove('on'); paint();
       }).catch(function () { $('msg').textContent = 'Did not send. Check your signal and try again.'; $('send').disabled = false; });
   };

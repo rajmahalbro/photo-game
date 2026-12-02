@@ -32,7 +32,7 @@
   .lbrow .r{font:800 2.8vh var(--display);color:var(--muted)}
   .lbrow b{font:800 3.2vh var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   .lbrow .dots{display:flex;gap:.5vh;margin-top:.8vh}
-  .lbrow .dots i{width:2.2vh;height:1vh;border-radius:1vh;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .lbrow .dots i{width:4vh;height:1vh;border-radius:1vh;background:color-mix(in srgb,var(--ink) 18%,transparent)}
   .lbrow .dots i.on{background:var(--accent)}
   .lbrow .n{font:var(--dw) 4vh var(--display);color:var(--ink)}
   .lbrow.full{box-shadow:0 0 0 .4vh var(--gold)}
@@ -54,9 +54,9 @@
 </style></head>
 <body class="p-raj f-unbounded">
 <div class="view" id="titleView"><div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <p class="kicker" id="tEv"></p><h2>People Bingo</h2><p class="sub">Find 9 different people. Snap a photo with each.</p></div>
+  <p class="kicker" id="tEv"></p><h2>People Bingo</h2><p class="sub">A different person for every box. First full line of 5 wins.</p></div>
 <div class="view" id="huntView">
-  <div class="qrcol"><h2>Scan for your card</h2><div id="qrBox"></div><p>Find 9 different people · photo with each · fill your card</p></div>
+  <div class="qrcol"><h2>Scan for your card</h2><div id="qrBox"></div><p>Different person per box · photo with each · 5 in a row wins</p></div>
   <div class="side"><div id="timer"></div><div class="lb"><h3 id="lbHead">Closest to bingo</h3><div id="lb"></div></div></div>
 </div>
 <div class="view" id="winView"><p class="kicker">🎉 People Bingo 🎉</p><h2>Our Bingo Champions</h2><div class="podium" id="podium"></div></div>
@@ -64,7 +64,7 @@
 <div id="hint">Click anywhere for full screen · controlled from the People Bingo dashboard</div>
 <script src="qrcode.js?v=8"></script>
 <script src="common.js?v=11"></script>
-<script src="bingo.js?v=1"></script>
+<script src="bingo.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
   var $ = function (id) { return document.getElementById(id); };
@@ -93,8 +93,8 @@
     st.leaders.forEach(function (p, i) {
       var r = el('div', 'lbrow' + (p.ok ? ' full' : '')), mid = el('div');
       r.appendChild(el('span', 'r', i + 1)); mid.appendChild(el('b', '', p.name));
-      var d = el('div', 'dots'); for (var k = 0; k < 9; k++) d.appendChild(el('i', k < p.count ? 'on' : '')); mid.appendChild(d);
-      r.appendChild(mid); r.appendChild(el('span', 'n', p.ok ? 'BINGO' : p.count + '/9')); $('lb').appendChild(r);
+      var d = el('div', 'dots'); for (var k = 0; k < 5; k++) d.appendChild(el('i', k < p.count ? 'on' : '')); mid.appendChild(d);
+      r.appendChild(mid); r.appendChild(el('span', 'n', p.ok ? 'BINGO' : p.count + '/5')); $('lb').appendChild(r);
     });
     var pk = st.podium.join('|');
     if (pk !== lastPod) { lastPod = pk; $('podium').innerHTML = '';
