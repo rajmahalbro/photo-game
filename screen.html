@@ -91,7 +91,9 @@
   #topRow p{order:-1;font-family:var(--display);font-weight:var(--dw);text-align:center;font-size:4.5vh;margin:0 0 1.5vh}
   #blankView h2{font-size:11vh}
   #blankView .ev{font-size:3.5vh;letter-spacing:.5vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh}
-  #blankView .emo{font-size:14vh;line-height:1;margin-bottom:3vh}
+  #blankView .steps{display:flex;gap:2.6vw;margin-top:6vh;list-style:none;padding:0}
+  #blankView .steps li{display:flex;align-items:center;gap:1.8vh;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:2vh;padding:2vh 3vh 2vh 2vh;font:600 3.2vh var(--body);color:var(--ink)}
+  #blankView .steps b{flex:none;width:6vh;height:6vh;border-radius:50%;background:var(--accent);color:var(--btnInk);display:grid;place-items:center;font:var(--dw) 3.4vh var(--display)}
   body.p-glitz::before{content:'';position:fixed;inset:2.2vh;border:1px solid #e2b84a99;outline:1px solid #e2b84a40;outline-offset:.8vh;pointer-events:none}
   body.p-glitz #blankView .ev,body.p-glitz #qrView p{color:var(--muted)}
   body.p-glitz #blankView h2::after,body.p-glitz #topView h2::after,body.p-glitz #qrView h2::after{content:'';display:block;width:28vh;height:2px;margin:2vh auto 0;background:linear-gradient(90deg,transparent,#e2b84a,transparent)}
@@ -107,7 +109,8 @@
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
 </style></head>
 <body class="p-raj f-unbounded">
-<div class="view" id="blankView"><p id="blankTitle" class="ev"></p><div class="emo" id="blankEmo">🕺 📸</div><h2>Table Photo Game</h2></div>
+<div class="view" id="blankView"><p id="blankTitle" class="ev"></p><h2>Table Photo Game</h2>
+  <ol class="steps"><li><b>1</b>Scan the QR code</li><li><b>2</b>Type your table number</li><li><b>3</b>Send your most creative photo</li></ol></div>
 <div class="view" id="qrView">
   <h2 id="qrTitle"></h2>
   <div class="row"><div id="qrBox"></div><div id="timer"></div></div>
@@ -153,7 +156,6 @@
     document.title = st.event + ' · Screen';
     showView(st.view + 'View');
     $('blankTitle').textContent = st.event;
-    $('blankEmo').textContent = themeEmoji(st.theme) + ' 📸';
     $('qrTitle').textContent = st.event + ' · Table Photo';
     var link = guestLink(st.event, st.theme, st.font, st.custom);
     if (link !== lastQr) { $('qrBox').innerHTML = qrSvg(link); lastQr = link; }

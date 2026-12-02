@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audience Screen · Holding</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=9">
+<style>
+  /* The safe screen: what the venue sees whenever no game has been put up yet. Never shows any controls or half-set games. */
+  html,body{height:100%;overflow:hidden;cursor:none;margin:0}
+  body{color:var(--ink);font-family:var(--body)}
+  #backdrop{position:fixed;inset:0;display:none;overflow:hidden}
+  body.has-img #backdrop{display:block}
+  #backdrop i{position:absolute;inset:-4vh;background:center/cover no-repeat;filter:blur(2.2vh) saturate(1.1)}
+  #backdrop::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:.8}
+  /* Two slow stage spotlights sweeping from the top corners */
+  .beam{position:fixed;top:-20vh;width:70vh;height:150vh;transform-origin:50% 0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 55%,transparent),transparent 75%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(1.2vh)}
+  .beam.l{left:5vw;animation:swingL 9s ease-in-out infinite}
+  .beam.r{right:5vw;animation:swingR 11s ease-in-out infinite;background:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 55%,transparent),transparent 75%)}
+  @keyframes swingL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(14deg)}}
+  @keyframes swingR{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-14deg)}}
+  .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 6vw}
+  .kicker{font:700 2.8vh var(--body);letter-spacing:.7vh;text-transform:uppercase;color:var(--muted);margin:0 0 3vh}
+  h1{font-family:var(--display);font-weight:var(--dw);font-size:10vh;line-height:1.05;margin:0;color:var(--accent);max-width:80vw}
+  h1 span{display:inline-block;animation:rise 1s cubic-bezier(.34,1.56,.64,1) both}
+  .sub{font:600 3.6vh var(--body);margin:4vh 0 0;display:flex;align-items:center;gap:2vh}
+  .dots{display:inline-flex;gap:1vh}
+  .dots i{width:1.4vh;height:1.4vh;border-radius:50%;background:var(--accent);animation:dot 1.4s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-1.4vh);opacity:1}}
+  @keyframes rise{0%{transform:translateY(6vh);opacity:0}100%{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.beam,.dots i,h1 span{animation:none}}
+  #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
+</style></head>
+<body class="p-raj f-unbounded">
+<div id="backdrop"><i id="bdImg"></i></div>
+<div class="beam l"></div><div class="beam r"></div>
+<div class="wrap">
+  <p class="kicker" id="ev"></p>
+  <h1 id="head"></h1>
+  <p class="sub"><span>The game is being set up</span><span class="dots"><i></i><i></i><i></i></span></p>
+</div>
+<div id="hint">Click anywhere for full screen</div>
+<script src="common.js?v=11"></script>
+<script>
+  var Q = new URLSearchParams(location.search), ev = cleanEvent(Q.get('event')), theme = cleanTheme(Q.get('theme'));
+  document.body.className = themeClass(theme, Q.get('font'));
+  applyCustom(document.body, theme === 'custom' ? Q.get('c') || '' : '');
+  try { var o = JSON.parse(localStorage.getItem('rm-custom-' + ev)); if (theme === 'custom' && o && o.img) {
+    document.body.classList.add('has-img'); document.getElementById('bdImg').style.backgroundImage = 'url("' + o.img + '")'; } } catch (x) {}
+  document.getElementById('ev').textContent = ev;
+  // Word by word, so the headline lands like a reveal
+  'The party is getting started'.split(' ').forEach(function (w, i) {
+    var s = document.createElement('span'); s.textContent = w; s.style.animationDelay = (0.15 + i * 0.12) + 's';
+    var h = document.getElementById('head'); if (i) h.appendChild(document.createTextNode(' ')); h.appendChild(s); });
+  document.body.onclick = function () {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    document.getElementById('hint').style.display = 'none'; };
+</script>
+</body></html>
