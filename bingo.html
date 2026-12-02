@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>People Bingo Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=3">
+<link rel="stylesheet" href="deck.css?v=6">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1320px;margin:0 auto}
@@ -59,17 +59,17 @@
   .btn.hold.done{background:var(--red);color:#fff!important}
   .link{font:600 13px var(--body);color:var(--sub);word-break:break-all;margin:8px 0 0}
 </style></head>
-<body class="deck">
+<body class="deck ic-line">
 <div id="toast"><span id="toastTxt"></span><button class="btn sm" id="toastGo">Check photos</button></div>
 <div class="wrap">
   <header class="top">
     <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small>People Bingo</small></span></h1>
-    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+    
   </header>
   <nav class="tabs">
-    <button class="tab on" data-tab="Game">🎮 Game</button>
-    <button class="tab" data-tab="Players">👥 Players <span id="tabP"></span></button>
-    <button class="tab" data-tab="Prompts">✏️ Prompts</button>
+    <button class="tab on" data-tab="Game"><i data-ic="game"></i>Game</button>
+    <button class="tab" data-tab="Players"><i data-ic="users"></i>Players <span id="tabP"></span></button>
+    <button class="tab" data-tab="Prompts"><i data-ic="pencil"></i>Prompts</button>
   </nav>
 
   <div id="tabGame">
@@ -82,19 +82,19 @@
       <section>
         <div class="card">
           <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
-          <button class="btn wide" id="openScreen">Open audience screen ↗</button>
+          <button class="btn wide ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button>
         </div>
         <div class="card" style="margin-top:16px">
-          <h3>🔔 Bingo! Full lines, in order <span class="muted" style="font-weight:400">· check their 9 photos, then approve or reject</span></h3>
+          <h3>Bingo! Full lines, in order <span class="muted" style="font-weight:400">· check their 5 photos, then approve or reject</span></h3>
           <div class="list" id="fin"></div>
         </div>
       </section>
       <section class="card ctl">
         <h3>Show on screen</h3>
         <div class="pads">
-          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
-          <button class="pad" data-view="hunt" style="--c:var(--red)"><span class="k">🧩</span><span class="tag">ON AIR</span><span class="nm">QR + leaderboard</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
-          <button class="pad" data-view="win" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Champions</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k"><i data-ic="title"></i></span><span class="tag">ON AIR</span><span class="nm">Title</span><svg class="deco" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+          <button class="pad" data-view="hunt" style="--c:var(--red)"><span class="k"><i data-ic="qr"></i></span><span class="tag">ON AIR</span><span class="nm">QR + leaderboard</span><svg class="deco" viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="win" style="--c:var(--yel)"><span class="k"><i data-ic="trophy"></i></span><span class="tag">ON AIR</span><span class="nm">Champions</span><svg class="deco" viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
         </div>
         <p class="muted" style="margin:8px 0 0">Champions needs two taps and shows approved cards only.</p>
         <h3>Timer</h3>
@@ -108,7 +108,7 @@
           <button class="btn sm ghost ic" id="tPause" aria-label="Pause timer" title="Pause"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg></button>
           <button class="btn sm ghost hold ic" id="tReset" aria-label="Hold for 1 second to reset the timer" title="Hold 1 second to reset"><svg aria-hidden="true"><rect pathLength="100"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4.5v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <p class="muted" style="margin:4px 0 0">Hold ↺ for 1 second to reset.</p>
+        <p class="muted" style="margin:4px 0 0">Hold reset for 1 second.</p>
         <h3>Guest link (same as the QR)</h3>
         <button class="btn sm ghost" id="copyLink">Copy guest link</button>
         <p class="link" id="link"></p>
@@ -137,13 +137,14 @@
 <div class="modal" id="rModal"><div class="box big">
   <h3 id="rTitle"></h3><p id="rSub"></p>
   <div class="rgrid" id="rGrid"></div>
-  <div class="row"><button class="btn" id="rClose">Close</button><button class="btn danger" id="rNo">❌ Not valid</button><button class="btn primary" id="rOk">✅ Approve</button></div>
+  <div class="row"><button class="btn" id="rClose">Close</button><button class="btn danger" id="rNo">Not valid</button><button class="btn primary" id="rOk">✅ Approve</button></div>
 </div></div>
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script src="stage.js?v=6"></script>
+<script src="icons.js?v=2"></script>
 <script src="bingo.js?v=2"></script>
 <script>
   var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
@@ -167,8 +168,7 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
   document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
-  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
-  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); }   // Dark / Light is set in the Game Menu's Settings
   paintMode();
 
   // Confirm box
@@ -206,7 +206,7 @@
   setInterval(paintClock, 250); $('mins').value = st.timer.total / 60000;
 
   // Guest link
-  $('copyLink').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(guestLink()); $('copyLink').textContent = 'Copied ✓'; setTimeout(function () { $('copyLink').textContent = 'Copy guest link'; }, 1500); };
+  $('copyLink').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(guestLink()); $('copyLink').textContent = 'Copied'; setTimeout(function () { $('copyLink').textContent = 'Copy guest link'; }, 1500); };
 
   // Photos -> players -> finishers
   function refresh() { api({ action: 'list', event: bingoEvent(E.event), pin: PIN }).then(function (list) { crunch(list); }).catch(function () {}); }
@@ -229,7 +229,7 @@
   }
   function ping(p) {
     var n = FIN.indexOf(p);
-    $('toastTxt').textContent = '🔔 ' + p.name + ' got BINGO, 5 in a row! (' + pbPlace(n) + ' to finish)';
+    $('toastTxt').textContent = p.name + ' got BINGO, 5 in a row! (' + pbPlace(n) + ' to finish)';
     $('toastGo').onclick = function () { $('toast').classList.remove('on'); openReview(p.pid); };
     $('toast').classList.add('on'); clearTimeout(ping.t); ping.t = setTimeout(function () { $('toast').classList.remove('on'); }, 9000);
     try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
@@ -238,7 +238,7 @@
   }
   function status(p) { var r = REVIEW[p.pid];
     if (r === 'no') return el('span', 'chip no', 'Not valid');
-    if (r === 'ok') { var i = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok'; }).indexOf(p); return el('span', 'chip ok', '✅ ' + pbPlace(i) + ' place'); }
+    if (r === 'ok') { var i = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok'; }).indexOf(p); return el('span', 'chip ok', pbPlace(i) + ' place'); }
     return el('span', 'chip wait', 'Check me'); }
   function paintLists(fresh) {
     var isNew = {}; (fresh || []).forEach(function (p) { isNew[p.pid] = 1; });
@@ -273,12 +273,12 @@
     $('rTitle').textContent = p.name + (n >= 0 ? ' · ' + pbPlace(n) + ' to finish' : ' · best line ' + p.count + '/5');
     var L = p.line || p.lineNow || LINES[0], extra = p.sent - L.filter(function (i) { return p.boxes[i]; }).length;
     $('rSub').textContent = (p.line ? 'Their winning line. ' : 'Their best line so far. ') + 'Does each photo show ' + p.name +
-      ' with the person named, and does the person fit the box? Every box a different person.' + (p.dupes ? ' ⚠️ Same name used twice on this card.' : '') +
+      ' with the person named, and does the person fit the box? Every box a different person.' + (p.dupes ? ' Heads up: the same name is used twice on this card.' : '') +
       (extra > 0 ? ' (' + extra + ' more photos elsewhere on the card.)' : '');
     var names = {}; Object.keys(p.boxes).forEach(function (b) { var k = normName(p.boxes[b].person); names[k] = (names[k] || 0) + 1; });
     $('rGrid').innerHTML = '';
     L.forEach(function (i) {
-      if (i === FREE) { var f = el('div', 'rc free'); f.appendChild(el('div', 'im', '⭐ FREE')); f.appendChild(el('div', 't', 'Centre square')); $('rGrid').appendChild(f); return; }
+      if (i === FREE) { var f = el('div', 'rc free'); f.appendChild(el('div', 'im', 'FREE')); f.appendChild(el('div', 't', 'Centre square')); $('rGrid').appendChild(f); return; }
       var bx = p.boxes[i], c = el('div', 'rc' + (bx ? (names[normName(bx.person)] > 1 ? ' dupe' : '') : ' miss')), im = el('div', 'im', bx ? 'Loading…' : 'Not done');
       c.appendChild(im); var t = el('div', 't');
       if (bx) { t.appendChild(el('b', '', 'with ' + bx.person)); var d = el('i', 'lvd'); d.style.background = lvInfo(bx.lv)[2]; t.appendChild(d);
@@ -290,8 +290,8 @@
     });
     $('rOk').style.display = $('rNo').style.display = p.done ? '' : 'none';
     var okN = FIN.filter(function (q) { return REVIEW[q.pid] === 'ok' && q.pid !== pid && q.done < p.done; }).length;
-    $('rOk').textContent = REVIEW[pid] === 'ok' ? '✅ Approved' : '✅ Approve as ' + pbPlace(okN) + ' place';
-    $('rNo').textContent = REVIEW[pid] === 'no' ? '❌ Marked not valid' : '❌ Not valid';
+    $('rOk').textContent = REVIEW[pid] === 'ok' ? 'Approved' : 'Approve as ' + pbPlace(okN) + ' place';
+    $('rNo').textContent = REVIEW[pid] === 'no' ? 'Marked not valid' : 'Not valid';
     $('rModal').style.display = 'flex';
   }
   $('rClose').onclick = function () { $('rModal').style.display = 'none'; };
@@ -317,7 +317,7 @@
         api({}, { action: 'clear', event: bingoEvent(E.event), pin: PIN }).then(function () { REVIEW = {}; saveJSON('rm-pb-review' + K, REVIEW); refresh(); }); }); }, 50); }); };
 
   // ON AIR + paint
-  var VIEWS = { title: '🎤 People Bingo title', hunt: '🧩 QR + leaderboard', win: '🏆 Champions' }, shown = '';
+  var VIEWS = { title: 'People Bingo title', hunt: 'QR + leaderboard', win: 'Champions' }, shown = '';
   function paint() {
     document.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === st.view); });
     document.querySelector('[data-view=win]').disabled = !st.podium.length;

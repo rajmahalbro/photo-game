@@ -62,13 +62,27 @@
   .m-zoom .view.enter{animation:zIn .5s cubic-bezier(0,0,.2,1) .35s both}
   @keyframes zOut{to{transform:scale(1.25);opacity:0;filter:blur(1vh)}}
   @keyframes zIn{from{transform:scale(.8);opacity:0;filter:blur(1vh)}}
-  .m-wipe .view.leave{animation:wHide 1s linear forwards}
-  .m-wipe .view.enter{animation:wShow 1s linear both}
+  .m-cover .view.leave{animation:wHide 1s linear forwards}
+  .m-cover .view.enter{animation:wShow 1s linear both}
   @keyframes wHide{0%,49%{visibility:visible}50%,100%{visibility:hidden}}
   @keyframes wShow{0%,49%{visibility:hidden}50%,100%{visibility:visible}}
   #curtain{position:fixed;inset:0;z-index:5;background:var(--accent);transform:translateX(-101%);pointer-events:none}
   #curtain.go{animation:curtain 1s cubic-bezier(.77,0,.18,1)}
   @keyframes curtain{0%{transform:translateX(-101%)}45%,55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+  /* More cover transitions in the theme colour: circle out, checkerboard, blinds, diamond */
+  #cover{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
+  #cover.go{display:block}
+  #cover .solid{position:absolute;inset:0;background:var(--accent)}
+  #cover.circle .solid{animation:cCircle 1s cubic-bezier(.77,0,.18,1) both}
+  @keyframes cCircle{0%{clip-path:circle(0% at 50% 50%)}45%,55%{clip-path:circle(75% at 50% 50%)}100%{clip-path:circle(0% at 50% 50%)}}
+  #cover.diamond .solid{animation:cDiamond 1s cubic-bezier(.77,0,.18,1) both}
+  @keyframes cDiamond{0%{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%)}45%,55%{clip-path:polygon(50% -55%,155% 50%,50% 155%,-55% 50%)}100%{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%)}}
+  #cover .tiles{position:absolute;inset:0;display:grid}
+  #cover .tiles i{background:var(--accent);transform:scale(0);animation:cTile .8s cubic-bezier(.65,0,.35,1) both}
+  #cover.checker .tiles i:nth-child(odd){background:color-mix(in srgb,var(--accent) 82%,#000)}
+  #cover.blinds .tiles i{transform:scaleX(0);animation-name:cBlind}
+  @keyframes cTile{0%{transform:scale(0) rotate(-90deg)}35%,65%{transform:scale(1.04) rotate(0)}100%{transform:scale(0) rotate(90deg)}}
+  @keyframes cBlind{0%{transform:scaleX(0)}35%,65%{transform:scaleX(1.04)}100%{transform:scaleX(0)}}
   .m-rise .view.leave>*{animation:rOut .3s cubic-bezier(.4,0,1,1) forwards}
   .m-rise .view.enter>*{animation:rIn .6s cubic-bezier(.34,1.56,.64,1) .3s both}
   .m-rise .view.enter>*:nth-child(2){animation-delay:.42s}
@@ -79,7 +93,7 @@
   .m-rise .view.enter #topRow>div:nth-child(3){animation-delay:.74s}
   @keyframes rOut{to{transform:translateY(-5vh);opacity:0}}
   @keyframes rIn{from{transform:translateY(12vh);opacity:0}}
-  @media (prefers-reduced-motion:reduce){.view.leave{display:none}.view.enter,.view.enter *{animation:none!important}#curtain{display:none}}
+  @media (prefers-reduced-motion:reduce){.view.leave{display:none}.view.enter,.view.enter *{animation:none!important}#curtain,#cover{display:none!important}}
   #qrView p{font-size:3.2vh;margin:3vh 0 0}
   #topView h2{font-size:6vh;margin-bottom:2vh}
   #topRow{flex:1;width:100%;display:grid;gap:2vw;min-height:0}
@@ -118,10 +132,10 @@
 </div>
 <div class="view" id="topView"><h2>Our Top 3 Tables</h2><div id="topRow"></div></div>
 <div id="backdrop"><i id="bdImg"></i></div>
-<div id="curtain"></div>
+<div id="curtain"></div><div id="cover"></div>
 <div id="hint">Click anywhere for full screen · controlled from the dashboard</div>
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script>
   var Q = new URLSearchParams(location.search);
   var PREVIEW = Q.get('preview') === '1', DEMO = Q.get('demo') === '1', demo = {};
@@ -148,7 +162,7 @@
   var lastQr = '', lastImg = '';
   function render() {
     var custom = cleanTheme(st.theme) === 'custom', img = custom && st.bgImg;
-    document.body.className = themeClass(st.theme, st.font) + ' m-' + cleanMotion(st.motion) + (img ? ' has-img' : '') + (st.view === 'blank' ? ' title' : '');
+    document.body.className = themeClass(st.theme, st.font) + ' m-' + cleanMotion(st.motion) + (COVERS.indexOf(cleanMotion(st.motion)) >= 0 ? ' m-cover' : '') + (img ? ' has-img' : '') + (st.view === 'blank' ? ' title' : '');
     applyCustom(document.body, custom ? st.custom : '');
     bgFx(st.event);
     var acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
@@ -182,9 +196,24 @@
     next.classList.add('on');
     if (!prev) return;
     prev.classList.add('leave'); next.classList.add('enter');
-    if (cleanMotion(st.motion) === 'wipe') { var c = $('curtain'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
+    var mo = cleanMotion(st.motion);
+    if (mo === 'wipe') { var c = $('curtain'); c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
+    else if (COVERS.indexOf(mo) >= 0) playCover(mo);
     clearTimeout(leaveT);
     leaveT = setTimeout(function () { prev.classList.remove('leave'); next.classList.remove('enter'); }, 1400);
+  }
+  // Cover transitions: tiles are laid out fresh each time; the stagger runs from one corner (checker) or left to right (blinds)
+  var coverT = 0;
+  function playCover(mo) {
+    var c = $('cover'); clearTimeout(coverT); c.className = ''; c.innerHTML = ''; void c.offsetWidth;
+    if (mo === 'checker' || mo === 'blinds') {
+      var cols = mo === 'checker' ? 16 : 10, rows = mo === 'checker' ? 9 : 1, g = document.createElement('div'); g.className = 'tiles';
+      g.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)'; g.style.gridTemplateRows = 'repeat(' + rows + ',1fr)';
+      for (var r = 0; r < rows; r++) for (var k = 0; k < cols; k++) { var t = document.createElement('i');
+        t.style.animationDelay = (((r + k) / (rows + cols - 2)) * 0.2).toFixed(3) + 's'; g.appendChild(t); }
+      c.appendChild(g);
+    } else c.innerHTML = '<div class="solid"></div>';
+    c.className = mo + ' go'; coverT = setTimeout(function () { c.className = ''; c.innerHTML = ''; }, 1100);
   }
   function isReddish(h) { var c = hexRgb(h); return c[0] > 150 && c[0] > c[1] * 1.8 && c[0] > c[2] * 1.5; }
   // Timer styles

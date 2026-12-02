@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Game Menu</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=4">
+<link rel="stylesheet" href="deck.css?v=6">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1100px;margin:0 auto}
@@ -189,9 +189,9 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script src="stage.js?v=6"></script>
-<script src="icons.js?v=1"></script>
+<script src="icons.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -238,7 +238,7 @@
   loadImg();
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
-    if (on) { $('demoFrame').src = 'screen.html?v=14&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+    if (on) { $('demoFrame').src = 'screen.html?v=15&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   $('setBtn').onclick = function () { openSet(true); };
   $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };
@@ -262,7 +262,7 @@
     list.forEach(function (m) {
       var b = el('button', 'opt'); b.dataset.v = m[0];
       var tx = el('div'); tx.appendChild(el('div', 'nm', m[2])); tx.appendChild(el('div', 'use', m[3]));
-      b.appendChild(el('span', 'em', m[1])); b.appendChild(tx);
+      b.appendChild(tx);
       b.onclick = function () { if (what === 'motion') motion = m[0]; else tstyle = m[0];
         try { localStorage.setItem(store, m[0]); } catch (x) {} lastDemo = what; paintOpts(); pushDemo(what); };
       $(box).appendChild(b);

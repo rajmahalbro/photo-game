@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=9">
-<link rel="stylesheet" href="deck.css?v=3">
+<link rel="stylesheet" href="deck.css?v=6">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
   .btn.sm{padding:9px 14px;font-size:15px}
@@ -149,8 +149,8 @@
     .dhead{padding:12px 14px 6px}.dprev{padding:6px 14px 10px}.dbody{padding:4px 14px 20px}
   }
 </style></head>
-<body class="deck">
-<div class="pin" id="pinBox">
+<body class="deck ic-line">
+<div class="pin" id="pinBox" style="display:none">
   <h1 class="display">Photo Game</h1>
   <p>Dashboard. Enter your PIN.</p>
   <input id="pin" type="password" inputmode="numeric">
@@ -162,9 +162,8 @@
   <header class="top">
     <h1 id="title"></h1>
     <div class="evbar">
-      <button class="btn sm ghost" id="evBtn" style="display:none">📂 Events</button>
-      <button class="btn sm ghost modebtn" id="modeBtn" title="Switch dark / light">🌙</button>
-      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer" hidden>⚙️ Settings</button>
+      <button class="btn sm ghost" id="evBtn" style="display:none">Events</button>
+      <button class="btn sm ghost" id="setBtn" aria-haspopup="dialog" aria-controls="drawer" style="display:none">Settings</button>
     </div>
   </header>
 
@@ -179,15 +178,15 @@
   <div class="main">
     <section class="card">
       <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
-      <button class="btn wide" id="openScreen">Open audience screen ↗</button>
+      <button class="btn wide ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button>
     </section>
 
     <section class="card ctl">
       <h3>Show on screen</h3>
       <div class="pads">
-        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#fff"/></svg></button>
-        <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k">📸</span><span class="tag">ON AIR</span><span class="nm">QR + timer</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
-        <button class="pad" data-view="top" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Top 3 reveal</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+        <button class="pad" data-view="blank" style="--c:var(--cyan)"><span class="k"><i data-ic="title"></i></span><span class="tag">ON AIR</span><span class="nm">Title</span><svg class="deco" viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#fff"/></svg></button>
+        <button class="pad" data-view="qr" style="--c:var(--red)"><span class="k"><i data-ic="qr"></i></span><span class="tag">ON AIR</span><span class="nm">QR + timer</span><svg class="deco" viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+        <button class="pad" data-view="top" style="--c:var(--yel)"><span class="k"><i data-ic="trophy"></i></span><span class="tag">ON AIR</span><span class="nm">Top 3 reveal</span><svg class="deco" viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
       </div>
             <h3>Timer</h3>
       <div id="clock">3:00</div>
@@ -286,8 +285,9 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script src="stage.js?v=6"></script>
+<script src="icons.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -333,9 +333,13 @@
       applyEvent(); paintView(); paintClock(); render(list); send();
       stageShow(stageSrc());   // the one venue screen switches to the photo game
       clearInterval(poll); poll = setInterval(refresh, 8000);
-    }).catch(function () { $('pinBox').style.display = 'block'; $('pinMsg').textContent = PIN ? 'Wrong PIN, try again.' : ''; });
+    }).catch(function (e) {
+      // The PIN lives on the Game Menu: a bad or missing one goes back there (a network blip just retries)
+      if (!/pin/i.test(String(e && e.message))) return setTimeout(start, 3000);
+      try { sessionStorage.removeItem('rm-pin'); } catch (x) {} location.replace('menu.html');
+    });
   }
-  if (PIN) start();
+  if (PIN) start(); else location.replace('menu.html');
 
   // Event switch
   // Events: remembered on this laptop, newest first
@@ -397,7 +401,7 @@
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     if (on) {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=14&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=15&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
       setTimeout(fitDemo, 60); $('setClose').focus();
     } else $('setBtn').focus();
   }
@@ -510,12 +514,12 @@
 
   // Screen window
   var screenWin = null;
-  function stageSrc() { return 'screen.html?v=14&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
+  function stageSrc() { return 'screen.html?v=15&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
   $('openScreen').onclick = function () {
     screenWin = openStage(stageSrc());
     setTimeout(send, 800);
   };
-  var VIEWS = { blank: ['🎤', 'Title'], qr: ['📸', 'QR + timer'], top: ['🏆', 'Top 3 reveal'] };
+  var VIEWS = { blank: ['Title'], qr: ['QR + timer'], top: ['Top 3 reveal'] };
   var NEXTV = { blank: 'qr', qr: 'top', top: 'blank' }, armTimer = null;
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.onclick = function () {
@@ -538,8 +542,7 @@
   }
   // Dark / Light
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
-  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
-  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); }   // Dark / Light is set in the Game Menu's Settings
   paintMode();
 
   // Timer
@@ -619,7 +622,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=14&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=15&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);
