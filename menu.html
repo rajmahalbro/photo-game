@@ -180,8 +180,8 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=12"></script>
-<script src="stage.js?v=4"></script>
+<script src="common.js?v=13"></script>
+<script src="stage.js?v=5"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -229,7 +229,7 @@
   loadImg();
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
-    if (on) { $('demoFrame').src = 'screen.html?v=13&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+    if (on) { $('demoFrame').src = 'screen.html?v=14&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   $('setBtn').onclick = function () { openSet(true); };
   $('setClose').onclick = $('scrim').onclick = function () { openSet(false); };

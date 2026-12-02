@@ -13,6 +13,7 @@
   /* Two slow stage spotlights sweeping from the top corners */
   .beam{position:fixed;top:-20vh;width:70vh;height:150vh;transform-origin:50% 0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
     background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 55%,transparent),transparent 75%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(1.2vh)}
+  body.has-bgfx .beam{display:none}
   .beam.l{left:5vw;animation:swingL 9s ease-in-out infinite}
   .beam.r{right:5vw;animation:swingR 11s ease-in-out infinite;background:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 55%,transparent),transparent 75%)}
   @keyframes swingL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(14deg)}}
@@ -39,7 +40,7 @@
   <p class="sub"><span>The game is being set up</span><span class="dots"><i></i><i></i><i></i></span></p>
 </div>
 <div id="hint">Click anywhere for full screen</div>
-<script src="common.js?v=12"></script>
+<script src="common.js?v=13"></script>
 <script>
   var Q = new URLSearchParams(location.search), ev = cleanEvent(Q.get('event')), theme = cleanTheme(Q.get('theme'));
   document.body.className = themeClass(theme, Q.get('font'));

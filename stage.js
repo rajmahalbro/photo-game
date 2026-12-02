@@ -30,7 +30,7 @@ function openStage(src) {
   try { if (w && (!w.location.href || w.location.href === 'about:blank')) w.location.href = 'stage.html?v=1'; } catch (x) {}
   return w;
 }
-function holdingSrc() { return 'holding.html?v=2&' + eventQuery(currentEvent()); }
+function holdingSrc() { return 'holding.html?v=3&' + eventQuery(currentEvent()); }
 // RM logo on every game dashboard: press and hold 1 second (a line draws around it) to go back to the Game Menu.
 (function () {
   if (/(menu|stage|holding)\.html$/.test(location.pathname) || typeof document === 'undefined') return;

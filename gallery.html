@@ -286,8 +286,8 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=12"></script>
-<script src="stage.js?v=4"></script>
+<script src="common.js?v=13"></script>
+<script src="stage.js?v=5"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -397,7 +397,7 @@
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     if (on) {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=13&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=14&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
       setTimeout(fitDemo, 60); $('setClose').focus();
     } else $('setBtn').focus();
   }
@@ -510,7 +510,7 @@
 
   // Screen window
   var screenWin = null;
-  function stageSrc() { return 'screen.html?v=13&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
+  function stageSrc() { return 'screen.html?v=14&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
   $('openScreen').onclick = function () {
     screenWin = openStage(stageSrc());
     setTimeout(send, 800);
@@ -619,7 +619,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=13&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=14&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

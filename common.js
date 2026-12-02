@@ -73,7 +73,9 @@ var BGS = [
   ['dust', 'Floating dust', 'Tiny specks drifting through the light.'],
   ['smoke', 'Silk smoke', 'Soft ribbons of smoke curling slowly.'],
   ['streaks', 'Light streaks', 'Diagonal beams gliding across.'],
-  ['liquid', 'Liquid glow', 'A slow, flowing glow.']
+  ['liquid', 'Liquid glow', 'A slow, flowing glow.'],
+  ['tunnel', 'Neon tunnel', 'Rings pulsing out from the centre.'],
+  ['waves', 'Soft waves', 'Gentle colour waves drifting by.']
 ];
 function cleanBg(b) { return BGS.some(function (x) { return x[0] === b; }) ? b : 'dust'; }
 function eventBg(ev) { try { return cleanBg(localStorage.getItem('rm-bg:' + cleanEvent(ev))); } catch (x) { return 'dust'; } }
@@ -102,6 +104,7 @@ function bgFx(ev) {
   var v = w.firstChild, src = kind === 'none' ? '' : kind;
   w.classList.toggle('lite', isLightColour(getComputedStyle(document.body).getPropertyValue('--bg') || getComputedStyle(document.body).backgroundColor));
   w.classList.toggle('off', !src);
+  document.body.classList.toggle('has-bgfx', !!src);   // screens drop their own spotlights so the background stays just a background
   if (src && v.dataset.k !== src) { v.dataset.k = src; v.innerHTML = bgSources(src); v.load(); var pr = v.play(); if (pr) pr.catch(function () {}); }
   if (!src && v.dataset.k) { v.dataset.k = ''; v.pause(); v.innerHTML = ''; v.load(); }
 }
