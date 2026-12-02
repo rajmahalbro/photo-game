@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=3">
+<link rel="stylesheet" href="deck.css?v=6">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1320px;margin:0 auto}
@@ -47,16 +47,16 @@
   .hide{display:none!important}
   kbd{font:700 12px var(--body);background:var(--panel2);border-radius:6px;padding:2px 6px}
 </style></head>
-<body class="deck">
+<body class="deck ic-line">
 <div class="wrap">
   <header class="top">
     <h1><span class="mark">RM</span><span class="ev"><span id="hTitle"></span><small id="hSub"></small></span></h1>
-    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+    
   </header>
   <nav class="tabs">
-    <button class="tab on" data-tab="Draw">🎲 Draw</button>
-    <button class="tab" data-tab="Names">📋 Names <span id="tabN"></span></button>
-    <button class="tab" data-tab="Winners">🏆 Winners <span id="tabW"></span></button>
+    <button class="tab on" data-tab="Draw"><i data-ic="dice"></i>Draw</button>
+    <button class="tab" data-tab="Names"><i data-ic="list"></i>Names <span id="tabN"></span></button>
+    <button class="tab" data-tab="Winners"><i data-ic="trophy"></i>Winners <span id="tabW"></span></button>
   </nav>
 
   <!-- ===== DRAW ===== -->
@@ -69,15 +69,15 @@
     <div class="main">
       <section class="card">
         <div class="prev" id="prev"><span class="badge2" id="liveBadge">PREVIEW · SCREEN NOT OPEN</span><iframe id="prevFrame" title="Audience screen preview" tabindex="-1"></iframe></div>
-        <button class="btn wide" id="openScreen">Open audience screen ↗</button>
+        <button class="btn wide ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button>
       </section>
 
       <section class="card ctl">
         <h3>Show on screen</h3>
         <div class="pads">
-          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k">🎤</span><span class="tag">ON AIR</span><span class="nm">Title</span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
-          <button class="pad" data-view="play" style="--c:var(--red)"><span class="k">🎲</span><span class="tag">ON AIR</span><span class="nm">The game</span><svg viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
-          <button class="pad" data-view="winner" style="--c:var(--yel)"><span class="k">🏆</span><span class="tag">ON AIR</span><span class="nm">Winner card</span><svg viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="title" style="--c:var(--cyan)"><span class="k"><i data-ic="title"></i></span><span class="tag">ON AIR</span><span class="nm">Title</span><svg class="deco" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff"/></svg></button>
+          <button class="pad" data-view="play" style="--c:var(--red)"><span class="k"><i data-ic="dice"></i></span><span class="tag">ON AIR</span><span class="nm">The game</span><svg class="deco" viewBox="0 0 100 100"><path d="M50 6l11 27 29 2-22 19 7 29-25-16-25 16 7-29-22-19 29-2z" fill="#fff"/></svg></button>
+          <button class="pad" data-view="winner" style="--c:var(--yel)"><span class="k"><i data-ic="trophy"></i></span><span class="tag">ON AIR</span><span class="nm">Winner card</span><svg class="deco" viewBox="0 0 100 100"><path d="M24 14h52v18a26 26 0 0 1-52 0zM40 66h20v12H40zM30 80h40v10H30z" fill="#fff"/></svg></button>
         </div>
         <h3>Prize for this draw</h3>
         <div class="field"><input id="prize" maxlength="60" aria-label="Prize for this draw"></div>
@@ -141,8 +141,9 @@
 <div class="modal" id="cModal"><div class="box"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn ghost" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=13"></script>
-<script src="stage.js?v=5"></script>
+<script src="common.js?v=14"></script>
+<script src="stage.js?v=6"></script>
+<script src="icons.js?v=2"></script>
 <script src="draw.js?v=2"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
@@ -185,8 +186,7 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); }); }
   document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
-  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
-  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); }   // Dark / Light is set in the Game Menu's Settings
   paintMode();
 
   // ---------- View pads ----------
@@ -280,7 +280,7 @@
     WINNERS.slice().reverse().forEach(function (w, j) { var i = WINNERS.length - 1 - j, r = el('div', 'li' + (w.ns ? ' ns' : ''));
       r.appendChild(el('span', 'no', i + 1)); var nm = el('div', 'nm'); nm.appendChild(el('b', '', w.n));
       nm.appendChild(el('small', '', [w.d, w.prize, w.game, new Date(w.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')));
-      r.appendChild(nm); var b = el('button', 'btn sm ' + (w.ns ? 'on' : 'ghost'), w.ns ? 'No-show ✓' : 'No-show');
+      r.appendChild(nm); var b = el('button', 'btn sm ' + (w.ns ? 'on' : 'ghost'), w.ns ? 'No-show' : 'No-show');
       b.onclick = function () { w.ns = !w.ns; save('rm-draw-winners', WINNERS); paintLists(); }; r.appendChild(b); $('wList').appendChild(r); });
   }
 
@@ -290,14 +290,14 @@
   function airText() {
     var g = GAMES[st.game];
     if (st.view === 'title') return [g.name + ' · title', 'Show the game'];
-    if (st.view === 'winner') return ['🏆 Winner: ' + (st.winner ? st.winner.n : '-'), 'Title, then next draw'];
+    if (st.view === 'winner') return ['Winner: ' + (st.winner ? st.winner.n : '-'), 'Title, then next draw'];
     if (st.game === 'race') { var s = raceState();
-      return s === 'none' ? ['🏁 Race · empty track', 'Line up racers'] : s === 'ready' ? ['🏁 Racers on the start line', 'Start race'] :
-             s === 'running' ? ['🏁 RACING', 'Wait for the finish'] : ['🏁 Finished · ' + st.race.names[st.race.win].n, 'Winner card']; }
-    if (st.game === 'env') { var e = st.env; if (!e) return ['✉️ Envelope wall · not set up', 'Set up the wall'];
-      if (e.armed >= 0) return ['✉️ Envelope ' + (e.armed + 1) + ' wiggling', 'Tap it again to open'];
-      if (e.focus >= 0) return ['✉️ Envelope ' + (e.focus + 1) + ' · ' + e.slots[e.focus].text, 'Winner card or next envelope'];
-      return ['✉️ Envelope wall', 'Pick an envelope']; }
+      return s === 'none' ? ['Race · empty track', 'Line up racers'] : s === 'ready' ? ['Racers on the start line', 'Start race'] :
+             s === 'running' ? ['RACING', 'Wait for the finish'] : ['Finished · ' + st.race.names[st.race.win].n, 'Winner card']; }
+    if (st.game === 'env') { var e = st.env; if (!e) return ['Envelope wall · not set up', 'Set up the wall'];
+      if (e.armed >= 0) return ['Envelope ' + (e.armed + 1) + ' wiggling', 'Tap it again to open'];
+      if (e.focus >= 0) return ['Envelope ' + (e.focus + 1) + ' · ' + e.slots[e.focus].text, 'Winner card or next envelope'];
+      return ['Envelope wall', 'Pick an envelope']; }
   }
   function paint() {
     $('hTitle').textContent = E.event; $('hSub').textContent = GAMES[GAME].name + ' · Lucky Draw' + ' · work in progress';
@@ -318,7 +318,7 @@
       rs === 'running' ? 'Racing… <b>' + Math.max(0, Math.ceil((r.startAt + r.dur * 1000 - Date.now()) / 1000)) + 's</b>' : 'Winner: <b></b>';
     if (rs === 'done') $('rStat').querySelector('b').textContent = r.names[r.win].n;
     $('rGo').disabled = $('rLine').disabled = rs === 'running';
-    $('rGo').textContent = rs === 'ready' ? 'Start race 🏁' : rs === 'done' ? 'New race 🏁' : 'Start race 🏁';
+    $('rGo').textContent = rs === 'ready' ? 'Start race' : rs === 'done' ? 'New race' : 'Start race';
     // envelopes mini wall
     var e = st.env; $('eMini').innerHTML = '';
     if (e) $('eMini').style.gridTemplateColumns = 'repeat(' + (e.count <= 12 ? 4 : e.count <= 20 ? 5 : 6) + ',minmax(0,1fr))'; $('eHide').classList.toggle('hide', !(e && e.focus >= 0));

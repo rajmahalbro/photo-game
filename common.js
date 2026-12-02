@@ -54,6 +54,10 @@ function fmtTime(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
 // Screen transitions + timer styles (chosen in the dashboard's Settings tab, saved per laptop)
 var MOTIONS = [
   ['wipe', '🟥', 'Red curtain', 'A curtain in your theme colour sweeps across.'],
+  ['circle', '', 'Circle out', 'A circle bursts out from the centre, then opens on the new screen.'],
+  ['checker', '', 'Checkerboard', 'Squares flip in across the screen, then flip away.'],
+  ['blinds', '', 'Blinds', 'Vertical strips close like blinds, then open again.'],
+  ['diamond', '', 'Diamond', 'A diamond grows from the centre, then shrinks away.'],
   ['slide', '➡️', 'Slide', 'The new screen pushes the old one off.'],
   ['zoom', '🔍', 'Zoom through', 'The old screen zooms away, then the new one flies in.'],
   ['rise', '⬆️', 'Rise up', 'The old screen drops away, then pieces pop up one by one.']
@@ -64,6 +68,7 @@ var TIMERS = [
   ['fuse', '🔥', 'Burning fuse', 'A flame burns down the fuse.'],
   ['led', '🚨', 'Game-show LED', 'Glowing digits, like a studio countdown.']
 ];
+var COVERS = ['wipe', 'circle', 'checker', 'blinds', 'diamond'];   // transitions that cover the screen in the theme colour, swap, then uncover
 function cleanMotion(m) { return MOTIONS.some(function (x) { return x[0] === m; }) ? m : 'wipe'; }
 function cleanTimer(t) { return TIMERS.some(function (x) { return x[0] === t; }) ? t : 'flip'; }
 // Moving backgrounds (Raj's own clips, stored greyscale in bg/). Tinted with the theme colour on the screen, kept subtle.

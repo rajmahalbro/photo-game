@@ -151,3 +151,15 @@ body.deck{--gap:16px}
 .deck .air .now span{font-size:24px;font-weight:700}
 .deck #clock{font-size:52px;font-weight:700}
 .deck .pad .k{font-family:var(--body)}
+
+/* Pads match the Game Menu tiles: icon in a soft badge, no big shapes bleeding off the edge */
+.deck .pad{box-shadow:none}
+.deck .pad svg.deco{display:none}
+.deck .pad .k{width:34px;height:34px;border-radius:10px;background:#ffffff40;display:grid;place-items:center;transition:transform .5s var(--spring)}
+.deck .pad .k svg.ic,.deck .pad.on .k svg.ic{position:static;width:20px;height:20px;opacity:1;transform:none}
+.deck .pad.on{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--c)}
+.deck .pad.on .k,.deck .pad:hover .k{transform:rotate(-10deg) scale(1.08)}
+.deck .btn.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.deck .btn.wide.ibtn{display:flex}
+.deck .ibtn .ic{width:18px;height:18px}
+.deck .tab .ic{width:17px;height:17px;margin-right:6px;vertical-align:-3px}

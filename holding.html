@@ -22,13 +22,19 @@
   .kicker{font:700 2.8vh var(--body);letter-spacing:.7vh;text-transform:uppercase;color:var(--muted);margin:0 0 3vh}
   h1{font-family:var(--display);font-weight:var(--dw);font-size:10vh;line-height:1.05;margin:0;color:var(--accent);max-width:80vw}
   h1 span{display:inline-block;animation:rise 1s cubic-bezier(.34,1.56,.64,1) both}
-  .sub{font:600 3.6vh var(--body);margin:4vh 0 0;display:flex;align-items:center;gap:2vh}
-  .dots{display:inline-flex;gap:1vh}
-  .dots i{width:1.4vh;height:1.4vh;border-radius:50%;background:var(--accent);animation:dot 1.4s ease-in-out infinite}
-  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-  @keyframes dot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-1.4vh);opacity:1}}
+  /* Fluid loader: blobs that melt into each other (SVG "goo" filter), in the theme colours */
+  .loader{width:28vh;height:28vh;margin-top:4vh}
+  .loader g.goo{filter:url(#goo)}
+  .loader circle{transform-origin:100px 100px}
+  .loader .b1{fill:var(--accent);animation:orbit 3.2s cubic-bezier(.6,0,.4,1) infinite}
+  .loader .b2{fill:var(--accent);animation:orbit 3.2s cubic-bezier(.6,0,.4,1) infinite -.8s}
+  .loader .b3{fill:var(--accent2);animation:orbit 3.2s cubic-bezier(.6,0,.4,1) infinite -1.6s}
+  .loader .b4{fill:var(--accent2);animation:orbit 3.2s cubic-bezier(.6,0,.4,1) infinite -2.4s}
+  .loader .core{fill:var(--accent);animation:breathe 1.6s ease-in-out infinite}
+  @keyframes orbit{0%{transform:rotate(0) translateX(0)}35%{transform:rotate(126deg) translateX(52px)}65%{transform:rotate(234deg) translateX(52px)}100%{transform:rotate(360deg) translateX(0)}}
+  @keyframes breathe{50%{transform:scale(.72)}}
   @keyframes rise{0%{transform:translateY(6vh);opacity:0}100%{transform:none;opacity:1}}
-  @media (prefers-reduced-motion:reduce){.beam,.dots i,h1 span{animation:none}}
+  @media (prefers-reduced-motion:reduce){.beam,.loader *,h1 span{animation:none}}
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
 </style></head>
 <body class="p-raj f-unbounded">
@@ -37,10 +43,13 @@
 <div class="wrap">
   <p class="kicker" id="ev"></p>
   <h1 id="head"></h1>
-  <p class="sub"><span>The game is being set up</span><span class="dots"><i></i><i></i><i></i></span></p>
+  <svg class="loader" viewBox="0 0 200 200" role="img" aria-label="Loading">
+    <defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs>
+    <g class="goo"><circle class="core" cx="100" cy="100" r="30"/><circle class="b1" cx="100" cy="100" r="20"/><circle class="b2" cx="100" cy="100" r="17"/>
+      <circle class="b3" cx="100" cy="100" r="19"/><circle class="b4" cx="100" cy="100" r="15"/></g></svg>
 </div>
 <div id="hint">Click anywhere for full screen</div>
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script>
   var Q = new URLSearchParams(location.search), ev = cleanEvent(Q.get('event')), theme = cleanTheme(Q.get('theme'));
   document.body.className = themeClass(theme, Q.get('font'));
