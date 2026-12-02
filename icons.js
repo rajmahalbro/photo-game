@@ -38,10 +38,10 @@ var ICONS = {
   warn: '<path class="f" d="M12 3.8l9 15.7H3z"/><path d="M12 10v4M12 17h.01"/>',
   users: '<circle class="f" cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6"/>'
 };
-// Temporary PartyBox mark: an open box with confetti popping out (white on the red tile)
-var PB_LOGO = '<svg class="pbl" viewBox="0 0 40 40" aria-label="PartyBox"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
-  '<path d="M10 20h20v11a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z"/><path d="M8.5 20l3.5-4.5M31.5 20L28 15.5"/></g>' +
-  '<circle cx="15" cy="10" r="2" fill="#ffd23f"/><rect x="19" y="5" width="3.4" height="3.4" rx=".8" fill="#3be8ff" transform="rotate(20 20.7 6.7)"/><path d="M25 11.5l2.6-2.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+// PartyBox mark (temporary, Raj picked the Disco Box): a cube with a starburst, white on the red tile
+var PB_LOGO = '<svg class="pbl" viewBox="0 0 40 40" aria-label="PartyBox"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">' +
+  '<path d="M20 12l9 4.5v10L20 31l-9-4.5v-10z"/><path d="M11 16.5l9 4.5 9-4.5M20 21v10"/></g>' +
+  '<path d="M30 6v5M27.5 8.5h5" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="8" r="1.6" fill="#3be8ff"/></svg>';
 function icon(name, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
 }

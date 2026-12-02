@@ -2,7 +2,7 @@
 var EXEC = 'https://script.google.com/macros/s/AKfycbwQ655otHkKiDgf3yTFR2SjloXX1K-gqqN3W__pvFCsiYKw5GhkcxPbwVb7eNDvDoTc/exec';
 // Colour palettes: id, name, good for, swatches [bg, ink, accent, accent2], default font
 var PALETTES = [
-  ['raj', 'Raj Mahal', 'Default house theme', ['#0b0b0e', '#f6f4ef', '#ff2d3d', '#3be8ff'], 'unbounded', '🎤'],
+  ['raj', 'PartyBox', 'The house look: any party', ['#0b0b0e', '#f6f4ef', '#ff2d3d', '#3be8ff'], 'unbounded', '🎤'],
   ['retro', 'Retro Disco', 'Retro, 70s–90s nights', ['#1d1433', '#fff6e5', '#ff8a1f', '#19c3b1'], 'righteous', '🕺'],
   ['glitz', 'Glitz Gala', 'Awards, galas, black tie', ['#070605', '#fbf3dc', '#e2b84a', '#f7e3a1'], 'cinzel', '🥂'],
   ['midnight', 'Midnight Silver', 'Corporate formal, tech', ['#0b1530', '#eef2fa', '#c7d0e0', '#5b8cff'], 'bebas', '✨'],
@@ -27,6 +27,9 @@ var FONTS = [
   ['pacifico', 'Pacifico + Poppins', 'Retro script', 'Pacifico', 400],
   ['poppins', 'Poppins', 'Friendly, family day', 'Poppins', 700]
 ];
+// The colourways offered in the Game Menu (others stay available by link for older events)
+var COLOURWAYS = [['raj', 'Any party, the house look'], ['glitz', 'Awards nights, galas, black tie'], ['retro', 'Retro, 70s to 90s, themed nights'],
+  ['red', 'Chinese New Year, Deepavali'], ['emerald', 'Hari Raya, garden and green themes'], ['blush', 'Weddings, D&D, launches']];
 function findP(id) { for (var i = 0; i < PALETTES.length; i++) if (PALETTES[i][0] === id) return PALETTES[i]; return null; }
 function findF(id) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === id) return FONTS[i]; return null; }
 function cleanEvent(s) { return (String(s || '').replace(/[^\w &'().-]/g, '').trim().slice(0, 60)) || 'My Event'; }

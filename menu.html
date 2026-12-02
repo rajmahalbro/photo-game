@@ -89,8 +89,23 @@
   .sb{display:none;padding:0 16px 16px}
   .sec.open .sb{display:block;animation:secIn .35s ease-out}
   @keyframes secIn{from{opacity:0;transform:translateY(-6px)}}
-  .thm{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .thumb{flex:none;width:150px;aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;box-shadow:0 0 0 2px var(--edge)}
+  /* Look: colourway cards, each a tiny screen in its own colours */
+  .cws{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cw{border:0;padding:0;border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;font-family:var(--body);
+    box-shadow:0 0 0 2px transparent;transition:box-shadow .25s,transform .4s cubic-bezier(.22,1,.36,1)}
+  .cw:hover{transform:translateY(-2px)}
+  .cw.on{box-shadow:0 0 0 3px var(--ink)}
+  .cw .mini{position:relative;aspect-ratio:16/8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .cw .mini b{font-size:19px;line-height:1}
+  .cw .mini span{display:flex;gap:4px}.cw .mini span i{width:18px;height:5px;border-radius:3px}
+  .cw .mini .tick{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:none;place-items:center}
+  .cw .tick .ic{width:14px;height:14px;stroke-width:2.4}
+  .cw.on .mini .tick{display:grid}
+  .cw .nm{padding:9px 12px 11px}.cw .nm b{display:block;font:700 14px var(--body)}.cw .nm small{display:block;color:var(--sub);font-size:12px;line-height:1.3;margin-top:2px}
+  .cli{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:10px;box-shadow:0 0 0 2px transparent}
+  .cli.on{box-shadow:0 0 0 3px var(--ink)}
+  .cli .ct{flex:1;min-width:0}.cli .ct b{display:block;font-size:14px}.cli .ct .muted{font-size:12px;line-height:1.3}
+  .thumb{flex:none;width:74px;aspect-ratio:16/9;border-radius:8px;background:var(--panel2) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--edge)}
   .sw4{display:flex;gap:6px;margin-top:8px}
   .sw4 i{width:22px;height:22px;border-radius:8px;box-shadow:inset 0 0 0 1px #8885}
   .thbtns{display:flex;gap:8px;flex-wrap:wrap}
@@ -155,10 +170,13 @@
     <section class="sec open">
       <button class="sh"><i data-ic="palette"></i><span class="st">Look</span><span class="sv" id="svLook"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb">
-        <div class="thm"><div class="thumb" id="thThumb"></div><div><b id="themeName"></b><div class="sw4" id="thDots"></div></div></div>
-        <div class="thbtns">
-          <button class="btn sm primary ibtn" id="upBtn"><i data-ic="upload"></i><span>Upload holding screen</span></button>
-          <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
+        <p class="lab" style="margin-top:4px">Pick a colourway</p>
+        <div class="cws" id="cwGrid"></div>
+        <p class="lab">Or match the client</p>
+        <div class="cli" id="cliRow">
+          <div class="thumb" id="thThumb"></div>
+          <div class="ct"><b id="cliName">Client's own colours</b><span class="muted">Upload their holding screen and we pick up its colours.</span></div>
+          <button class="btn sm ibtn" id="upBtn"><i data-ic="upload"></i><span>Upload</span></button>
         </div>
         <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
         <input type="file" id="upFile" accept="image/*" hidden>
@@ -200,9 +218,9 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=14"></script>
-<script src="stage.js?v=6"></script>
-<script src="icons.js?v=3"></script>
+<script src="common.js?v=15"></script>
+<script src="stage.js?v=7"></script>
+<script src="icons.js?v=4"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -305,11 +323,21 @@
     var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0]; b.style.fontFamily = "'" + findF(f[0])[3] + "'";
     b.onclick = function () { E.font = f[0]; saveLook(); }; $('feelOpts').appendChild(b);
   });
-  $('themeReset').onclick = function () {
-    ask2('Switch back to the Raj Mahal theme?', 'Every game’s screen and guests’ phones for ' + E.event + ' will use the Raj Mahal theme.', 'Yes, switch', function () {
-      E.theme = 'raj'; E.font = 'unbounded'; E.custom = ''; bgImg = ''; $('upMsg').textContent = ''; saveLook(); }); };
+  COLOURWAYS.forEach(function (c) {
+    var P = findP(c[0]), F = findF(P[4]), b = el('button', 'cw'); b.dataset.cw = c[0];
+    var m = el('div', 'mini'); m.style.background = P[3][0]; m.style.color = P[3][2];
+    var t = el('b', '', 'Aa'); t.style.fontFamily = "'" + F[3] + "'"; t.style.fontWeight = F[4]; m.appendChild(t);
+    var dots = el('span'); [P[3][2], P[3][3], P[3][1]].forEach(function (x) { var i = el('i'); i.style.background = x; dots.appendChild(i); }); m.appendChild(dots);
+    var tk = el('span', 'tick'); tk.innerHTML = icon('check'); m.appendChild(tk);
+    var nm = el('div', 'nm'); nm.appendChild(el('b', '', P[1])); nm.appendChild(el('small', '', c[1]));
+    b.appendChild(m); b.appendChild(nm);
+    b.onclick = function () { if (E.theme === c[0]) return;
+      ask2('Switch to ' + P[1] + '?', 'Every game’s screen and guests’ phones for ' + E.event + ' will change to these colours.', 'Yes, switch', function () {
+        E.theme = c[0]; E.font = P[4]; E.custom = ''; bgImg = ''; $('upMsg').textContent = ''; saveLook(); }); };
+    $('cwGrid').appendChild(b);
+  });
   $('upBtn').onclick = function () {
-    if (E.theme === 'raj') return $('upFile').click();
+    if (E.theme !== 'custom') return $('upFile').click();
     ask2('Replace this theme?', 'Pick a new image and every game for ' + E.event + ' will change to its colours.', 'Pick an image', function () { $('upFile').click(); }); };
   $('upFile').onchange = function () {
     var f = this.files && this.files[0]; this.value = ''; if (!f) return;
@@ -331,13 +359,12 @@
   };
   function paintOpts() {
     var custom = E.theme === 'custom', sw = swatches();
-    $('themeName').textContent = custom ? 'Client theme (from your upload)' : findP(E.theme)[1] + (E.theme === 'raj' ? ' (default)' : '');
-    $('thDots').innerHTML = ''; sw.forEach(function (c) { var i = el('i'); i.style.background = c; $('thDots').appendChild(i); });
-    $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : ''; $('thThumb').style.backgroundColor = sw[0];
+    document.querySelectorAll('.cw').forEach(function (b) { b.classList.toggle('on', b.dataset.cw === E.theme); });
+    $('cliRow').classList.toggle('on', custom); $('cliName').textContent = custom ? 'Client’s colours (in use)' : 'Client’s own colours';
+    $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : '';
     $('feelBox').style.display = custom ? '' : 'none';
     $('svLook').textContent = lookName();
-    $('upBtn').lastChild.textContent = custom ? 'Upload a different image' : 'Upload holding screen';
-    $('themeReset').style.display = E.theme === 'raj' ? 'none' : '';
+    $('upBtn').lastChild.textContent = custom ? 'Replace' : 'Upload';
     document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === E.font); });
     $('svMotion').textContent = MOTIONS.filter(function (m) { return m[0] === motion; })[0][2];
     $('svTimer').textContent = TIMERS.filter(function (m) { return m[0] === tstyle; })[0][2];
