@@ -13,6 +13,8 @@ var PALETTES = [
   ['neon', 'Neon Night', 'Parties, Y2K, music', ['#0a0614', '#ffffff', '#ff2fa8', '#21e6ff'], 'bungee', '🪩'],
   ['retronights', 'Retro Nights', 'Neon 70s–90s, disco, arcade', ['#0b0a36', '#ffffff', '#f7e06a', '#2ee6ff'], 'pacifico', '🪩'],
   ['noir', 'Hollywood Noir', 'Gatsby, movie night', ['#0a0a0a', '#ffffff', '#ffffff', '#9e9e9e'], 'playfair', '🎬'],
+  ['xmas', 'Christmas', 'Christmas parties, December', ['#0f2b1e', '#fff8ec', '#e63946', '#f2c14e'], 'playfair', ''],
+  ['cola', 'Cola Blue', 'Bold blue, red and white (Pepsi-inspired)', ['#00205b', '#ffffff', '#e32934', '#4aa3ff'], 'bebas', ''],
   ['custom', 'Client theme', 'From the client\u2019s holding screen', ['#0b0b0e', '#f6f4ef', '#ff2d3d', '#3be8ff'], 'unbounded', '✨']
 ];
 // Font pairings: id, name, good for, title font, title weight
@@ -28,8 +30,7 @@ var FONTS = [
   ['poppins', 'Poppins', 'Friendly, family day', 'Poppins', 700]
 ];
 // The colourways offered in the Game Menu (others stay available by link for older events)
-var COLOURWAYS = [['raj', 'Any party, the house look'], ['glitz', 'Awards nights, galas, black tie'], ['retro', 'Retro, 70s to 90s, themed nights'],
-  ['red', 'Chinese New Year, Deepavali'], ['emerald', 'Hari Raya, garden and green themes'], ['blush', 'Weddings, D&D, launches']];
+var COLOURWAYS = [['raj', 'Any party'], ['xmas', 'December parties'], ['cola', 'Bold blue and red']];
 function findP(id) { for (var i = 0; i < PALETTES.length; i++) if (PALETTES[i][0] === id) return PALETTES[i]; return null; }
 function findF(id) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === id) return FONTS[i]; return null; }
 function cleanEvent(s) { return (String(s || '').replace(/[^\w &'().-]/g, '').trim().slice(0, 60)) || 'My Event'; }

@@ -9,6 +9,7 @@ var ICONS = {
   mode: '<circle cx="12" cy="12" r="8.5"/><path class="f" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/>',
   screen: '<rect class="f" x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8.5 21h7M12 17v4"/><path d="M10 8.5h4.5V13M14.5 8.5L9.5 13.5"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowl: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   camera: '<path class="f" d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -59,5 +60,14 @@ function paintIcons(root) {
     '.mark .pbl{width:78%;height:78%}.deck .mark{font-size:0}' +
     'i[data-ic]{font-style:normal;display:inline-flex;align-items:center;justify-content:center}';
   document.head.appendChild(css);
-  if (document.readyState !== 'loading') paintIcons(); else document.addEventListener('DOMContentLoaded', function () { paintIcons(); });
+  // Small legal line at the foot of every PartyBox dashboard
+  function legal() {
+    if (!document.body.classList.contains('deck') || document.querySelector('.legal')) return;
+    var f = document.createElement('footer'); f.className = 'legal';
+    f.textContent = '\u00a9 ' + new Date().getFullYear() + ' Raj Mahal. All rights reserved. Raj Mahal PartyBox, its games, designs and content belong to Raj Mahal. For authorised event use only. Guest photos are used only for the event they were taken at.';
+    document.body.appendChild(f);
+  }
+  css.textContent += '.legal{max-width:1100px;margin:28px auto 18px;padding:14px 0 0;border-top:1px solid var(--edge);text-align:center;font:500 11.5px/1.5 var(--body);color:var(--sub);opacity:.75}';
+  function boot() { paintIcons(); legal(); }
+  if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();

@@ -53,6 +53,12 @@ function holdingSrc() { return 'holding.html?v=5&' + eventQuery(currentEvent());
   ['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { window.addEventListener(ev, stop); });
   document.addEventListener('pointerleave', stop);
   document.addEventListener('pointerout', function (e) { if (on && !on.contains(e.relatedTarget)) stop(); });
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.deck .mark').forEach(function (m) { m.title = 'Hold 1 second for the Game Menu'; }); });
+  // Back arrow to the Game Menu, top left before the logo (where people look for "back")
+  css.textContent += '.deck .backmenu{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border:0;border-radius:12px;background:var(--panel2);color:var(--ink);font:700 14px var(--body);cursor:pointer;text-decoration:none}' +
+    '.deck .backmenu:hover{background:var(--edge)}.deck .backmenu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
+  function addBack() {
+    var top = document.querySelector('header.top');
+    if (top && !/menu\.html/.test(location.pathname) && !top.querySelector('.backmenu')) top.insertAdjacentHTML('afterbegin', '<a class="backmenu" href="menu.html" title="Back to the Game Menu"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Menu</a>');
+  }
+  if (document.readyState !== 'loading') addBack(); else document.addEventListener('DOMContentLoaded', addBack);
 })();
