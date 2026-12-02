@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>Table Photo</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=10">
-<script src="common.js?v=17"></script>
+<link rel="stylesheet" href="theme.css?v=11">
+<script src="common.js?v=18"></script>
 
 <style>
   /* Guest page: everything fits one phone screen, no scrolling. The photo box takes whatever space is left. */
@@ -13,7 +13,7 @@
     padding:max(18px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
   .head{flex:none}
   .event{color:var(--muted);font:700 11px var(--body);text-transform:uppercase;letter-spacing:2px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  h1{font-size:clamp(24px,7.4vw,30px);line-height:1.1;margin:0;color:var(--accent)}
+  h1{font-size:clamp(24px,7.4vw,30px);line-height:1.1;margin:0;color:var(--ink)}
   .tbl{flex:none;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:6px 6px 6px 16px;border:2px solid transparent;transition:border-color .2s}
   .tbl:focus-within{border-color:var(--accent)}
   .tbl label{flex:1;text-align:left;font:700 16px var(--body);color:var(--ink);margin:0}
@@ -26,9 +26,9 @@
     box-shadow:inset 4px 0 0 var(--accent);animation:pop .35s ease-out}
   .idea.on{display:block}
   .idea .ih{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-  .idea small{font:800 11px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+  .idea small{font:800 11px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
   .idea p{margin:0;font:700 17px/1.3 var(--body);color:var(--ink)}
-  .idea button{flex:none;background:none;border:0;padding:6px 0 6px 8px;color:var(--accent2);font:800 13px var(--body);cursor:pointer;min-height:32px}
+  .idea button{flex:none;background:none;border:0;padding:6px 0 6px 8px;color:var(--ink);text-decoration:underline;font:800 13px var(--body);cursor:pointer;min-height:32px}
   @keyframes pop{from{transform:scale(.97);opacity:0}}
   .pick{flex:1;min-height:110px;position:relative;border:2px dashed color-mix(in srgb,var(--muted) 70%,transparent);border-radius:16px;background:var(--card);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;cursor:pointer}

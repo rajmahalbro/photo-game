@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photo Game Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=10">
-<link rel="stylesheet" href="deck.css?v=6">
+<link rel="stylesheet" href="theme.css?v=11">
+<link rel="stylesheet" href="deck.css?v=7">
 <style>
   .btn{width:auto;padding:12px 18px;font-size:16px;display:inline-block}
   .btn.sm{padding:9px 14px;font-size:15px}
@@ -12,14 +12,14 @@
   .btn.danger{background:#e5484d;color:#fff}
   .wrap{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
   .top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
-  .top h1{margin:0;font-size:28px;color:var(--accent)}
+  .top h1{margin:0;font-size:28px;color:var(--ink)}
   .evbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .evlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:0 0 16px;text-align:left}
   .evrow{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
   .evrow .nm{flex:1;min-width:0}
   .evrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .evrow small{color:var(--muted)}
-  .evrow .cur{font:700 12px var(--body);letter-spacing:1px;color:var(--accent)}
+  .evrow .cur{font:700 12px var(--body);letter-spacing:1px;color:var(--ink)}
   .newev{display:flex;gap:8px}
   .newev input{flex:1;min-width:0}
   .modal .box.wide{max-width:520px}
@@ -285,9 +285,9 @@
 </div></div>
 
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="stage.js?v=9"></script>
-<script src="icons.js?v=5"></script>
+<script src="icons.js?v=6"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var Q = new URLSearchParams(location.search);
@@ -401,7 +401,7 @@
   function openSet(on) {
     $('drawer').classList.toggle('on', on); $('scrim').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     if (on) {
-      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=15&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
+      if (!$('demoFrame').src) $('demoFrame').src = 'screen.html?v=17&preview=1&demo=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString();
       setTimeout(fitDemo, 60); $('setClose').focus();
     } else $('setBtn').focus();
   }
@@ -415,7 +415,7 @@
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   PALETTES.forEach(function (p) {
     var b = el('button', 'opt'); b.dataset.pal = p[0];
-    var sw = el('div', 'sw', 'Table Photo'); sw.style.background = p[3][0]; sw.style.color = p[3][2];
+    var sw = el('div', 'sw', 'Table Photo'); sw.style.background = p[3][0]; sw.style.color = p[3][1];
     sw.style.fontFamily = "'" + findF(p[4])[3] + "'"; sw.style.fontWeight = findF(p[4])[4];
     var dots = el('div', 'dots'); p[3].forEach(function (c) { var i = el('i'); i.style.background = c; dots.appendChild(i); });
     b.appendChild(sw); b.appendChild(dots); b.appendChild(el('div', 'nm', p[1])); b.appendChild(el('div', 'use', p[2] + ' · suggested font: ' + findF(p[4])[1].split(' +')[0]));
@@ -514,7 +514,7 @@
 
   // Screen window
   var screenWin = null;
-  function stageSrc() { return 'screen.html?v=15&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
+  function stageSrc() { return 'screen.html?v=17&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); }
   $('openScreen').onclick = function () {
     screenWin = openStage(stageSrc());
     setTimeout(send, 800);
@@ -622,7 +622,7 @@
   window.addEventListener('resize', fitPrev);
   setInterval(function () {
     if ($('app').style.display === 'none') return;
-    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=15&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
+    if (!prevLoaded) { prevLoaded = true; $('prevFrame').src = 'screen.html?v=17&preview=1&' + new URLSearchParams(themeParams(st.event, st.theme, st.font, st.custom)).toString(); fitPrev(); }
     fitPrev();
     var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;
     $('prev').classList.toggle('live', live);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Audience Screen · Holding</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=10">
+<link rel="stylesheet" href="theme.css?v=11">
 <style>
   /* The safe screen: what the venue sees whenever no game has been put up yet. Never shows any controls or half-set games. */
   html,body{height:100%;overflow:hidden;cursor:none;margin:0}
@@ -20,7 +20,7 @@
   @keyframes swingR{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-14deg)}}
   .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 6vw}
   .kicker{font:700 2.8vh var(--body);letter-spacing:.7vh;text-transform:uppercase;color:var(--muted);margin:0 0 3vh}
-  h1{font-family:var(--display);font-weight:var(--dw);font-size:10vh;line-height:1.05;margin:0;color:var(--accent);max-width:80vw}
+  h1{font-family:var(--display);font-weight:var(--dw);font-size:10vh;line-height:1.05;margin:0;color:var(--ink);max-width:80vw}
   h1 span{display:inline-block;animation:rise 1s cubic-bezier(.34,1.56,.64,1) both}
   /* themes that paint the headline with a gradient (Glitz, Retro Nights): each word carries the gradient itself */
   h1 span{background:inherit;-webkit-background-clip:inherit;background-clip:inherit;color:inherit}
@@ -51,7 +51,7 @@
       <circle class="b3" cx="100" cy="100" r="19"/><circle class="b4" cx="100" cy="100" r="15"/></g></svg>
 </div>
 <div id="hint">Click anywhere for full screen</div>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script>
   var Q = new URLSearchParams(location.search), ev = cleanEvent(Q.get('event')), theme = cleanTheme(Q.get('theme'));
   document.body.className = themeClass(theme, Q.get('font'));

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>People Bingo Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=6">
+<link rel="stylesheet" href="deck.css?v=7">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1320px;margin:0 auto}
@@ -21,8 +21,8 @@
   .li.new{animation:ping 1s ease-in-out 4}
   @keyframes ping{50%{box-shadow:0 0 0 3px var(--yel)}}
   .chip{font:700 12px var(--body);border-radius:999px;padding:4px 10px;white-space:nowrap}
-  .chip.wait{background:var(--yel);color:#131316}.chip.ok{background:var(--green);color:#131316}.chip.no{background:transparent;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
-  .warn{color:var(--red);font-weight:700}
+  .chip.wait{background:var(--yel);color:#131316}.chip.ok{background:var(--green);color:#131316}.chip.no{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--red)}
+  .warn{color:var(--ink);font-weight:700}
   #toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-140%);z-index:60;background:var(--yel);color:#131316;border-radius:16px;padding:14px 20px;
     font:700 17px var(--body);box-shadow:0 10px 30px #0006;transition:transform .5s var(--spring);display:flex;gap:12px;align-items:center;max-width:92vw}
   #toast.on{transform:translate(-50%,0)}
@@ -142,9 +142,9 @@
 <div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div></div></div>
 
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="stage.js?v=9"></script>
-<script src="icons.js?v=5"></script>
+<script src="icons.js?v=6"></script>
 <script src="bingo.js?v=2"></script>
 <script>
   var PIN = needPin(), E = currentEvent(), $ = function (id) { return document.getElementById(id); };
@@ -331,11 +331,11 @@
 
   // Screen window + preview
   var screenWin = null, lastLive = 0;
-  function screenSrc() { return 'bingo-screen.html?v=4&' + eventQuery(E); }
+  function screenSrc() { return 'bingo-screen.html?v=5&' + eventQuery(E); }
   $('openScreen').onclick = function () { screenWin = openStage(screenSrc()); setTimeout(send, 900); };
   stageShow(screenSrc());
   ch.addEventListener('message', function (e) { var m = e.data || {}; if (m.type === 'live') lastLive = Date.now(); if (m.type === 'closed') lastLive = 0; });
-  $('prevFrame').src = 'bingo-screen.html?v=4&preview=1&' + eventQuery(E);
+  $('prevFrame').src = 'bingo-screen.html?v=5&preview=1&' + eventQuery(E);
   function fitPrev() { $('prevFrame').style.transform = 'scale(' + ($('prev').clientWidth / 1280) + ')'; }
   window.addEventListener('resize', fitPrev);
   setInterval(function () { fitPrev(); var live = (screenWin && !screenWin.closed) || Date.now() - lastLive < 2500;

@@ -1,23 +1,32 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raj Mahal PartyBox</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=6">
+<link rel="stylesheet" href="deck.css?v=7">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1100px;margin:0 auto}
-  .pin{max-width:340px;margin:18vh auto;text-align:center;padding:0 18px}
-  .pin h1{margin:0 0 6px}
-  .pin p{color:var(--sub);margin:0 0 16px}
-  .pin input{width:100%;font-size:30px;text-align:center;margin:0 0 14px;box-sizing:border-box}
-  .pin .btn{width:100%}
-  .pin .pinmark{width:64px;height:64px;border-radius:18px;margin:0 auto 18px;display:grid}
-  .pbword{color:var(--red)}
+  .pin{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 18px 80px;box-sizing:border-box}
+  .pin .pinmark{width:84px;height:84px;margin:0 0 22px}
+  .pin .kick{font:600 12px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--sub);margin:0 0 8px}
+  .pin h1{font:700 32px/1.1 var(--display);letter-spacing:-.01em;color:var(--ink);margin:0}
+  .pin .ask{font:400 15px var(--body);color:var(--sub);margin:12px 0 28px}
+  .pin form{width:100%;max-width:300px;display:flex;flex-direction:column;gap:12px}
+  .pin input{width:100%;height:56px;box-sizing:border-box;margin:0;text-align:center;font:600 26px var(--body);letter-spacing:.4em;padding:0 0 0 .4em;border-radius:14px}
+  .pin .btn{width:100%;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px var(--body)}
+  .pin .btn .ic{width:18px;height:18px}
+  .pin .msg{min-height:20px;margin:14px 0 0;font:400 14px var(--body);color:var(--sub)}
+  .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:var(--bg)}#boot .spin{width:28px;height:28px;color:var(--sub)}
   .deck .top{margin-bottom:22px}
-  .deck .top h1 #hello{display:block;font:700 21px var(--display);letter-spacing:-.01em}
-  .deck .top h1 small{margin-top:2px}
-  .clock{text-align:right;font-family:var(--body)}
-  .clock b{display:block;font:700 26px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
-  .clock small{display:block;margin-top:4px;color:var(--sub);font:600 13px var(--body)}
+  .deck .top h1{gap:14px}
+  .deck .top h1 #hello{display:block;font:700 21px/1.2 var(--display);letter-spacing:-.01em}
+  .deck .top h1 small{margin-top:3px;font:400 14px var(--body)}
+  .deck .top .mark{width:50px;height:50px}
+  .clock{display:flex;align-items:baseline;gap:10px;font-family:var(--body);color:var(--sub)}
+  .clock b{font:600 15px var(--body);color:var(--ink);font-variant-numeric:tabular-nums}
+  .clock small{font:400 14px var(--body);color:var(--sub)}
+  .clock small::before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6;vertical-align:middle;margin:0 10px 2px 0}
   .hide{display:none!important}
   .evcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:20px;padding:18px 20px 18px 24px;margin-bottom:22px}
   .evcard .lbl{font:600 11px var(--body);letter-spacing:.08em;color:var(--sub);display:block;margin-bottom:2px}
@@ -33,7 +42,7 @@
     transition:transform .5s var(--ease),box-shadow .5s var(--ease);animation:tileIn .9s var(--ease) both}
   .game:nth-child(2){animation-delay:.06s}.game:nth-child(3){animation-delay:.12s}.game:nth-child(4){animation-delay:.18s}
   @keyframes tileIn{from{opacity:0;transform:translateY(14px)}}
-  .game:hover,.game:focus-visible{transform:translateY(-3px);box-shadow:0 14px 28px -18px #000;outline:none}
+  .game:hover,.game:focus-visible{transform:translateY(-2px);box-shadow:0 7px 14px -10px #000000b3;outline:none}
   .game:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
   .game:active{transform:translateY(0) scale(.985);transition-duration:.15s}
   .game .topr{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;position:relative;z-index:1}
@@ -63,6 +72,13 @@
   .modal .box{padding:24px;max-width:460px;width:100%}
   .modal h3{margin:0 0 8px;font:700 19px var(--display);color:var(--ink)}
   .modal p{color:var(--sub);margin:0 0 16px}
+  .deck .modal{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .cbox{max-width:400px!important;padding:28px 28px 24px!important;text-align:left;box-shadow:0 30px 60px -30px #000c;animation:cIn .35s cubic-bezier(.22,1,.36,1)}
+  @keyframes cIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+  .cbox .cic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--ink);margin:0 0 18px}.cbox .cic .ic{width:20px;height:20px}
+  .cbox h3{font:700 19px/1.3 var(--display)!important;margin:0 0 8px!important;overflow-wrap:anywhere}
+  .cbox p{font:400 15px/1.5 var(--body);margin:0 0 24px!important}
+  .cbox .row{gap:10px}.cbox .row .btn{height:48px;border-radius:12px;font:600 15px var(--body);justify-content:center}
   .row{display:flex;gap:8px}.row .btn{flex:1}
   /* Settings drawer (moved here from the photo game so the look applies to every game) */
   .prev{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px}
@@ -84,7 +100,7 @@
   .snav button:hover{background:var(--panel)}
   .snav button.on{background:var(--panel2);color:var(--ink)}
   .dprev{grid-area:prev;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;justify-content:center;min-width:0}
-  .dprev .btn{align-self:flex-end}
+  .dprev .btn{align-self:center;width:52px;height:52px;padding:0;justify-content:center;border-radius:50%}.dprev .btn .ic{width:22px;height:22px}
   .prev{border-radius:16px;box-shadow:0 20px 50px -24px #000}
   .dbody{grid-area:opts;overflow:auto;padding:24px 24px 32px;border-left:1px solid var(--edge)}
   .drawer .sec{display:none;background:none}
@@ -107,8 +123,8 @@
   .cw{--row:var(--panel);display:flex;align-items:center;gap:14px;border:3px solid transparent;border-radius:14px;background:var(--row);color:var(--ink);text-align:left;cursor:pointer;padding:10px 12px;font-family:var(--body);transition:border-color .25s,background .25s}
   .cw:hover{--row:var(--panel2)}
   .cw.on{border-color:var(--red)}
-  .cw .dots{display:flex;flex:none;padding-left:2px}
-  .cw .dots i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--row),inset 0 0 0 1px #8886;margin-left:-7px}.cw .dots i:first-child{margin-left:0}
+  .cw .dots,.cli .dots{display:flex;flex:none;padding-left:2px}.cli .dots{margin-top:6px;--row:var(--panel)}
+  .cw .dots i,.cli .dots i{width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--row),inset 0 0 0 1px #8886;margin-left:-7px}.cw .dots i:first-child,.cli .dots i:first-child{margin-left:0}
   .cw .nm{flex:1;min-width:0}.cw .nm b{display:block;font:700 15px/1.3 var(--body)}.cw .nm small{display:block;color:var(--sub);font:400 13px/1.3 var(--body)}
   .cw .tick{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:none;place-items:center}
   .cw .tick .ic{width:14px;height:14px;stroke-width:2.4}
@@ -134,18 +150,22 @@
   .opt .use{font-size:13px;line-height:1.3;color:var(--sub)}
 </style></head>
 <body class="deck ic-line">
+<div id="boot"><span class="spin" role="status" aria-label="Loading"></span></div>
 <div class="pin hide" id="pinBox">
-  <span class="mark pinmark">RM</span>
-  <h1 class="display">Raj Mahal <span class="pbword">PartyBox</span></h1>
-  <p>Enter your PIN</p>
-  <input id="pin" type="password" inputmode="numeric" aria-label="PIN">
-  <button class="btn primary" id="go">Open</button>
-  <p id="pinMsg" style="margin-top:12px"></p>
+  <span class="mark pinmark live">RM</span>
+  <p class="kick">Raj Mahal</p>
+  <h1>PartyBox</h1>
+  <p class="ask">Enter your PIN</p>
+  <form id="pinForm" onsubmit="return false">
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN">
+    <button class="btn primary" id="go" type="submit"><span>Open</span><i data-ic="arrow"></i></button>
+  </form>
+  <p class="msg" id="pinMsg" role="status"></p>
 </div>
 
 <div class="wrap hide" id="app">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev"><span id="hello">Welcome, Admin</span><small id="helloSub">Raj Mahal PartyBox</small></span></h1>
+    <h1><span class="mark live">RM</span><span class="ev"><span id="hello">Welcome, Admin</span><small id="helloSub"></small></span></h1>
     <div class="clock"><b id="clk"></b><small id="clkDate"></small></div>
   </header>
 
@@ -177,8 +197,8 @@
   </div>
   <nav class="snav" id="snav"></nav>
   <div class="dprev">
-    <div class="prev" id="demoPrev"><span class="badge2">PENDING CONFIRMATION</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
-    <button class="btn sm ghost ibtn" id="demoAgain"><i data-ic="play"></i>Play again</button>
+    <div class="prev" id="demoPrev"><span class="badge2">THIS IS A TEST SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
+    <button class="btn ghost ibtn" id="demoAgain" aria-label="Play again" title="Play again"><i data-ic="play"></i></button>
   </div>
   <div class="dbody">
     <section class="sec open">
@@ -189,13 +209,13 @@
         <p class="lab">Or match the client</p>
         <div class="cli" id="cliRow">
           <div class="thumb" id="thThumb"></div>
-          <div class="ct"><b id="cliName">Client’s colours</b><span class="muted">From their artwork</span></div>
+          <div class="ct"><b id="cliName">Client’s colours</b><span class="muted" id="cliSub">From their artwork</span><span class="dots" id="cliDots"></span></div>
           <button class="btn sm ibtn" id="upBtn" title="Upload their artwork" aria-label="Upload their artwork"><i data-ic="upload"></i><span>Upload</span></button>
         </div>
         <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
         <input type="file" id="upFile" accept="image/*" hidden>
         <div id="feelBox">
-          <p class="lab">Font feel <span class="muted">· a picture can't tell us the exact font</span></p>
+          <p class="lab">Font</p>
           <div class="seg" id="feelOpts" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
         </div>
       </div>
@@ -227,30 +247,31 @@
   <div class="newev"><input id="newEv" maxlength="60" aria-label="New event name"><button class="btn primary" id="createEv">Create</button></div>
   <button class="btn wide" id="evClose">Close</button>
 </div></div>
-<div class="modal" id="cModal"><div class="box" style="text-align:center"><h3 id="cTitle"></h3><p id="cText"></p>
+<div class="modal" id="cModal"><div class="box cbox" role="alertdialog" aria-modal="true" aria-labelledby="cTitle"><span class="cic"><i data-ic="calendar"></i></span><h3 id="cTitle"></h3><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="stage.js?v=9"></script>
-<script src="icons.js?v=5"></script>
+<script src="icons.js?v=6"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
   // PIN: once it's been accepted in this browser tab, the menu opens straight away (checked again quietly)
-  function showApp(on) { $('pinBox').classList.toggle('hide', on); $('app').classList.toggle('hide', !on); }
+  function showApp(on) { $('boot').style.display = 'none'; $('pinBox').classList.toggle('hide', on); $('app').classList.toggle('hide', !on); }
+  function busy(on) { var g = $('go'); g.disabled = on; g.innerHTML = on ? '<span class="spin" role="status" aria-label="Opening"></span>' : '<span>Open</span>' + icon('arrow'); }
   function start(pin, quiet) {
-    if (!quiet) $('pinMsg').textContent = 'Checking…';
+    if (!quiet) { $('pinMsg').textContent = ''; busy(true); }
     api({ action: 'list', event: E.event, pin: pin }).then(function () {
       try { sessionStorage.setItem('rm-pin', pin); } catch (x) {}
-      showApp(true); paint();
+      busy(false); showApp(true); paint();
     }).catch(function (e) {
+      busy(false);
       if (quiet && !/pin/i.test(String(e && e.message))) return;     // offline blip: stay in
       try { sessionStorage.removeItem('rm-pin'); } catch (x) {}
       showApp(false); $('pinMsg').textContent = pin && !quiet ? 'Wrong PIN, try again.' : '';
     });
   }
   $('go').onclick = function () { start($('pin').value.trim()); };
-  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
   if (getPin()) { showApp(true); start(getPin(), true); } else showApp(false);
 
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
@@ -264,7 +285,7 @@
     var d = new Date(), h = d.getHours(), night = h >= 17 || h < 5;
     $('clk').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('clkDate').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
-    $('helloSub').textContent = (h < 5 ? 'Late night show' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' · Raj Mahal PartyBox';
+    $('helloSub').textContent = h < 5 ? 'Late night show' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     $('evLbl').textContent = night ? "TONIGHT'S EVENT" : "TODAY'S EVENT";
   }
   tick(); setInterval(tick, 10000);
@@ -294,7 +315,7 @@
     $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
     if (on) { snap = { E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
-      $('demoFrame').src = 'screen.html?v=16&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+      $('demoFrame').src = 'screen.html?v=17&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   function discard() {
     if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle;
@@ -356,10 +377,10 @@
     var b = el('button', 'btn sm ghost', f[1]); b.dataset.feel = f[0]; b.style.fontFamily = "'" + findF(f[0])[3] + "'";
     b.onclick = function () { E.font = f[0]; saveLook(); }; $('feelOpts').appendChild(b);
   });
-  COLOURWAYS.forEach(function (c) {
-    var P = findP(c[0]), b = el('button', 'cw'); b.dataset.cw = c[0];
+  COLOURWAYS.forEach(function (id) {
+    var c = [id], P = findP(id), b = el('button', 'cw'); b.dataset.cw = id;
     var dots = el('span', 'dots'); [P[3][0], P[3][2], P[3][3], P[3][1]].forEach(function (x) { var i = el('i'); i.style.background = x; dots.appendChild(i); });
-    var nm = el('div', 'nm'); nm.appendChild(el('b', '', P[1])); nm.appendChild(el('small', '', c[1]));
+    var nm = el('div', 'nm'); nm.appendChild(el('b', '', P[1]));
     var tk = el('span', 'tick'); tk.innerHTML = icon('check');
     b.appendChild(dots); b.appendChild(nm); b.appendChild(tk);
     b.onclick = function () { if (E.theme === c[0]) return; E.theme = c[0]; E.font = P[4]; E.custom = ''; bgImg = ''; $('upMsg').textContent = ''; pushLook(); };
@@ -367,10 +388,10 @@
   });
   $('upBtn').onclick = function () {
     if (E.theme !== 'custom') return $('upFile').click();
-    ask2('Replace this theme?', 'Pick a new image and every game for ' + E.event + ' will change to its colours.', 'Pick an image', function () { $('upFile').click(); }); };
+    ask2('Replace this theme?', 'Pick a new image and every game for ' + E.event + ' will change to its colours.', 'Pick an image', function () { $('upFile').click(); }, 'upload'); };
   $('upFile').onchange = function () {
     var f = this.files && this.files[0]; this.value = ''; if (!f) return;
-    $('upMsg').textContent = 'Reading the image…';
+    $('upMsg').textContent = '';
     var url = URL.createObjectURL(f), img = new Image();
     img.onload = function () {
       var c = extractColours(img), s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
@@ -380,7 +401,7 @@
       E.theme = 'custom'; E.custom = c; bgImg = cv.toDataURL('image/jpeg', 0.82);
       if (FEELS.map(function (x) { return x[0]; }).indexOf(E.font) < 0) E.font = 'unbounded';
       var kept = true; try { localStorage.setItem('rm-custom-' + E.event, JSON.stringify({ c: c, img: bgImg })); } catch (x) { kept = false; }
-      $('upMsg').textContent = 'Done. Every game now uses the client’s colours.' + (kept ? '' : ' (This laptop is full, so upload it again if you reopen.)');
+      $('upMsg').textContent = kept ? '' : 'This laptop is full, so upload it again if you reopen.';
       saveLook();
     };
     img.onerror = function () { URL.revokeObjectURL(url); $('upMsg').textContent = 'That file isn’t an image we can read. Try a PNG or JPG.'; };
@@ -391,7 +412,9 @@
   function paintOpts() {
     var custom = E.theme === 'custom', sw = swatches();
     document.querySelectorAll('.cw').forEach(function (b) { b.classList.toggle('on', b.dataset.cw === E.theme); });
-    $('cliRow').classList.toggle('on', custom); $('cliName').textContent = custom ? 'Client’s colours (in use)' : 'Client’s colours';
+    $('cliRow').classList.toggle('on', custom); $('cliName').textContent = 'Client’s colours';
+    $('cliSub').style.display = custom ? 'none' : ''; var cd = $('cliDots'); cd.innerHTML = ''; cd.style.display = custom ? '' : 'none';
+    if (custom) [sw[0], sw[2], sw[3], sw[1]].forEach(function (x) { var i = el('i'); i.style.background = x; i.title = x; cd.appendChild(i); });
     $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : '';
     $('feelBox').style.display = custom ? '' : 'none';
     $('svLook').textContent = lookName();
@@ -426,15 +449,16 @@
     var ex = eventInfo(cleanEvent(n)); ask(ex || { event: cleanEvent(n), theme: 'raj', font: 'unbounded', custom: '' }, !ex); };
   $('newEv').onkeydown = function (e) { if (e.key === 'Enter') $('createEv').click(); };
   var onYes = null;
-  function ask2(t, x, yes, fn) { $('cTitle').textContent = t; $('cText').textContent = x; $('cYes').textContent = yes; onYes = fn; $('cModal').style.display = 'flex'; }
+  var evBack = false;
+  function ask2(t, x, yes, fn, ic) { evBack = $('evModal').style.display === 'flex'; if (evBack) $('evModal').style.display = 'none'; $('cModal').querySelector('.cic i').dataset.ic = ic || 'calendar'; paintIcons($('cModal')); $('cTitle').textContent = t; $('cText').textContent = x; $('cYes').textContent = yes; onYes = fn; $('cModal').style.display = 'flex'; }
   function ask(e, isNew) {
     if (e.event === E.event) { $('evModal').style.display = 'none'; return; }
     ask2((isNew ? 'Create and switch to ' : 'Switch to ') + e.event + '?',
-      'Every game (photos, bingo, lucky draw lists and winners) will use ' + e.event + '. ' + E.event + ' stays saved; come back any time.', 'Switch', function () {
+      'All your data for this event will be saved. Come back anytime.', 'Switch', function () {
         $('evModal').style.display = 'none';
         E = { event: e.event, theme: cleanTheme(e.theme), font: cleanFont(e.font, e.theme), custom: e.custom || '' }; setCurrentEvent(E); loadImg(); paint(); });
   }
-  $('cNo').onclick = function () { $('cModal').style.display = 'none'; };
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; if (evBack) $('evModal').style.display = 'flex'; };
   $('cYes').onclick = function () { $('cModal').style.display = 'none'; var f = onYes; onYes = null; if (f) f(); };
   paint();
 </script>

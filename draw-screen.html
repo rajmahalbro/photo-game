@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lucky Draw · Screen</title>
 <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Cinzel:wght@600;800&family=Playfair+Display:wght@700&family=Bebas+Neue&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Bungee&family=Pacifico&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;800&family=Unbounded:wght@600;800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=10">
+<link rel="stylesheet" href="theme.css?v=11">
 <style>
   /* Default look = Raj Mahal brand. Event palettes from theme.css override it when ?theme= is set. */
   body.p-rajmahal{--bg:#0b0b0e;--card:#15151b;--ink:#f6f4ef;--muted:#a9a6b2;--accent:#ff2d3d;--accent2:#3be8ff;--accent3:#ffd23f;--btnInk:#fff;
@@ -17,7 +17,7 @@
   .kicker{font:700 2.6vh var(--body);letter-spacing:.6vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh;text-align:center}
   /* Title */
   #titleView .emo{font-size:16vh;line-height:1;margin-bottom:3vh;animation:bob 2.4s ease-in-out infinite}
-  #titleView h2{font-size:10vh;color:var(--accent)}
+  #titleView h2{font-size:10vh;color:var(--ink)}
   #titleView .sub{font:600 4vh var(--body);margin-top:3vh;color:var(--ink)}
   #titleView .sub b{color:var(--accent3)}
   @keyframes bob{50%{transform:translateY(-1.6vh) rotate(-4deg)}}
@@ -29,7 +29,7 @@
   @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
   /* Play header */
   .phead{position:absolute;top:3vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:baseline;gap:2vw}
-  .phead h3{margin:0;font:var(--dw) 4.2vh var(--display);color:var(--accent);white-space:nowrap}
+  .phead h3{margin:0;font:var(--dw) 4.2vh var(--display);color:var(--ink);white-space:nowrap}
   .phead .pz{font:700 3vh var(--body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .phead .pz b{color:var(--accent3)}
   /* Race */
@@ -96,7 +96,7 @@
 <div id="envBig"><div class="card"><small id="ebNo"></small><b id="ebText"></b><i id="ebD"></i></div></div>
 <canvas id="conf"></canvas>
 <div id="hint">Click anywhere for full screen · controlled from the Lucky Draw dashboard</div>
-<script src="common.js?v=17"></script>
+<script src="common.js?v=18"></script>
 <script src="draw.js?v=2"></script>
 <script>
   var Q = new URLSearchParams(location.search), PREVIEW = Q.get('preview') === '1';
