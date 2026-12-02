@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Raj Mahal PartyBox</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Poppins:wght@600;700&family=Playfair+Display:wght@700&family=Cinzel:wght@800&family=Righteous&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="deck.css?v=7">
+<link rel="stylesheet" href="deck.css?v=8">
 <style>
   body{margin:0;min-height:100vh}
   .wrap{max-width:1100px;margin:0 auto}
+  body:has(#pinBox:not(.hide)) .legal{position:fixed;left:16px;right:16px;bottom:0;margin:0 auto 16px}
+  body:has(#pinBox:not(.hide)){overflow:hidden}
   .pin{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 18px 80px;box-sizing:border-box}
   .pin .pinmark{width:84px;height:84px;margin:0 0 22px}
   .pin .kick{font:600 12px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--sub);margin:0 0 8px}
@@ -106,7 +108,8 @@
   .drawer .sec{display:none;background:none}
   .drawer .sec.open{display:block}
   .drawer .sh{pointer-events:none;padding:0 0 16px;min-height:0}.drawer .sh .st{font:700 19px var(--display)}
-  .drawer .sh .chev,.drawer .sh>i:first-child{display:none}
+  .drawer .sh .chev,.drawer .sh>i:first-child,.drawer .sh .sv{display:none}
+  .drawer .sec{overflow:visible}.drawer .sh .st{padding-left:1px;white-space:normal}
   .drawer .sb{padding:0}
   .sec{border-radius:14px;background:var(--panel2);margin-bottom:8px;overflow:hidden}
   .sh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;cursor:pointer;font:700 15px var(--body);text-align:left;min-height:52px}
@@ -143,8 +146,8 @@
   .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
   .opt{text-align:left;border-radius:14px;border:3px solid transparent;background:var(--panel);color:var(--ink);cursor:pointer;font-family:var(--body);display:flex;gap:12px;align-items:center;padding:10px 12px}
   .opt .em{font-size:22px;line-height:1;flex:none;width:30px;text-align:center}
-  .opt .bgt{flex:none;width:64px;height:38px;border-radius:8px;overflow:hidden;position:relative;background:var(--red);isolation:isolate}
-  .opt .bgt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+  .opt .bgt{flex:none;width:64px;height:38px;border-radius:8px;overflow:hidden;position:relative;background:#0b0b0e;isolation:isolate}
+  .opt .bgt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.6) contrast(1.1)}
   .opt .bgt.none{background:#0b0b0e;box-shadow:inset 0 0 0 1px var(--edge)}
   .opt .nm{font:700 15px var(--body)}
   .opt .use{font-size:13px;line-height:1.3;color:var(--sub)}
@@ -202,7 +205,7 @@
   </div>
   <div class="dbody">
     <section class="sec open">
-      <button class="sh"><i data-ic="palette"></i><span class="st">Look</span><span class="sv" id="svLook"></span><i class="chev" data-ic="chev"></i></button>
+      <button class="sh"><i data-ic="palette"></i><span class="st">Theme</span><span class="sv" id="svLook"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb">
         <p class="lab" style="margin-top:4px">Pick a colourway</p>
         <div class="cws" id="cwGrid"></div>
@@ -251,7 +254,7 @@
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
 <script src="common.js?v=18"></script>
-<script src="stage.js?v=9"></script>
+<script src="stage.js?v=10"></script>
 <script src="icons.js?v=6"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
@@ -315,7 +318,7 @@
     $('drawer').classList.toggle('on', on); $('drawer').setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
     if (on) { snap = { E: JSON.stringify(E), img: bgImg, motion: motion, tstyle: tstyle, mode: MODE, bg: lsGet('rm-bg:' + E.event), cust: lsGet('rm-custom-' + E.event) };
-      $('demoFrame').src = 'screen.html?v=17&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
+      $('demoFrame').src = 'screen.html?v=19&preview=1&demo=1&' + eventQuery(E); setTimeout(fitDemo, 60); }
   }
   function discard() {
     if (snap) { var o = JSON.parse(snap.E); Object.keys(o).forEach(function (k) { E[k] = o[k]; }); bgImg = snap.img; motion = snap.motion; tstyle = snap.tstyle;
@@ -325,9 +328,18 @@
   }
   function pushLook() { paintOpts(); pushDemo(); }
   $('setBtn').onclick = function () { openSet(true); };
-  $('setClose').onclick = discard;
+  // Unsaved changes: ask before leaving Settings (back arrow, Escape, or leaving the page)
+  function dirty() { if (!snap) return false;
+    return snap.E !== JSON.stringify(E) || snap.img !== bgImg || snap.motion !== motion || snap.tstyle !== tstyle || snap.mode !== MODE ||
+      snap.bg !== lsGet('rm-bg:' + E.event) || snap.cust !== lsGet('rm-custom-' + E.event); }
+  function leaveSet() {
+    if (!dirty()) return discard();
+    ask2('Save your changes?', 'You changed the settings for ' + E.event + '. Save them before you go back?', 'Save', function () { $('setSave').click(); }, 'settings');
+    $('cNo').textContent = 'Don’t save'; onNo = discard; }
+  $('setClose').onclick = leaveSet;
+  window.addEventListener('beforeunload', function (e) { if ($('drawer').classList.contains('on') && dirty()) { e.preventDefault(); e.returnValue = ''; } });
   $('setSave').onclick = function () { setCurrentEvent(E); snap = null; paint(); openSet(false); };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on')) discard(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('on') && $('cModal').style.display !== 'flex') leaveSet(); });
   document.querySelectorAll('.sec .sh').forEach(function (h) { h.onclick = function () {
     var sec = h.parentNode, open = !sec.classList.contains('open');
     document.querySelectorAll('.sec').forEach(function (x) { x.classList.remove('open'); }); if (open) sec.classList.add('open'); }; });
@@ -458,8 +470,9 @@
         $('evModal').style.display = 'none';
         E = { event: e.event, theme: cleanTheme(e.theme), font: cleanFont(e.font, e.theme), custom: e.custom || '' }; setCurrentEvent(E); loadImg(); paint(); });
   }
-  $('cNo').onclick = function () { $('cModal').style.display = 'none'; if (evBack) $('evModal').style.display = 'flex'; };
-  $('cYes').onclick = function () { $('cModal').style.display = 'none'; var f = onYes; onYes = null; if (f) f(); };
+  var onNo = null;
+  $('cNo').onclick = function () { $('cModal').style.display = 'none'; var f = onNo; onNo = null; $('cNo').textContent = 'Cancel'; if (f) return f(); if (evBack) $('evModal').style.display = 'flex'; };
+  $('cYes').onclick = function () { $('cModal').style.display = 'none'; onNo = null; $('cNo').textContent = 'Cancel'; var f = onYes; onYes = null; if (f) f(); };
   paint();
 </script>
 </body></html>

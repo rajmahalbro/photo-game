@@ -94,7 +94,7 @@
   @keyframes rOut{to{transform:translateY(-5vh);opacity:0}}
   @keyframes rIn{from{transform:translateY(12vh);opacity:0}}
   @media (prefers-reduced-motion:reduce){.view.leave{display:none}.view.enter,.view.enter *{animation:none!important}#curtain,#cover{display:none!important}}
-  #qrView p{font-size:3.2vh;margin:3vh 0 0}
+  #qrView .steps{margin:4.5vh 0 0;gap:1.6vw}#qrView .steps li{font-size:2.5vh;padding:1.4vh 2.4vh 1.4vh 1.4vh;border-radius:1.6vh;gap:1.4vh}#qrView .steps b{width:4.6vh;height:4.6vh;font-size:2.6vh}
   #topView h2{font-size:6vh;margin-bottom:2vh}
   #topRow{flex:1;width:100%;display:grid;gap:2vw;min-height:0}
   #topRow>div{display:flex;flex-direction:column;min-height:0}
@@ -105,9 +105,9 @@
   #topRow p{order:-1;font-family:var(--display);font-weight:var(--dw);text-align:center;font-size:4.5vh;margin:0 0 1.5vh}
   #blankView h2{font-size:11vh}
   #blankView .ev{font-size:3.5vh;letter-spacing:.5vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh}
-  #blankView .steps{display:flex;gap:2.6vw;margin-top:6vh;list-style:none;padding:0}
-  #blankView .steps li{display:flex;align-items:center;gap:1.8vh;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:2vh;padding:2vh 3vh 2vh 2vh;font:600 3.2vh var(--body);color:var(--ink)}
-  #blankView .steps b{flex:none;width:6vh;height:6vh;border-radius:50%;background:var(--accent);color:var(--btnInk);display:grid;place-items:center;font:var(--dw) 3.4vh var(--display)}
+  .steps{display:flex;gap:2.6vw;margin-top:6vh;list-style:none;padding:0}
+  .steps li{display:flex;align-items:center;gap:1.8vh;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:2vh;padding:2vh 3vh 2vh 2vh;font:600 3.2vh var(--body);color:var(--ink)}
+  .steps b{flex:none;width:6vh;height:6vh;border-radius:50%;background:var(--accent);color:var(--btnInk);display:grid;place-items:center;font:var(--dw) 3.4vh var(--display)}
   body.p-glitz::before{content:'';position:fixed;inset:2.2vh;border:1px solid #e2b84a99;outline:1px solid #e2b84a40;outline-offset:.8vh;pointer-events:none}
   body.p-glitz #blankView .ev,body.p-glitz #qrView p{color:var(--muted)}
   body.p-glitz #blankView h2::after,body.p-glitz #topView h2::after,body.p-glitz #qrView h2::after{content:'';display:block;width:28vh;height:2px;margin:2vh auto 0;background:linear-gradient(90deg,transparent,#e2b84a,transparent)}
@@ -116,6 +116,7 @@
   body.p-glitz #topRow .frame{border:.4vh solid #e2b84a}
   /* Client theme: a soft blurred version of their holding screen sits behind every view (never shown raw) */
   .view{z-index:1}
+  /* Top 3: the moving background keeps playing behind the photos (never over them) */
   #backdrop{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
   body.has-img #backdrop{display:block}
   #backdrop i{position:absolute;inset:-4vh;background:center/cover no-repeat;filter:blur(2.2vh) saturate(1.1);transition:filter .6s,inset .6s}
@@ -128,7 +129,7 @@
 <div class="view" id="qrView">
   <h2 id="qrTitle"></h2>
   <div class="row"><div id="qrBox"></div><div id="timer"></div></div>
-  <p>Scan · type your <b>table number</b> · send <b>one</b> photo</p>
+  <ol class="steps sm"><li><b>1</b>Scan the QR code</li><li><b>2</b>Type your table number</li><li><b>3</b>Send your most creative photo</li></ol>
 </div>
 <div class="view" id="topView"><h2>Our Top 3 Tables</h2><div id="topRow"></div></div>
 <div id="backdrop"><i id="bdImg"></i></div>
@@ -162,7 +163,7 @@
   var lastQr = '', lastImg = '';
   function render() {
     var custom = cleanTheme(st.theme) === 'custom', img = custom && st.bgImg;
-    document.body.className = themeClass(st.theme, st.font) + ' m-' + cleanMotion(st.motion) + (COVERS.indexOf(cleanMotion(st.motion)) >= 0 ? ' m-cover' : '') + (img ? ' has-img' : '') + (st.view === 'blank' ? ' title' : '');
+    document.body.className = themeClass(st.theme, st.font) + ' m-' + cleanMotion(st.motion) + (COVERS.indexOf(cleanMotion(st.motion)) >= 0 ? ' m-cover' : '') + (img ? ' has-img' : '') + (st.view === 'blank' ? ' title' : '') + (st.view === 'top' ? ' v-top' : '');
     applyCustom(document.body, custom ? st.custom : '');
     bgFx(st.event);
     var acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
