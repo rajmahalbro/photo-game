@@ -182,3 +182,24 @@ function extractColours(img) {
   for (n = 0; n < 6 && contrast(a2Hex, bgHex) < 3; n++) a2Hex = mixHex(a2Hex, inkHex, 0.2);
   return [bgHex, inkHex, a1Hex, a2Hex].map(function (x) { return x.slice(1); }).join('-');
 }
+
+// ---- Client logo (per event) ----
+// Kept on this laptop for speed and saved online (Apps Script "setlogo") so guests' phones and other laptops get it too.
+function logoKey(ev) { return 'rm-logo:' + cleanEvent(ev); }
+function eventLogo(ev) { try { return localStorage.getItem(logoKey(ev)) || ''; } catch (x) { return ''; } }
+function keepLogo(ev, img) { try { if (img) localStorage.setItem(logoKey(ev), img); else localStorage.removeItem(logoKey(ev)); } catch (x) {} }
+function fetchLogo(ev) { return api({ action: 'logo', event: cleanEvent(ev) }).then(function (img) { img = /^data:image\//.test(img || '') ? img : ''; keepLogo(ev, img); return img; }); }
+function saveLogo(ev, pin, img) { return api({}, { action: 'setlogo', event: cleanEvent(ev), pin: pin, image: img || '' }); }
+// Shrinks an uploaded logo (max 640 x 320) and keeps its transparent background
+function readLogoFile(file, cb) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var s = Math.min(1, 640 / img.width, 320 / img.height), cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    var out = cv.toDataURL('image/png'); if (out.length > 1500000) out = cv.toDataURL('image/webp', 0.9);
+    cb(out);
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); cb(''); };
+  img.src = url;
+}

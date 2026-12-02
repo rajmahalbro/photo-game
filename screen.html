@@ -104,6 +104,9 @@
   #topRow .frame .fg{object-fit:contain}
   #topRow p{order:-1;font-family:var(--display);font-weight:var(--dw);text-align:center;font-size:4.5vh;margin:0 0 1.5vh}
   #blankView h2{font-size:11vh}
+  /* Client logo sits above the event name on the title slide only */
+  #blankView .clogo{display:none;max-height:13vh;max-width:36vw;object-fit:contain;margin:0 0 3.5vh}
+  #blankView .clogo.on{display:block}
   #blankView .ev{font-size:3.5vh;letter-spacing:.5vh;text-transform:uppercase;color:var(--muted);margin:0 0 2vh}
   .steps{display:flex;gap:2.6vw;margin-top:6vh;list-style:none;padding:0}
   .steps li{display:flex;align-items:center;gap:1.8vh;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:2vh;padding:2vh 3vh 2vh 2vh;font:600 3.2vh var(--body);color:var(--ink)}
@@ -124,7 +127,7 @@
   #hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font:14px var(--body);cursor:default}
 </style></head>
 <body class="p-raj f-unbounded">
-<div class="view" id="blankView"><p id="blankTitle" class="ev"></p><h2>Table Photo Game</h2>
+<div class="view" id="blankView"><img id="blankLogo" class="clogo" alt=""><p id="blankTitle" class="ev"></p><h2>Table Photo Game</h2>
   <ol class="steps"><li><b>1</b>Scan the QR code</li><li><b>2</b>Type your table number</li><li><b>3</b>Send your most creative photo</li></ol></div>
 <div class="view" id="qrView">
   <h2 id="qrTitle"></h2>
@@ -136,7 +139,7 @@
 <div id="curtain"></div><div id="cover"></div>
 <div id="hint">Click anywhere for full screen · controlled from the dashboard</div>
 <script src="qrcode.js?v=8"></script>
-<script src="common.js?v=18"></script>
+<script src="common.js?v=19"></script>
 <script>
   var Q = new URLSearchParams(location.search);
   var PREVIEW = Q.get('preview') === '1', DEMO = Q.get('demo') === '1', demo = {};
@@ -150,6 +153,7 @@
     // Settings tab preview: try a transition or a timer style without touching the real screen
     if (m.type === 'demo' && DEMO) {
       if (m.what === 'motion') demo.view = st.view === 'top' ? 'qr' : 'top';
+      if (m.what === 'logo') demo.view = 'blank';
       if (m.what === 'timer') { demo.view = 'qr'; demo.timer = { total: 20000, endAt: Date.now() + 20000, left: 20000, running: true }; }
       Object.assign(st, demo); render();
     } };
@@ -172,6 +176,7 @@
     document.title = st.event + ' · Screen';
     showView(st.view + 'View');
     $('blankTitle').textContent = st.event;
+    var lg = $('blankLogo'), lsrc = /^data:image\//.test(st.logo || '') ? st.logo : ''; if (lg.getAttribute('src') !== lsrc) { if (lsrc) lg.src = lsrc; else lg.removeAttribute('src'); } lg.classList.toggle('on', !!lsrc); lg.alt = lsrc ? st.event + ' logo' : '';
     $('qrTitle').textContent = st.event + ' · Table Photo';
     var link = guestLink(st.event, st.theme, st.font, st.custom);
     if (link !== lastQr) { $('qrBox').innerHTML = qrSvg(link); lastQr = link; }
