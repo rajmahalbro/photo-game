@@ -11,35 +11,38 @@
   .pin input{width:100%;font-size:30px;text-align:center;margin:0 0 14px;box-sizing:border-box}
   .pin .btn{width:100%}
   .hide{display:none!important}
-  .evcard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--screen);color:#f6f4ef;border-radius:18px;padding:18px 22px;margin-bottom:16px}
-  .evcard .lbl{font:600 11px var(--body);letter-spacing:.06em;color:#a9a6b2;display:block}
+  .evcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:20px;padding:18px 20px 18px 24px;margin-bottom:22px}
+  .evcard .lbl{font:600 11px var(--body);letter-spacing:.08em;color:var(--sub);display:block;margin-bottom:2px}
   .evcard .nm{flex:1;min-width:200px}
-  .evcard b{display:block;font:700 26px/1.2 var(--body);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .evcard small{color:#a9a6b2;font-size:13px}
-  .evcard .sw{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
-  .evcard .sw i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #fff3}
-  /* Game tiles: hover lifts the tile, the shape spins, the arrow slides */
-  .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .evcard b{display:block;font:700 26px/1.2 var(--body);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deck .ibtn{display:inline-flex;align-items:center;gap:8px}
+  .deck .ibtn .ic{width:19px;height:19px}
+  /* Game tiles: calm colour cards. Icon sits in its own badge inside the card; hover lifts gently and the icon turns. */
+  .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
   @media (max-width:700px){.games{grid-template-columns:minmax(0,1fr)}}
-  .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:20px;background:var(--c);color:#131316;text-align:left;padding:20px 22px;min-height:170px;
-    display:flex;flex-direction:column;justify-content:flex-end;gap:4px;cursor:pointer;font-family:var(--body);box-shadow:inset 0 -6px 0 #00000030;
-    transition:transform .45s var(--spring),box-shadow .3s;animation:tileIn .7s var(--spring) both}
+  .game{--c:var(--red);position:relative;overflow:hidden;border:0;border-radius:22px;background:var(--c);color:#131316;text-align:left;padding:22px 24px;min-height:184px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:pointer;font-family:var(--body);
+    transition:transform .45s var(--spring),filter .3s;animation:tileIn .7s var(--spring) both}
   .game:nth-child(2){animation-delay:.08s}.game:nth-child(3){animation-delay:.16s}.game:nth-child(4){animation-delay:.24s}
   @keyframes tileIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
-  .game:hover,.game:focus-visible{transform:translateY(-6px) rotate(-.6deg);box-shadow:inset 0 -6px 0 #00000030,0 18px 34px -12px var(--c);outline:none}
-  .game:active{transform:scale(.96)}
+  .game:hover,.game:focus-visible{transform:translateY(-4px);filter:brightness(1.05);outline:none}
+  .game:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+  .game:active{transform:scale(.97)}
+  .game .topr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .game .badge{width:54px;height:54px;border-radius:16px;background:#ffffff40;display:grid;place-items:center;color:#131316;transition:transform .6s var(--spring)}
+  .game .badge .ic{width:28px;height:28px}
+  .game:hover .badge{transform:rotate(-10deg) scale(1.08)}
+  .game .txt{display:flex;flex-direction:column;gap:4px}
   .game b{font:700 24px var(--body);letter-spacing:-.01em}
-  .game span.d{font:600 14px/1.35 var(--body);opacity:.78;max-width:80%}
-  .game .go{position:absolute;top:18px;right:18px;font:700 13px var(--body);background:#131316;color:#fff;border-radius:999px;padding:5px 11px;transition:transform .4s var(--spring)}
-  .game .go i{display:inline-block;font-style:normal;transition:transform .4s var(--spring)}
-  .game:hover .go i{transform:translateX(5px)}
-  .game svg{position:absolute;right:-18px;bottom:-18px;width:150px;opacity:.28;transition:transform .8s var(--spring),opacity .3s}
-  .game:hover svg{transform:rotate(-14deg) scale(1.15);opacity:.4}
-  .game .wip{position:absolute;top:16px;right:16px;font:800 12px var(--body);letter-spacing:.06em;color:#131316;border-radius:8px;padding:6px 10px;
-    background:repeating-linear-gradient(-45deg,#131316 0 8px,#ffd23f 8px 16px);box-shadow:0 0 0 2px #131316}
+  .game span.d{font:600 14px/1.4 var(--body);opacity:.75;max-width:92%}
+  .game .go{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--body);background:#131316;color:#fff;border-radius:999px;padding:6px 10px 6px 13px}
+  .game .go .ic{width:16px;height:16px;transition:transform .4s var(--spring)}
+  .game:hover .go .ic{transform:translateX(4px)}
+  .game .wip{font:800 11px var(--body);letter-spacing:.06em;color:#131316;border-radius:8px;padding:5px 8px;
+    background:repeating-linear-gradient(-45deg,#131316 0 7px,#ffd23f 7px 14px);box-shadow:0 0 0 2px #131316}
   .game .wip span{background:#ffd23f;padding:2px 6px;border-radius:4px}
   @media (prefers-reduced-motion:reduce){.game,.game *{animation:none!important;transition:none!important}}
-  .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.foot .btn{flex:1}
+  .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.foot .btn{flex:1;justify-content:center;min-height:52px}
   .evlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:0 0 16px;text-align:left}
   .evrow{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px}
   .evrow .nm{flex:1;min-width:0}
@@ -71,7 +74,8 @@
   .sh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;cursor:pointer;font:700 15px var(--body);text-align:left;min-height:52px}
   .sh .st{flex:none}
   .sh .sv{flex:1;text-align:right;color:var(--sub);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sh .chev{font-size:20px;color:var(--sub);transition:transform .3s}
+  .sh .chev{color:var(--sub);transition:transform .3s;display:inline-flex}
+  .sh>i:first-child{color:var(--ink);opacity:.85}
   .sec.open .chev{transform:rotate(90deg)}
   .sb{display:none;padding:0 16px 16px}
   .sec.open .sb{display:block;animation:secIn .35s ease-out}
@@ -93,7 +97,7 @@
   .opt .nm{font:700 15px var(--body)}
   .opt .use{font-size:13px;line-height:1.3;color:var(--sub)}
 </style></head>
-<body class="deck">
+<body class="deck ic-line">
 <div class="pin hide" id="pinBox">
   <h1 class="display">Game Menu</h1>
   <p>Raj Mahal games. Enter your PIN.</p>
@@ -104,47 +108,45 @@
 
 <div class="wrap hide" id="app">
   <header class="top">
-    <h1><span class="mark">RM</span><span class="ev">Game Menu<small>Pick tonight's event, then a game</small></span></h1>
-    <div class="evbar"><button class="btn modebtn" id="modeBtn" title="Dark / Light">☀️</button></div>
+    <h1><span class="mark">RM</span><span class="ev">Game Menu</span></h1>
   </header>
 
   <div class="evcard">
-    <div class="nm"><span class="lbl">TONIGHT'S EVENT</span><b id="evName"></b><small><span class="sw" id="evSw"></span><span id="evLook"></span></small></div>
-    <button class="btn" id="setBtn" aria-haspopup="dialog" aria-controls="drawer">⚙️ Settings</button>
-    <button class="btn" id="evBtn">📂 Change event</button>
+    <div class="nm"><span class="lbl">TONIGHT'S EVENT</span><b id="evName"></b></div>
+    <button class="btn ibtn" id="setBtn" aria-haspopup="dialog" aria-controls="drawer"><i data-ic="settings"></i>Settings</button>
+    <button class="btn ibtn" id="evBtn"><i data-ic="calendar"></i>Change event</button>
   </div>
 
   <div class="games">
-    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="go">OPEN <i>→</i></span><b>Table Photo Game</b><span class="d">QR, timer, then the Top 3 photos on screen.</span>
-      <svg viewBox="0 0 100 100"><rect x="10" y="26" width="80" height="58" rx="10" fill="#fff"/><circle cx="50" cy="55" r="17" fill="#131316"/></svg></button>
-    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="go">OPEN <i>→</i></span><b>People Bingo</b><span class="d">Find a different person for each box. First full line of 5 wins.</span>
-      <svg viewBox="0 0 100 100"><g fill="#fff"><rect x="8" y="8" width="24" height="24" rx="4"/><rect x="38" y="8" width="24" height="24" rx="4"/><rect x="68" y="8" width="24" height="24" rx="4"/><rect x="8" y="38" width="24" height="24" rx="4"/><rect x="38" y="38" width="24" height="24" rx="4"/><rect x="68" y="38" width="24" height="24" rx="4"/><rect x="8" y="68" width="24" height="24" rx="4"/><rect x="38" y="68" width="24" height="24" rx="4"/><rect x="68" y="68" width="24" height="24" rx="4"/></g></svg></button>
-    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="wip"><span>WORK IN PROGRESS</span></span><b>Light Trail Race</b><span class="d">Lucky draw: the whole guest list races, one winner crosses first.</span>
-      <svg viewBox="0 0 100 100"><path d="M6 70h56M18 48h70M6 26h50" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg></button>
-    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="wip"><span>WORK IN PROGRESS</span></span><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span>
-      <svg viewBox="0 0 100 100"><path d="M8 24h84v56H8zM8 24l42 32 42-32" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
+    <button class="game" data-go="gallery.html" style="--c:var(--red)"><span class="topr"><span class="badge"><i data-ic="camera"></i></span><span class="go">OPEN<i data-ic="arrow"></i></span></span>
+      <span class="txt"><b>Table Photo Game</b><span class="d">QR, timer, then the Top 3 photos on screen.</span></span></button>
+    <button class="game" data-go="bingo.html" style="--c:var(--cyan)"><span class="topr"><span class="badge"><i data-ic="grid"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+      <span class="txt"><b>People Bingo</b><span class="d">Find a different person for each box. First full line of 5 wins.</span></span></button>
+    <button class="game" data-go="draw.html?game=race" style="--c:var(--yel)"><span class="topr"><span class="badge"><i data-ic="race"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+      <span class="txt"><b>Light Trail Race</b><span class="d">Lucky draw: the whole guest list races, one winner crosses first.</span></span></button>
+    <button class="game" data-go="draw.html?game=env" style="--c:var(--pink)"><span class="topr"><span class="badge"><i data-ic="envelope"></i></span><span class="wip"><span>WORK IN PROGRESS</span></span></span>
+      <span class="txt"><b>Envelope Wall</b><span class="d">Lucky draw: pick a numbered envelope, open it on screen.</span></span></button>
   </div>
-  <div class="foot"><button class="btn" id="openScreen">Open audience screen ↗</button></div>
-  <p class="muted" style="margin-top:10px">One audience screen for every game. It opens on a "party is getting started" holding screen, then follows whichever game you open. Drag it to the projector once.</p>
+  <div class="foot"><button class="btn ibtn" id="openScreen"><i data-ic="screen"></i>Open audience screen</button></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
   <div class="dhead">
     <h2>Settings · <span id="dEv"></span></h2>
-    <button class="btn sm ghost" id="setClose" aria-label="Close settings">✕</button>
+    <button class="btn sm ghost" id="setClose" aria-label="Close settings"><i data-ic="close"></i></button>
   </div>
   <div class="dprev">
     <div class="prev" id="demoPrev"><span class="badge2">TRY-OUT · NOT ON THE VENUE SCREEN</span><iframe id="demoFrame" title="Settings try-out screen" tabindex="-1"></iframe></div>
-    <button class="btn sm ghost" id="demoAgain">▶ Play again</button>
+    <button class="btn sm ghost ibtn" id="demoAgain"><i data-ic="play"></i>Play again</button>
   </div>
   <div class="dbody">
     <section class="sec open">
-      <button class="sh"><span>🎨</span><span class="st">Look</span><span class="sv" id="svLook"></span><span class="chev">›</span></button>
+      <button class="sh"><i data-ic="palette"></i><span class="st">Look</span><span class="sv" id="svLook"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb">
         <div class="thm"><div class="thumb" id="thThumb"></div><div><b id="themeName"></b><div class="sw4" id="thDots"></div></div></div>
         <div class="thbtns">
-          <button class="btn sm primary" id="upBtn">📤 Upload holding screen</button>
+          <button class="btn sm primary ibtn" id="upBtn"><i data-ic="upload"></i><span>Upload holding screen</span></button>
           <button class="btn sm" id="themeReset">Use the Raj Mahal theme</button>
         </div>
         <p class="muted" id="upMsg" style="margin:8px 0 0"></p>
@@ -156,15 +158,22 @@
       </div>
     </section>
     <section class="sec">
-      <button class="sh"><span>🎬</span><span class="st">Screen motion</span><span class="sv" id="svMotion"></span><span class="chev">›</span></button>
+      <button class="sh"><i data-ic="mode"></i><span class="st">Dashboard mode</span><span class="sv" id="svMode"></span><i class="chev" data-ic="chev"></i></button>
+      <div class="sb"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn ibtn" data-mode="dark" style="justify-content:center"><i data-ic="moon"></i>Dark</button>
+        <button class="btn ibtn" data-mode="light" style="justify-content:center"><i data-ic="sun"></i>Light</button></div>
+        <p class="muted" style="margin:10px 0 0">Only changes this laptop's dashboards. The audience screen keeps the event look.</p></div>
+    </section>
+    <section class="sec">
+      <button class="sh"><i data-ic="motion"></i><span class="st">Screen motion</span><span class="sv" id="svMotion"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb"><div class="opts" id="motionOpts"></div></div>
     </section>
     <section class="sec">
-      <button class="sh"><span>✨</span><span class="st">Moving background</span><span class="sv" id="svBg"></span><span class="chev">›</span></button>
+      <button class="sh"><i data-ic="waves"></i><span class="st">Moving background</span><span class="sv" id="svBg"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb"><div class="opts" id="bgOpts"></div></div>
     </section>
     <section class="sec">
-      <button class="sh"><span>⏱️</span><span class="st">Timer style</span><span class="sv" id="svTimer"></span><span class="chev">›</span></button>
+      <button class="sh"><i data-ic="timer"></i><span class="st">Timer style</span><span class="sv" id="svTimer"></span><i class="chev" data-ic="chev"></i></button>
       <div class="sb"><div class="opts" id="timerOpts"></div></div>
     </section>
     <p class="muted dnote">The look and moving background belong to this event and apply to every game's screen (the look also goes to guests' phones). Screen motion and timer style are saved on this laptop.</p>
@@ -181,7 +190,8 @@
   <div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Switch</button></div></div></div>
 
 <script src="common.js?v=13"></script>
-<script src="stage.js?v=5"></script>
+<script src="stage.js?v=6"></script>
+<script src="icons.js?v=1"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var E = currentEvent();
@@ -203,8 +213,9 @@
   if (getPin()) { showApp(true); start(getPin(), true); } else showApp(false);
 
   var MODE = 'dark'; try { MODE = localStorage.getItem('rm-deck-mode') || 'dark'; } catch (x) {}
-  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('modeBtn').textContent = MODE === 'light' ? '🌙' : '☀️'; }
-  $('modeBtn').onclick = function () { MODE = MODE === 'light' ? 'dark' : 'light'; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); };
+  function paintMode() { document.body.classList.toggle('light', MODE === 'light'); $('svMode').textContent = MODE === 'light' ? 'Light' : 'Dark';
+    document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === MODE); }); }
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { MODE = b.dataset.mode; try { localStorage.setItem('rm-deck-mode', MODE); } catch (x) {} paintMode(); }; });
   paintMode();
 
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -212,8 +223,6 @@
   function lookName() { return E.theme === 'custom' ? 'Client theme' : findP(E.theme)[1]; }
   function paint() {
     $('evName').textContent = E.event; $('dEv').textContent = E.event;
-    $('evSw').innerHTML = ''; swatches().forEach(function (c) { var i = el('i'); i.style.background = c; $('evSw').appendChild(i); });
-    $('evLook').textContent = lookName() + ' · ' + findF(E.font)[1];
     document.title = E.event + ' · Game Menu';
     history.replaceState(null, '', '?' + eventQuery(E));
     paintOpts();
@@ -307,7 +316,7 @@
     $('thThumb').style.backgroundImage = custom && bgImg ? 'url("' + bgImg + '")' : ''; $('thThumb').style.backgroundColor = sw[0];
     $('feelBox').style.display = custom ? '' : 'none';
     $('svLook').textContent = lookName();
-    $('upBtn').textContent = custom ? '📤 Upload a different image' : '📤 Upload holding screen';
+    $('upBtn').lastChild.textContent = custom ? 'Upload a different image' : 'Upload holding screen';
     $('themeReset').style.display = E.theme === 'raj' ? 'none' : '';
     document.querySelectorAll('[data-feel]').forEach(function (b) { b.classList.toggle('on', b.dataset.feel === E.font); });
     $('svMotion').textContent = MOTIONS.filter(function (m) { return m[0] === motion; })[0][2];
