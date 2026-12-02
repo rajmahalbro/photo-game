@@ -154,11 +154,20 @@ body.deck{--gap:16px}
 /* Pads match the Game Menu tiles: icon in a soft badge, no big shapes bleeding off the edge */
 .deck .pad{box-shadow:none}
 .deck .pad svg.deco{display:none}
-.deck .pad .k{width:34px;height:34px;border-radius:10px;background:#ffffff40;display:grid;place-items:center;transition:transform .5s var(--spring)}
-.deck .pad .k svg.ic,.deck .pad.on .k svg.ic{position:static;width:20px;height:20px;opacity:1;transform:none}
+.deck .pad{justify-content:flex-end}
+.deck .pad .k{position:absolute;right:-16px;bottom:-24px;width:92px;height:92px;opacity:.2;pointer-events:none;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .5s}
+.deck .pad .k svg.ic,.deck .pad.on .k svg.ic{position:static;width:100%;height:100%;opacity:1;transform:none;stroke-width:1.4}
 .deck .pad.on{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--c)}
-.deck .pad.on .k,.deck .pad:hover .k{transform:rotate(-10deg) scale(1.08)}
+.deck .pad.on .k,.deck .pad:hover .k{transform:rotate(-8deg) scale(1.06);opacity:.3}
 .deck .btn.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .deck .btn.wide.ibtn{display:flex}
 .deck .ibtn .ic{width:18px;height:18px}
 .deck .tab .ic{width:17px;height:17px;margin-right:6px;vertical-align:-3px}
+
+/* Timer box (round 7): the time sits in its own panel with a bar that runs down */
+body.deck #clock{position:relative;display:flex;align-items:center;justify-content:center;height:116px;margin:0 0 12px;padding:14px 0 6px;background:var(--panel2);border-radius:16px;
+  box-shadow:inset 0 0 0 1px var(--edge);font:700 56px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-align:center}
+body.deck #clock::before{content:'TIME LEFT';position:absolute;top:12px;left:16px;font:600 11px var(--body);letter-spacing:.08em;color:var(--sub)}
+body.deck #clock::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p,1) * 100%);background:var(--ink);opacity:.35;transition:width .25s linear}
+body.deck #clock.run::before{content:'RUNNING'}
+body.deck #clock.up{font-size:34px}

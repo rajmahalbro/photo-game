@@ -28,7 +28,7 @@
   .idea .ih{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
   .idea small{font:800 11px var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
   .idea p{margin:0;font:700 17px/1.3 var(--body);color:var(--ink)}
-  .idea button{flex:none;background:none;border:0;padding:6px 0 6px 8px;color:var(--ink);text-decoration:underline;font:800 13px var(--body);cursor:pointer;min-height:32px}
+  .idea button{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:700 13px var(--body);cursor:pointer;min-height:32px}
   @keyframes pop{from{transform:scale(.97);opacity:0}}
   .pick{flex:1;min-height:110px;position:relative;border:2px dashed color-mix(in srgb,var(--muted) 70%,transparent);border-radius:16px;background:var(--card);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;cursor:pointer}
@@ -83,7 +83,7 @@
   var IDEAS = ["Strike your best group pose to match tonight's theme!",
     'What kind of shapes can you make with everyone at your table?', "What's the funniest shape you can make as a team?",
     'No normal selfies! How can you make it creative?', 'Everyone jump at the same time!',
-    'Pretend your table just won the lucky draw!', 'Use something on your table as a prop.',
+    'Use something on your table as a prop.',
     'An action movie scene, frozen mid-move.', 'Freeze your best dance move.',
     'Make it look like a magazine cover.', 'A slow-motion hero walk, all in a line.'];
   // Every person who scans gets a random idea; the dice gives a different one.
